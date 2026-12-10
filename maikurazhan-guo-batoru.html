@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ブロック戦国バトル</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      :root{
+        --bg:#eef4e6;
+        --panel:#ffffff;
+        --ink:#263238;
+        --sub:#546e5a;
+        --line:#c9d6bf;
+        --accent:#2e7d32;
+        --accent-ink:#ffffff;
+        --warn:#c62828;
+        --gold:#b8860b;
+        --btn:#f4f8ef;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#17211a;
+          --panel:#223028;
+          --ink:#eef5ea;
+          --sub:#a9bfa9;
+          --line:#3a4f3e;
+          --accent:#66bb6a;
+          --accent-ink:#10240f;
+          --warn:#ef9a9a;
+          --gold:#e3c565;
+          --btn:#2a3a2f;
+        }
+      }
+      * { box-sizing: border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        background:var(--bg);
+        color:var(--ink);
+        font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",sans-serif;
+        -webkit-text-size-adjust:100%;
+      }
+      .wrap{ max-width:1020px; margin:0 auto; padding:10px 10px 26px; }
+      h1{ font-size:1.45rem; margin:6px 2px 2px; letter-spacing:.02em; }
+      .lead{ margin:0 2px 10px; color:var(--sub); font-size:.95rem; line-height:1.5; }
+
+      /* HUD */
+      .hud{
+        display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-bottom:8px;
+      }
+      .hud .box{
+        background:var(--panel); border:2px solid var(--line); border-radius:10px;
+        padding:6px 10px; font-size:.95rem; line-height:1.35; min-width:0;
+      }
+      .hud .box b{ font-size:1.05rem; }
+      .hearts{ color:var(--warn); letter-spacing:1px; font-size:1.05rem; white-space:nowrap; }
+      .castlebar{ display:inline-block; width:90px; height:12px; background:var(--btn); border:1.5px solid var(--line); border-radius:6px; vertical-align:middle; overflow:hidden; }
+      .castlebar > i{ display:block; height:100%; background:#42a5f5; width:100%; }
+
+      /* game stage */
+      .stage{
+        position:relative; background:#79b657; border:3px solid #4a7a38; border-radius:12px;
+        overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none;
+      }
+      canvas{ display:block; width:100%; height:auto; }
+      .overlay{
+        position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+        background:rgba(20,32,18,.72); color:#fff; text-align:center; padding:18px; gap:10px;
+        overflow-y:auto;
+      }
+      @media (max-width:560px){
+        .overlay{ padding:10px 12px; gap:6px; justify-content:flex-start; }
+        .overlay h2{ font-size:1.25rem; }
+        .overlay p{ font-size:.88rem; line-height:1.55; }
+        .overlay .big-btn{ font-size:1.05rem; padding:10px 24px; min-height:48px; }
+      }
+      .overlay h2{ margin:0; font-size:1.7rem; }
+      .overlay p{ margin:0; line-height:1.7; font-size:1rem; max-width:520px; }
+      .overlay .big-btn{ margin-top:6px; }
+      .hidden{ display:none !important; }
+      .banner{
+        position:absolute; top:10px; left:50%; transform:translateX(-50%);
+        background:rgba(20,32,18,.85); color:#fff; padding:8px 18px; border-radius:999px;
+        font-size:1.15rem; font-weight:700; pointer-events:none; white-space:nowrap;
+      }
+
+      .hint{
+        margin:8px 0; background:var(--panel); border:2px solid var(--gold); border-radius:10px;
+        padding:8px 12px; font-size:1rem; line-height:1.5;
+      }
+      .hint b{ color:var(--gold); }
+
+      /* materials + craft */
+      .panel{
+        background:var(--panel); border:2px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:10px;
+      }
+      .panel h2{ font-size:1.05rem; margin:0 0 8px; }
+      .mats{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+      .mat{
+        display:flex; align-items:center; gap:7px; background:var(--btn); border:2px solid var(--line);
+        border-radius:9px; padding:5px 10px; font-size:1rem;
+      }
+      .chip{ width:20px; height:20px; border-radius:4px; border:2px solid rgba(0,0,0,.25); flex:none; }
+      .chip.wood{ background:#8d5a2b; }
+      .chip.stone{ background:#9e9e9e; }
+      .chip.iron{ background:#d8c9b8; }
+      .chip.diamond{ background:#4dd0e1; }
+      .crafts{ display:flex; flex-wrap:wrap; gap:8px; }
+      .craft{
+        flex:1 1 150px; text-align:left; background:var(--btn); color:var(--ink);
+        border:2.5px solid var(--line); border-radius:10px; padding:8px 10px; cursor:pointer;
+        font-family:inherit; font-size:.98rem; line-height:1.4; min-height:56px;
+      }
+      .craft .cost{ display:block; font-size:.85rem; color:var(--sub); margin-top:2px; }
+      .craft:disabled{ opacity:.45; cursor:not-allowed; }
+      .craft.owned{ border-color:var(--accent); }
+      .craft.now{ border-color:var(--gold); box-shadow:0 0 0 2px var(--gold) inset; }
+      .weapon-line{ margin-top:10px; font-size:1rem; }
+      .weapon-line b{ font-size:1.1rem; }
+
+      /* controls */
+      .controls{
+        display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-top:12px;
+      }
+      .dpad{ display:grid; grid-template-columns:repeat(3,56px); grid-template-rows:repeat(3,56px); gap:5px; }
+      .dpad button, .atk-btn{
+        font-family:inherit; border-radius:12px; border:2.5px solid var(--line);
+        background:var(--panel); color:var(--ink); font-size:1.25rem; cursor:pointer; touch-action:none;
+      }
+      .dpad button:active, .atk-btn:active{ background:var(--accent); color:var(--accent-ink); }
+      .dpad .up{ grid-area:1/2; } .dpad .left{ grid-area:2/1; } .dpad .right{ grid-area:2/3; } .dpad .down{ grid-area:3/2; }
+      .atk-btn{
+        width:118px; height:118px; border-radius:50%; font-size:1.05rem; font-weight:700;
+        background:#ffecb3; border-color:var(--gold); color:#5d4300; line-height:1.3;
+      }
+      @media (prefers-color-scheme: dark){ .atk-btn{ background:#5a4a17; color:#ffe082; } }
+      .atk-btn:active{ background:var(--gold); color:#fff; }
+      .keys-note{ color:var(--sub); font-size:.85rem; margin-top:8px; line-height:1.5; }
+      .big-btn{
+        font-family:inherit; font-size:1.15rem; font-weight:700; padding:12px 30px; min-height:52px;
+        background:var(--accent); color:var(--accent-ink); border:none; border-radius:12px; cursor:pointer;
+      }
+      ruby rt{ font-size:.55em; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>ブロック<ruby>戦国<rt>せんごく</rt></ruby>バトル</h1>
+      <p class="lead">はじめは<ruby>素手<rt>すで</rt></ruby>で何も持っていないよ。木をほって<ruby>素材<rt>そざい</rt></ruby>を集め、<ruby>剣<rt>けん</rt></ruby>を作って強くなり、<ruby>城<rt>しろ</rt></ruby>を守ろう！</p>
+
+      <div class="hud">
+        <div class="box">体力 <span class="hearts" id="hearts"></span></div>
+        <div class="box"><ruby>城<rt>しろ</rt></ruby> <span class="castlebar"><i id="castleFill"></i></span> <b id="castleHp"></b></div>
+        <div class="box">ウェーブ <b id="waveNum">-</b></div>
+        <div class="box">たおした<ruby>敵<rt>てき</rt></ruby> <b id="scoreNum">0</b></div>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="cv" width="960" height="600"></canvas>
+        <div class="banner hidden" id="banner"></div>
+        <div class="overlay" id="startOverlay">
+          <h2>ブロック戦国バトル</h2>
+          <p>① まずは近くの<strong>木</strong>をタップしよう。歩いて行って、ほってくれるよ。<br>
+             ② 木が3つ集まったら<strong>木の剣</strong>を作ろう。<br>
+             ③ 石 → 鉄 → ダイヤの順に剣を強くしていけるよ。<br>
+             ④ 右から来る敵から<strong>お城</strong>を守ろう。大将をたおせば勝ち！<br>
+             ⑤ 画面をタップするだけで、歩く・たたかう・ほるが全部できるよ。</p>
+          <button class="big-btn" id="startBtn">ゲームスタート</button>
+        </div>
+        <div class="overlay hidden" id="endOverlay">
+          <h2 id="endTitle"></h2>
+          <p id="endText"></p>
+          <button class="big-btn" id="retryBtn">もう一度あそぶ</button>
+        </div>
+      </div>
+
+      <div class="hint" id="hint">スタートボタンを押してね。</div>
+
+      <div class="panel">
+        <h2><ruby>素材<rt>そざい</rt></ruby>と クラフト（剣を作る）</h2>
+        <div class="mats">
+          <span class="mat"><span class="chip wood"></span>木 <b id="mWood">0</b></span>
+          <span class="mat"><span class="chip stone"></span>石 <b id="mStone">0</b></span>
+          <span class="mat"><span class="chip iron"></span>鉄 <b id="mIron">0</b></span>
+          <span class="mat"><span class="chip diamond"></span>ダイヤ <b id="mDiamond">0</b></span>
+        </div>
+        <div class="crafts">
+          <button class="craft" id="cWood">木の剣を作る<span class="cost">木 ×3 が必要</span></button>
+          <button class="craft" id="cStone">石の剣を作る<span class="cost">石 ×3（木の剣のあと）</span></button>
+          <button class="craft" id="cIron">鉄の剣を作る<span class="cost">鉄 ×3（石の剣のあと）</span></button>
+          <button class="craft" id="cDiamond">ダイヤの剣を作る<span class="cost">ダイヤ ×3（鉄の剣のあと）</span></button>
+        </div>
+        <div class="weapon-line">今の武器：<b id="weaponName">素手</b>（こうげき力 <b id="weaponDmg">1</b>）</div>
+      </div>
+
+      <div class="controls">
+        <div class="dpad">
+          <button class="up" data-dir="up" aria-label="上へ">▲</button>
+          <button class="left" data-dir="left" aria-label="左へ">◀</button>
+          <button class="right" data-dir="right" aria-label="右へ">▶</button>
+          <button class="down" data-dir="down" aria-label="下へ">▼</button>
+        </div>
+        <button class="atk-btn" id="atkBtn">たたかう<br>／ほる</button>
+      </div>
+      <p class="keys-note">画面をタップすると、タップした場所へ歩くよ。木や敵をタップすると、近づいて たたかったり ほったり してくれるよ。パソコンでは 矢印キー／WASD で移動、スペースキーでも「たたかう／ほる」ができるよ。</p>
+    </div>
+
+<script>
+(function(){
+"use strict";
+var cv = document.getElementById('cv');
+var ctx = cv.getContext('2d');
+var W = 960, H = 600;
+var CASTLE_W = 118;           // castle zone on the left
+var GROUND_Y = 70;            // top margin (sky strip)
+
+/* ---------- weapons: must be crafted in order ---------- */
+var WEAPONS = [
+  { name:'素手',       dmg:1, cd:400, color:null },
+  { name:'木の剣',     dmg:2, cd:330, color:'#a9743a' },
+  { name:'石の剣',     dmg:3, cd:290, color:'#9e9e9e' },
+  { name:'鉄の剣',     dmg:5, cd:250, color:'#e8e2d5' },
+  { name:'ダイヤの剣', dmg:8, cd:210, color:'#4dd0e1' }
+];
+var COSTS = [ null,
+  { wood:3 },
+  { stone:3 },
+  { iron:3 },
+  { diamond:3 }
+];
+
+/* resource blocks: hp = hits scale, need = minimum weapon index to dig */
+var BLOCK_TYPES = {
+  tree:    { hp:3,  need:0, label:'木',     drop:'wood' },
+  stone:   { hp:5,  need:0, label:'石',     drop:'stone' },
+  iron:    { hp:8,  need:2, label:'鉄鉱石', drop:'iron' },
+  diamond: { hp:12, need:3, label:'ダイヤ鉱石', drop:'diamond' }
+};
+
+/* ---------- state ---------- */
+var state = 'ready'; // ready | playing | over
+var player, inv, weaponIdx, blocks, enemies, parts, floaters;
+var castleHP, castleMax = 30;
+var wave, kills, spawnQueue, spawnTimer, waveState, bossAlive;
+var lastTime = 0, bannerTimer = 0, msgTimer = 0;
+
+var keys = {};
+var touchDir = { up:false, down:false, left:false, right:false };
+var atkHeld = false;
+var tapTarget = null; // { x, y, obj } — walk to the tapped spot / object
+
+function reset(){
+  player = { x: 210, y: 330, w: 40, h: 56, hp: 20, maxhp: 20, face: 1, atkCd: 0, swing: 0, hurt: 0 };
+  inv = { wood:0, stone:0, iron:0, diamond:0 };
+  weaponIdx = 0;
+  blocks = []; enemies = []; parts = []; floaters = [];
+  castleHP = castleMax;
+  wave = 0; kills = 0; spawnQueue = []; spawnTimer = 0; waveState = 'between'; bossAlive = false;
+  tapTarget = null;
+  // starting resources: trees and stones only — iron/diamond appear as waves advance
+  for (var i=0;i<7;i++) spawnBlock('tree');
+  for (var i=0;i<5;i++) spawnBlock('stone');
+  updateHUD(); updateCraft();
+  setHint('まずは近くの <b>木</b> をタップしよう。歩いて行って、ほってくれるよ。');
+}
+
+function rand(a,b){ return a + Math.random()*(b-a); }
+
+function spawnBlock(type){
+  for (var tries=0; tries<20; tries++){
+    var x = rand(CASTLE_W+50, W-60), y = rand(GROUND_Y+50, H-60);
+    var ok = true;
+    for (var i=0;i<blocks.length;i++){
+      var dx = blocks[i].x-x, dy = blocks[i].y-y;
+      if (dx*dx+dy*dy < 90*90) { ok=false; break; }
+    }
+    if (ok){
+      var t = BLOCK_TYPES[type];
+      blocks.push({ type:type, x:x, y:y, hp:t.hp, maxhp:t.hp, shake:0 });
+      return;
+    }
+  }
+}
+
+/* ---------- audio (tiny synth) ---------- */
+var AC = null;
+function beep(freq, dur, type){
+  try{
+    if (!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type||'square'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.08, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime + dur);
+  }catch(e){}
+}
+
+/* ---------- HUD ---------- */
+var el = function(id){ return document.getElementById(id); };
+function updateHUD(){
+  var h = '';
+  for (var i=0;i<player.maxhp/2;i++){
+    h += (player.hp >= (i+1)*2) ? '♥' : (player.hp === i*2+1 ? '♡' : '♡');
+  }
+  el('hearts').textContent = h;
+  el('castleHp').textContent = Math.max(0,castleHP) + ' / ' + castleMax;
+  el('castleFill').style.width = Math.max(0, castleHP/castleMax*100) + '%';
+  el('waveNum').textContent = wave>0 ? wave : '-';
+  el('scoreNum').textContent = kills;
+  el('mWood').textContent = inv.wood;
+  el('mStone').textContent = inv.stone;
+  el('mIron').textContent = inv.iron;
+  el('mDiamond').textContent = inv.diamond;
+  el('weaponName').textContent = WEAPONS[weaponIdx].name;
+  el('weaponDmg').textContent = WEAPONS[weaponIdx].dmg;
+}
+var hintLock = 0;
+function setHint(html, hold){
+  el('hint').innerHTML = html;
+  hintLock = hold ? 2600 : 0;
+}
+function autoHint(){
+  if (hintLock > 0) return;
+  if (weaponIdx === 0 && inv.wood < 3) setHint('まずは <b>木</b> をほって、木を3つ集めよう。（今 ' + inv.wood + ' / 3）');
+  else if (weaponIdx === 0) setHint('<b>木の剣</b> が作れるよ！下のボタンを押してね。');
+  else if (weaponIdx === 1 && inv.stone < 3) setHint('次は <b>石</b> をほって3つ集めよう。（今 ' + inv.stone + ' / 3）石の剣が作れるよ。');
+  else if (weaponIdx === 1) setHint('<b>石の剣</b> が作れるよ！石の剣があれば鉄もほれるよ。');
+  else if (weaponIdx === 2 && inv.iron < 3) setHint('灰色に茶色のもようの <b>鉄鉱石</b> をほって、鉄を3つ集めよう。（今 ' + inv.iron + ' / 3）');
+  else if (weaponIdx === 2) setHint('<b>鉄の剣</b> が作れるよ！鉄の剣があればダイヤもほれるよ。');
+  else if (weaponIdx === 3 && inv.diamond < 3) setHint('水色のもようの <b>ダイヤ鉱石</b> をほって、ダイヤを3つ集めよう。（今 ' + inv.diamond + ' / 3）');
+  else if (weaponIdx === 3) setHint('<b>ダイヤの剣</b> が作れるよ！一番強い剣だよ。');
+  else setHint('ダイヤの剣を持っているよ。大将をたおして城を守り切ろう！');
+}
+
+/* ---------- crafting ---------- */
+var craftBtns = [null, el('cWood'), el('cStone'), el('cIron'), el('cDiamond')];
+function canCraft(i){
+  if (weaponIdx !== i-1) return false; // strictly in order
+  var c = COSTS[i];
+  for (var k in c) if (inv[k] < c[k]) return false;
+  return true;
+}
+function updateCraft(){
+  for (var i=1;i<=4;i++){
+    var b = craftBtns[i];
+    b.disabled = !canCraft(i);
+    b.classList.toggle('owned', weaponIdx >= i);
+    b.classList.toggle('now', weaponIdx === i-1 && canCraft(i));
+    if (weaponIdx >= i) b.firstChild.textContent = WEAPONS[i].name + ' ✓ 持っている';
+  }
+}
+function craft(i){
+  if (!canCraft(i)) return;
+  var c = COSTS[i];
+  for (var k in c) inv[k] -= c[k];
+  weaponIdx = i;
+  beep(660, .12, 'triangle'); setTimeout(function(){ beep(880,.15,'triangle'); }, 90);
+  floater(player.x, player.y-70, WEAPONS[i].name + ' を作った！', '#ffd54f');
+  setHint('<b>' + WEAPONS[i].name + '</b> を作ったよ！こうげき力が ' + WEAPONS[i].dmg + ' になったよ。', true);
+  updateHUD(); updateCraft();
+}
+craftBtns[1].addEventListener('click', function(){ craft(1); });
+craftBtns[2].addEventListener('click', function(){ craft(2); });
+craftBtns[3].addEventListener('click', function(){ craft(3); });
+craftBtns[4].addEventListener('click', function(){ craft(4); });
+
+/* ---------- waves / enemies ---------- */
+var ENEMY_TYPES = {
+  ashigaru: { hp:6,  dmg:1, speed:34, w:36, h:50, color:'#8d6e63', hat:'#d7ccc8', label:'足軽' },
+  samurai:  { hp:14, dmg:2, speed:44, w:38, h:54, color:'#c62828', hat:'#37474f', label:'侍' },
+  boss:     { hp:70, dmg:3, speed:26, w:56, h:78, color:'#263238', hat:'#ffb300', label:'大将' }
+};
+function startWave(){
+  wave++;
+  spawnQueue = [];
+  var n = 2 + wave; // wave1:3, wave2:4 ...
+  for (var i=0;i<n;i++) spawnQueue.push(wave>=3 && i%3===2 ? 'samurai' : 'ashigaru');
+  if (wave === 2) { spawnBlock('iron'); spawnBlock('iron'); }
+  if (wave === 3) { spawnBlock('iron'); spawnBlock('diamond'); }
+  if (wave === 4) { spawnBlock('diamond'); spawnBlock('iron'); }
+  if (wave >= 5){
+    spawnQueue = ['ashigaru','samurai','ashigaru'];
+    spawnQueue.push('boss'); bossAlive = true;
+    spawnBlock('diamond');
+  }
+  spawnTimer = 800;
+  waveState = 'spawning';
+  showBanner(wave >= 5 ? '最終ウェーブ！大将が来た！' : 'ウェーブ ' + wave);
+  updateHUD();
+}
+function spawnEnemy(type){
+  var t = ENEMY_TYPES[type];
+  enemies.push({
+    type:type, x: W+40, y: rand(GROUND_Y+70, H-70),
+    hp:t.hp, maxhp:t.hp, dmg:t.dmg, speed:t.speed*(0.9+Math.random()*0.25),
+    w:t.w, h:t.h, color:t.color, hat:t.hat, label:t.label,
+    atkCd: rand(300,700), hurt:0, walkPhase: Math.random()*6
+  });
+}
+function showBanner(text){
+  var b = el('banner');
+  b.textContent = text; b.classList.remove('hidden');
+  bannerTimer = 2200;
+}
+
+/* ---------- combat / digging ---------- */
+function floater(x, y, text, color){
+  floaters.push({ x:x, y:y, text:text, color:color||'#fff', life:1100 });
+}
+function burst(x, y, color, n){
+  for (var i=0;i<(n||8);i++){
+    parts.push({ x:x, y:y, vx:rand(-90,90), vy:rand(-130,-10), life:rand(300,600), color:color, size:rand(4,9) });
+  }
+}
+function nearest(list, range){
+  var best=null, bd=range;
+  for (var i=0;i<list.length;i++){
+    var dx=list[i].x-player.x, dy=list[i].y-player.y;
+    var d=Math.sqrt(dx*dx+dy*dy);
+    if (d<bd){ bd=d; best=list[i]; }
+  }
+  return best;
+}
+function doAttack(){
+  var w = WEAPONS[weaponIdx];
+  player.atkCd = w.cd;
+  player.swing = 160;
+  var e = nearest(enemies, 78);
+  if (e){
+    player.face = e.x >= player.x ? 1 : -1;
+    e.hp -= w.dmg; e.hurt = 140;
+    burst(e.x, e.y-20, '#fff59d', 5);
+    floater(e.x, e.y-e.h-14, '-' + w.dmg, '#ffecb3');
+    beep(180, .07, 'square');
+    if (e.hp <= 0) killEnemy(e);
+    return;
+  }
+  var b = nearest(blocks, 74);
+  if (b){
+    player.face = b.x >= player.x ? 1 : -1;
+    var t = BLOCK_TYPES[b.type];
+    if (weaponIdx < t.need){
+      setHint('<b>' + t.label + '</b> は ' + WEAPONS[t.need].name + ' がないと ほれないよ！', true);
+      beep(120, .1, 'sawtooth');
+      return;
+    }
+    b.hp -= 1; b.shake = 130;
+    burst(b.x, b.y-14, b.type==='tree' ? '#66bb6a' : '#bdbdbd', 4);
+    beep(b.type==='tree' ? 240 : 200, .06, 'square');
+    if (b.hp <= 0){
+      inv[t.drop] += 1;
+      floater(b.x, b.y-46, t.label + ' ゲット！', '#c5e1a5');
+      beep(520, .09, 'triangle');
+      blocks.splice(blocks.indexOf(b), 1);
+      // keep the field stocked
+      var counts = { tree:0, stone:0, iron:0, diamond:0 };
+      blocks.forEach(function(x){ counts[x.type]++; });
+      if (b.type==='tree' && counts.tree < 5) spawnBlock('tree');
+      if (b.type==='stone' && counts.stone < 4) spawnBlock('stone');
+      if (b.type==='iron' && counts.iron < 2 && wave>=2) spawnBlock('iron');
+      if (b.type==='diamond' && counts.diamond < 1 && wave>=3) spawnBlock('diamond');
+      updateHUD(); updateCraft(); autoHint();
+    }
+    return;
+  }
+  beep(300, .04, 'square'); // swing at air
+}
+function killEnemy(e){
+  enemies.splice(enemies.indexOf(e), 1);
+  kills++;
+  burst(e.x, e.y-24, e.color, 14);
+  floater(e.x, e.y-60, e.label + 'をたおした！', '#ffe082');
+  beep(90, .18, 'sawtooth');
+  if (e.type === 'boss'){
+    bossAlive = false;
+    gameOver(true);
+  }
+  updateHUD();
+}
+function hurtPlayer(dmg){
+  if (player.hurt > 0) return;
+  player.hp -= dmg; player.hurt = 500;
+  burst(player.x, player.y-26, '#ef9a9a', 6);
+  beep(140, .12, 'sawtooth');
+  updateHUD();
+  if (player.hp <= 0) gameOver(false, 'player');
+}
+
+/* ---------- game flow ---------- */
+function gameOver(won, why){
+  if (state !== 'playing') return;
+  state = 'over';
+  var t = el('endTitle'), p = el('endText');
+  if (won){
+    t.textContent = '勝った！城を守り切ったよ！';
+    p.innerHTML = '大将をたおしたよ。たおした敵は <b>' + kills + '</b> 人。<br>最後の武器は <b>' + WEAPONS[weaponIdx].name + '</b> だったよ。すごい！';
+    beep(523,.15,'triangle'); setTimeout(function(){beep(659,.15,'triangle');},140);
+    setTimeout(function(){beep(784,.25,'triangle');},280);
+  } else if (why === 'castle'){
+    t.textContent = '城がやられてしまった…';
+    p.innerHTML = 'ウェーブ ' + wave + ' で城が落ちてしまったよ。たおした敵は <b>' + kills + '</b> 人。<br>もっと早く剣を強くすると守りやすいよ。';
+  } else {
+    t.textContent = 'やられてしまった…';
+    p.innerHTML = 'ウェーブ ' + wave + ' で力つきたよ。たおした敵は <b>' + kills + '</b> 人。<br>剣を強くしてから戦うと長持ちするよ。';
+  }
+  el('endOverlay').classList.remove('hidden');
+}
+function startGame(){
+  reset();
+  state = 'playing';
+  // 遊んだ回数を裏側で静かに数える（画面には何も表示しない）
+  try{
+    fetch('https://countapi.mileshilliard.com/api/v1/hit/blokku-sengoku-batoru-plays-2026').catch(function(){});
+  }catch(e){}
+  el('startOverlay').classList.add('hidden');
+  el('endOverlay').classList.add('hidden');
+  waveState = 'between'; spawnTimer = 1200;
+  lastTime = performance.now();
+  requestAnimationFrame(loop);
+}
+el('startBtn').addEventListener('click', startGame);
+el('retryBtn').addEventListener('click', startGame);
+
+/* ---------- input ---------- */
+document.addEventListener('keydown', function(ev){
+  var k = ev.key.toLowerCase();
+  if (k==='arrowup'||k==='w') keys.up = true;
+  if (k==='arrowdown'||k==='s') keys.down = true;
+  if (k==='arrowleft'||k==='a') keys.left = true;
+  if (k==='arrowright'||k==='d') keys.right = true;
+  if (k===' '){ atkHeld = true; if (!ev.repeat && state==='playing' && player.atkCd<=0) doAttack(); ev.preventDefault(); }
+});
+document.addEventListener('keyup', function(ev){
+  var k = ev.key.toLowerCase();
+  if (k==='arrowup'||k==='w') keys.up = false;
+  if (k==='arrowdown'||k==='s') keys.down = false;
+  if (k==='arrowleft'||k==='a') keys.left = false;
+  if (k==='arrowright'||k==='d') keys.right = false;
+  if (k===' ') atkHeld = false;
+});
+var dirBtns = document.querySelectorAll('.dpad button');
+dirBtns.forEach(function(btn){
+  var d = btn.getAttribute('data-dir');
+  function on(ev){
+    ev.preventDefault(); touchDir[d] = true; tapTarget = null;
+    // a quick tap also nudges the player, so taps work without holding
+    if (state === 'playing'){
+      var step = 18;
+      if (d==='left'){ player.x -= step; player.face = -1; }
+      if (d==='right'){ player.x += step; player.face = 1; }
+      if (d==='up') player.y -= step;
+      if (d==='down') player.y += step;
+      player.x = Math.max(CASTLE_W + 26, Math.min(W - 24, player.x));
+      player.y = Math.max(GROUND_Y + 34, Math.min(H - 24, player.y));
+    }
+  }
+  function off(ev){ ev.preventDefault(); touchDir[d] = false; }
+  btn.addEventListener('pointerdown', on);
+  btn.addEventListener('pointerup', off);
+  btn.addEventListener('pointerleave', off);
+  btn.addEventListener('pointercancel', off);
+});
+var atkBtn = el('atkBtn');
+atkBtn.addEventListener('pointerdown', function(ev){
+  ev.preventDefault(); atkHeld = true;
+  if (state === 'playing' && player.atkCd <= 0) doAttack(); // respond to quick taps too
+});
+atkBtn.addEventListener('pointerup', function(){ atkHeld = false; });
+atkBtn.addEventListener('pointerleave', function(){ atkHeld = false; });
+atkBtn.addEventListener('pointercancel', function(){ atkHeld = false; });
+// tap on the field: walk to the tapped spot.
+// Tapping a block or an enemy walks up to it and keeps attacking/digging it,
+// so the whole game can be played with taps only.
+cv.addEventListener('pointerdown', function(ev){
+  if (state !== 'playing') return;
+  var r = cv.getBoundingClientRect();
+  var tx = (ev.clientX - r.left) * (W / r.width);
+  var ty = (ev.clientY - r.top) * (H / r.height);
+  tx = Math.max(CASTLE_W + 26, Math.min(W - 24, tx));
+  ty = Math.max(GROUND_Y + 34, Math.min(H - 24, ty));
+  player.face = tx >= player.x ? 1 : -1;
+  var obj = null, bd = 100;
+  enemies.concat(blocks).forEach(function(o){
+    var dx = o.x - tx, dy = o.y - ty;
+    var d = Math.sqrt(dx*dx + dy*dy);
+    if (d < bd){ bd = d; obj = o; }
+  });
+  tapTarget = { x: tx, y: ty, obj: obj };
+  if (obj){
+    var pdx = obj.x - player.x, pdy = obj.y - player.y;
+    if (Math.sqrt(pdx*pdx + pdy*pdy) <= 80 && player.atkCd <= 0) doAttack();
+  }
+});
+
+/* ---------- update ---------- */
+function update(dt){
+  var ms = dt * 1000;
+  if (bannerTimer > 0){ bannerTimer -= ms; if (bannerTimer <= 0) el('banner').classList.add('hidden'); }
+  if (hintLock > 0) hintLock -= ms;
+
+  // movement
+  var sp = 175;
+  var mx = 0, my = 0;
+  if (keys.left || touchDir.left) mx -= 1;
+  if (keys.right || touchDir.right) mx += 1;
+  if (keys.up || touchDir.up) my -= 1;
+  if (keys.down || touchDir.down) my += 1;
+  // tap-to-move: manual input cancels the tap target
+  if (mx !== 0 || my !== 0){
+    tapTarget = null;
+  } else if (tapTarget){
+    var tt = tapTarget;
+    if (tt.obj && enemies.indexOf(tt.obj) < 0 && blocks.indexOf(tt.obj) < 0){
+      tapTarget = null; // target is gone (dug up / defeated)
+    } else {
+      var gx = tt.obj ? tt.obj.x : tt.x;
+      var gy = tt.obj ? tt.obj.y : tt.y;
+      var gdx = gx - player.x, gdy = gy - player.y;
+      var gd = Math.sqrt(gdx*gdx + gdy*gdy);
+      var stopD = tt.obj ? 60 : 10;
+      if (gd > stopD){
+        mx = gdx / gd; my = gdy / gd;
+      } else if (tt.obj){
+        if (player.atkCd <= 0) doAttack(); // in range: keep hitting it
+      } else {
+        tapTarget = null; // arrived
+      }
+    }
+  }
+  if (mx !== 0){ player.face = mx; }
+  if (mx !== 0 && my !== 0){ mx *= 0.707; my *= 0.707; }
+  player.x += mx * sp * dt;
+  player.y += my * sp * dt;
+  player.x = Math.max(CASTLE_W + 26, Math.min(W - 24, player.x));
+  player.y = Math.max(GROUND_Y + 34, Math.min(H - 24, player.y));
+
+  if (player.atkCd > 0) player.atkCd -= ms;
+  if (player.swing > 0) player.swing -= ms;
+  if (player.hurt > 0) player.hurt -= ms;
+  if (atkHeld && player.atkCd <= 0) doAttack();
+
+  // waves
+  if (waveState === 'between'){
+    spawnTimer -= ms;
+    if (spawnTimer <= 0) startWave();
+  } else if (waveState === 'spawning'){
+    spawnTimer -= ms;
+    if (spawnTimer <= 0 && spawnQueue.length){
+      spawnEnemy(spawnQueue.shift());
+      spawnTimer = 900;
+    }
+    if (!spawnQueue.length) waveState = 'fighting';
+  } else if (waveState === 'fighting'){
+    if (!enemies.length && state === 'playing'){
+      waveState = 'between'; spawnTimer = 3500;
+      if (wave >= 1 && wave < 5) showBanner('ウェーブ ' + wave + ' クリア！次の敵が来る前に素材を集めよう');
+      // bonus: a heart back between waves (up to full)
+      if (player.hp < player.maxhp){ player.hp = Math.min(player.maxhp, player.hp + 2); updateHUD(); }
+      autoHint();
+    }
+  }
+
+  // enemies
+  for (var i=enemies.length-1; i>=0; i--){
+    var e = enemies[i];
+    if (e.hurt > 0) e.hurt -= ms;
+    if (e.atkCd > 0) e.atkCd -= ms;
+    e.walkPhase += dt * 6;
+    var dxp = player.x - e.x, dyp = player.y - e.y;
+    var dp = Math.sqrt(dxp*dxp + dyp*dyp);
+    var targetCastle = dp > 170;
+    if (targetCastle){
+      // march on the castle
+      if (e.x > CASTLE_W + 34){
+        e.x -= e.speed * dt;
+      } else if (e.atkCd <= 0){
+        castleHP -= e.dmg; e.atkCd = 900;
+        burst(CASTLE_W, e.y - 20, '#90caf9', 5);
+        beep(110, .1, 'sawtooth');
+        updateHUD();
+        if (castleHP <= 0){ gameOver(false, 'castle'); return; }
+      }
+    } else {
+      if (dp > 44){
+        e.x += dxp/dp * e.speed * dt;
+        e.y += dyp/dp * e.speed * dt;
+      } else if (e.atkCd <= 0){
+        e.atkCd = 850;
+        hurtPlayer(e.dmg);
+      }
+    }
+  }
+
+  // particles & floaters
+  for (var j=parts.length-1;j>=0;j--){
+    var p = parts[j];
+    p.life -= ms; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 260*dt;
+    if (p.life <= 0) parts.splice(j,1);
+  }
+  for (var f=floaters.length-1;f>=0;f--){
+    var fl = floaters[f];
+    fl.life -= ms; fl.y -= 26*dt;
+    if (fl.life <= 0) floaters.splice(f,1);
+  }
+  blocks.forEach(function(b){ if (b.shake > 0) b.shake -= ms; });
+}
+
+/* ---------- drawing ---------- */
+function rect(x,y,w,h,c){ ctx.fillStyle = c; ctx.fillRect(x,y,w,h); }
+function drawGround(){
+  var t = 48;
+  for (var y=0; y<H; y+=t){
+    for (var x=0; x<W; x+=t){
+      var even = ((x/t)+(y/t)) % 2 === 0;
+      rect(x, y, t, t, y < GROUND_Y ? '#8ec9e8' : (even ? '#7cba5f' : '#74b356'));
+    }
+  }
+  // dirt path from the east gate to the castle
+  rect(CASTLE_W, 300, W-CASTLE_W, 64, '#c2a878');
+  rect(CASTLE_W, 300, W-CASTLE_W, 6, '#b3986a');
+  rect(CASTLE_W, 358, W-CASTLE_W, 6, '#b3986a');
+}
+function drawCastle(){
+  var x = 6, baseY = 190, wdt = CASTLE_W - 12;
+  // stone base
+  rect(x, baseY+190, wdt, 60, '#9e9e9e');
+  rect(x, baseY+190, wdt, 10, '#757575');
+  // white walls, 3 tiers with roofs
+  var tiers = [ {w:96,y:150,h:48}, {w:76,y:104,h:44}, {w:54,y:62,h:40} ];
+  tiers.forEach(function(tr){
+    var tx = x + (wdt - tr.w)/2;
+    rect(tx, tr.y + baseY - 130, tr.w, tr.h, '#f5f2e8');
+    rect(tx+8, tr.y + baseY - 130 + 12, 12, 14, '#37474f');
+    rect(tx+tr.w-20, tr.y + baseY - 130 + 12, 12, 14, '#37474f');
+    // roof
+    ctx.fillStyle = '#455a64';
+    ctx.beginPath();
+    ctx.moveTo(tx-8, tr.y + baseY - 130);
+    ctx.lineTo(tx + tr.w/2, tr.y + baseY - 130 - 20);
+    ctx.lineTo(tx + tr.w + 8, tr.y + baseY - 130);
+    ctx.closePath(); ctx.fill();
+  });
+  // top ornament
+  rect(x + wdt/2 - 3, baseY - 130 + 62 - 34, 6, 12, '#ffb300');
+  // gate
+  rect(x + wdt/2 - 14, baseY + 190 - 34, 28, 34, '#5d4037');
+}
+function drawBlock(b){
+  var sx = b.shake > 0 ? rand(-2.5, 2.5) : 0;
+  var x = b.x - 24 + sx, y = b.y - 24;
+  if (b.type === 'tree'){
+    rect(b.x-7+sx, b.y-6, 14, 30, '#7a4a21');       // trunk
+    rect(b.x-7+sx, b.y-6, 5, 30, '#96622f');
+    rect(x, y-26, 48, 34, '#3d8b40');               // leaves
+    rect(x+6, y-34, 36, 10, '#43a047');
+    rect(x+4, y-18, 10, 10, '#66bb6a');
+    rect(x+32, y-12, 10, 10, '#2f7031');
+  } else {
+    rect(x, y, 48, 44, '#9e9e9e');
+    rect(x, y, 48, 8, '#bdbdbd');
+    rect(x, y+36, 48, 8, '#757575');
+    if (b.type === 'iron'){
+      rect(x+8, y+12, 10, 8, '#c98a4b'); rect(x+28, y+24, 11, 8, '#c98a4b'); rect(x+24, y+8, 8, 7, '#e0aa6e');
+    }
+    if (b.type === 'diamond'){
+      rect(x+8, y+12, 10, 9, '#4dd0e1'); rect(x+29, y+22, 11, 9, '#4dd0e1'); rect(x+22, y+8, 8, 8, '#b2ebf2');
+    }
+  }
+  // crack / hp bar
+  if (b.hp < b.maxhp){
+    var wdt = 44;
+    rect(b.x - wdt/2, b.y - 52, wdt, 6, 'rgba(0,0,0,.45)');
+    rect(b.x - wdt/2, b.y - 52, wdt * (b.hp/b.maxhp), 6, '#ffca28');
+  }
+}
+function drawFighter(x, y, w, h, body, hat, opts){
+  opts = opts || {};
+  var bob = opts.still ? 0 : Math.sin(opts.phase || 0) * 2;
+  var top = y - h + bob;
+  if (opts.hurt) { /* flash handled by caller via globalAlpha */ }
+  // legs
+  rect(x - w*0.32, y - 14, w*0.26, 14, '#37474f');
+  rect(x + w*0.06, y - 14, w*0.26, 14, '#37474f');
+  // body (armor)
+  rect(x - w/2, top + h*0.36, w, h*0.42, body);
+  rect(x - w/2, top + h*0.36, w, 6, 'rgba(255,255,255,.22)');
+  rect(x - 3, top + h*0.44, 6, h*0.24, '#ffd54f'); // sashimono / crest mark
+  // head
+  rect(x - w*0.30, top + h*0.08, w*0.60, h*0.28, '#f2c188');
+  // helmet / hat
+  rect(x - w*0.38, top, w*0.76, h*0.11, hat);
+  if (opts.boss){
+    rect(x - w*0.38, top - 8, 6, 10, '#ffb300');
+    rect(x + w*0.32, top - 8, 6, 10, '#ffb300');
+  }
+  // eyes
+  var look = opts.face || -1;
+  rect(x + look*4 - 7, top + h*0.19, 4, 5, '#263238');
+  rect(x + look*4 + 3, top + h*0.19, 4, 5, '#263238');
+}
+function drawPlayer(){
+  if (player.hurt > 0 && Math.floor(player.hurt/80) % 2 === 0) ctx.globalAlpha = 0.45;
+  drawFighter(player.x, player.y, player.w, player.h, '#2e5fa3', '#37474f', { face: player.face, phase: performance.now()/160 });
+  ctx.globalAlpha = 1;
+  // weapon in hand
+  var w = WEAPONS[weaponIdx];
+  var hx = player.x + player.face * 26, hy = player.y - 30;
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.rotate(player.face * (player.swing > 0 ? -0.9 : 0.35));
+  if (w.color){
+    rect(0, -3, 6, 14, '#6d4c2f');          // handle
+    rect(-1, -26, 8, 24, w.color);          // blade
+    rect(-1, -26, 3, 24, 'rgba(255,255,255,.45)');
+  } else {
+    // bare fist
+    rect(-5, -6, 12, 12, '#f2c188');
+  }
+  ctx.restore();
+}
+function drawEnemy(e){
+  if (e.hurt > 0) ctx.globalAlpha = 0.55;
+  drawFighter(e.x, e.y, e.w, e.h, e.color, e.hat, { face:-1, phase: e.walkPhase, boss: e.type==='boss' });
+  ctx.globalAlpha = 1;
+  // spear for ashigaru / sword for others
+  ctx.save();
+  ctx.translate(e.x - e.w/2 - 4, e.y - e.h*0.45);
+  ctx.rotate(0.5);
+  if (e.type === 'ashigaru'){ rect(-2, -26, 4, 40, '#8d6e63'); rect(-3, -34, 6, 9, '#cfd8dc'); }
+  else { rect(-2, -4, 5, 12, '#6d4c2f'); rect(-3, -24, 7, 20, '#e8e2d5'); }
+  ctx.restore();
+  // hp bar
+  if (e.hp < e.maxhp){
+    var wdt = e.w + 8;
+    rect(e.x - wdt/2, e.y - e.h - 14, wdt, 6, 'rgba(0,0,0,.45)');
+    rect(e.x - wdt/2, e.y - e.h - 14, wdt * (e.hp/e.maxhp), 6, '#ef5350');
+  }
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  drawGround();
+  drawCastle();
+  // sort by y so lower things draw in front
+  var items = [];
+  blocks.forEach(function(b){ items.push({ y:b.y, f:function(){ drawBlock(b); } }); });
+  enemies.forEach(function(e){ items.push({ y:e.y, f:function(){ drawEnemy(e); } }); });
+  items.push({ y: player.y, f: drawPlayer });
+  items.sort(function(a,b){ return a.y - b.y; });
+  items.forEach(function(it){ it.f(); });
+  // tap target marker: a pulsing ring where the player is heading
+  if (tapTarget){
+    var mxp = tapTarget.obj ? tapTarget.obj.x : tapTarget.x;
+    var myp = tapTarget.obj ? tapTarget.obj.y : tapTarget.y;
+    ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(mxp, myp, 15 + Math.sin(performance.now()/150) * 3, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(46,125,50,.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(mxp, myp, 9 + Math.sin(performance.now()/150) * 2, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // particles
+  parts.forEach(function(p){ ctx.globalAlpha = Math.max(0, p.life/600); rect(p.x, p.y, p.size, p.size, p.color); });
+  ctx.globalAlpha = 1;
+  // floaters
+  ctx.font = 'bold 17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+  ctx.textAlign = 'center';
+  floaters.forEach(function(f){
+    ctx.globalAlpha = Math.max(0, Math.min(1, f.life/500));
+    ctx.fillStyle = 'rgba(0,0,0,.55)';
+    ctx.fillText(f.text, f.x+1, f.y+1);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, f.y);
+  });
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- loop ---------- */
+function loop(now){
+  if (state !== 'playing') return;
+  var dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  update(dt);
+  draw();
+  if (state === 'playing') requestAnimationFrame(loop);
+}
+
+// draw one static frame behind the start overlay
+reset();
+draw();
+})();
+</script>
+  </body>
+</html>
