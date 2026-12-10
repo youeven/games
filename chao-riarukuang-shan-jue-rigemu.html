@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>超リアル鉱山掘りゲーム</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #e8e6e1;
+        --panel: #f7f5f0;
+        --panel-2: #efece5;
+        --ink: #2b2620;
+        --ink-soft: #6b6257;
+        --line: #d8d2c6;
+        --accent: #b4551d;
+        --accent-ink: #ffffff;
+        --gold: #a97b0f;
+        --good: #2e7d46;
+        --danger: #b3372c;
+        --bar-bg: #ddd6c8;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17140f;
+          --panel: #221e17;
+          --panel-2: #2a251c;
+          --ink: #f0e9db;
+          --ink-soft: #b3a892;
+          --line: #3d372a;
+          --accent: #e07a35;
+          --accent-ink: #1d150c;
+          --gold: #e3b83e;
+          --good: #6fce8d;
+          --danger: #ff8a7a;
+          --bar-bg: #3a3427;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px 28px; }
+      h1 {
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+        font-size: 1.55rem; font-weight: 800; margin: 4px 0 2px; letter-spacing: .02em;
+      }
+      .sub { color: var(--ink-soft); font-size: .92rem; margin: 0 0 12px; line-height: 1.6; }
+
+      /* ---------- HUD ---------- */
+      .hud {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px;
+      }
+      .hud .cell {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+        padding: 8px 10px; min-width: 0;
+      }
+      .hud .label { font-size: .68rem; color: var(--ink-soft); letter-spacing: .06em; white-space: nowrap; }
+      .hud .value { font-size: 1.12rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hud .value small { font-size: .72rem; font-weight: 700; color: var(--ink-soft); }
+      .stamina-bar { height: 10px; background: var(--bar-bg); border-radius: 99px; overflow: hidden; margin-top: 5px; }
+      .stamina-fill { height: 100%; background: var(--good); border-radius: 99px; transition: width .18s ease, background .18s ease; }
+      .stamina-fill.low { background: var(--danger); }
+      @media (max-width: 560px) {
+        .hud { grid-template-columns: repeat(2, 1fr); }
+      }
+
+      /* ---------- Game stage ---------- */
+      .stage {
+        position: relative; border-radius: 16px; overflow: hidden;
+        border: 1px solid var(--line); background: #0c0a08;
+        box-shadow: 0 10px 28px rgba(20, 12, 4, .28);
+      }
+      canvas { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: pointer; }
+      .layer-banner {
+        position: absolute; left: 10px; top: 10px; pointer-events: none;
+        background: rgba(12, 9, 6, .72); color: #f5ead2; border: 1px solid rgba(245, 234, 210, .25);
+        border-radius: 10px; padding: 6px 10px; font-size: .8rem; line-height: 1.45; backdrop-filter: blur(2px);
+      }
+      .layer-banner b { font-size: .92rem; }
+      .toast {
+        position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%) translateY(8px);
+        background: rgba(12, 9, 6, .85); color: #ffe9a8; border: 1px solid rgba(255, 233, 168, .35);
+        border-radius: 99px; padding: 8px 16px; font-size: .9rem; font-weight: 700; white-space: nowrap;
+        opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; max-width: 94%;
+        overflow: hidden; text-overflow: ellipsis;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      .start-overlay {
+        position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center;
+        background: rgba(10, 8, 5, .78); padding: 14px; z-index: 5; overflow-y: auto;
+      }
+      .start-card { margin: auto; }
+      .start-card {
+        background: var(--panel); color: var(--ink); border-radius: 16px; padding: 20px 20px 16px;
+        max-width: 430px; width: 100%; border: 1px solid var(--line);
+      }
+      .start-card h2 { font-family: "M PLUS Rounded 1c", sans-serif; margin: 0 0 8px; font-size: 1.25rem; }
+      .start-card p, .start-card li { font-size: .92rem; line-height: 1.65; }
+      .start-card ul { margin: 6px 0 12px; padding-left: 1.2em; }
+      .start-card p { margin: 0 0 8px; }
+
+      .btn {
+        font: inherit; font-weight: 800; border-radius: 12px; border: 1px solid var(--line);
+        background: var(--panel-2); color: var(--ink); padding: 10px 14px; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); width: 100%; font-size: 1.05rem; padding: 12px; }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+      .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+      .controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      .controls .btn { flex: 1 1 150px; }
+
+      /* ---------- Panels ---------- */
+      .panel {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+        padding: 14px 16px; margin-top: 12px;
+      }
+      .panel h2 { font-family: "M PLUS Rounded 1c", sans-serif; font-size: 1.05rem; margin: 0 0 8px; }
+      .panel p { line-height: 1.65; font-size: .92rem; margin: 0 0 6px; }
+      .panel p:last-child { margin-bottom: 0; }
+      .muted { color: var(--ink-soft); }
+
+      .fact-card { border-left: 5px solid var(--gold); background: var(--panel-2); border-radius: 0 12px 12px 0; padding: 10px 12px; margin-top: 8px; }
+      .fact-card .fname { font-weight: 800; font-size: 1rem; }
+      .fact-card .fbody { font-size: .9rem; line-height: 1.65; margin-top: 2px; }
+
+      .zukan { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 8px; }
+      .zukan .item {
+        border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px; text-align: center;
+        background: var(--panel-2); font-size: .8rem; line-height: 1.4;
+      }
+      .zukan .item .dot { width: 22px; height: 22px; border-radius: 50%; margin: 0 auto 4px; border: 1px solid rgba(0,0,0,.25); box-shadow: inset -3px -3px 5px rgba(0,0,0,.18), inset 3px 3px 5px rgba(255,255,255,.45); }
+      .zukan .item.locked { opacity: .45; }
+      .zukan .item .cnt { font-weight: 800; font-size: .95rem; }
+      .zukan .item .price { color: var(--ink-soft); font-size: .7rem; }
+
+      .shop-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px dashed var(--line); }
+      .shop-row:first-of-type { border-top: none; }
+      .shop-row .info { flex: 1; min-width: 0; }
+      .shop-row .info b { font-size: .98rem; }
+      .shop-row .info span { display: block; color: var(--ink-soft); font-size: .8rem; line-height: 1.5; }
+      .shop-row .btn { flex: 0 0 auto; min-width: 108px; }
+      .owned { font-weight: 800; color: var(--good); font-size: .85rem; white-space: nowrap; }
+      .market-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px dashed var(--line); }
+      .market-row:first-child { border-top:none; }
+      .market-row .dot { width:22px; height:22px; border-radius:50%; border:1px solid rgba(0,0,0,.25); flex:0 0 auto; box-shadow: inset -3px -3px 5px rgba(0,0,0,.18), inset 3px 3px 5px rgba(255,255,255,.45); }
+      .market-row .mname { flex:1; min-width:0; font-weight:700; }
+      .market-row .mname span { display:block; font-weight:500; color:var(--ink-soft); font-size:.78rem; }
+      .market-row .msub { font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+
+      .strata { display: grid; gap: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin-top: 8px; }
+      .strata .row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 12px; font-size: .86rem; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+      .strata .row span:last-child { font-variant-numeric: tabular-nums; opacity: .92; white-space: nowrap; }
+      footer { color: var(--ink-soft); font-size: .8rem; text-align: center; margin-top: 16px; line-height: 1.6; }
+      ruby rt { font-size: .55em; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>超リアル<ruby>鉱山<rt>こうざん</rt></ruby>掘りゲーム</h1>
+      <p class="sub">山の<ruby>鉱山<rt>こうざん</rt></ruby>に入って、つるはしで掘ってどんどん地下の奥へ進もう。<ruby>鉱物<rt>こうぶつ</rt></ruby>は丸こくてリアルな感じに描いてあるよ。深くなるほど岩はかたく、暗くなり、温度も上がる。掘った<ruby>鉱物<rt>こうぶつ</rt></ruby>は、地上の右側にある<ruby>市場<rt>いちば</rt></ruby>まで自分で歩いて持って行こう。深さ100mの底には、巨大なダイヤモンドが眠っている…！ダイヤのつるはしで終わりじゃないよ。その先に黒曜石・チタン・隕石のつるはしと、もっと硬い黒曜石や岩盤、もっと高く売れる純金（3,000円）や巨大な金塊（6,500円）があるよ。今の山を掘りつくしても大丈夫。お金で、<ruby>鉱物<rt>こうぶつ</rt></ruby>の密度がもっと高い次の山を買えるよ（山だから値段は高めだよ）。</p>
+
+      <div class="hud" aria-live="polite">
+        <div class="cell">
+          <div class="label">深さ（ちかく）</div>
+          <div class="value"><span id="hud-depth">0</span><small> m</small></div>
+        </div>
+        <div class="cell">
+          <div class="label">お金</div>
+          <div class="value"><span id="hud-money">0</span><small> 円</small></div>
+        </div>
+        <div class="cell">
+          <div class="label">たいりょく</div>
+          <div class="stamina-bar"><div class="stamina-fill" id="hud-stamina" style="width:100%"></div></div>
+        </div>
+        <div class="cell">
+          <div class="label">つるはし</div>
+          <div class="value" id="hud-pick" style="font-size:.98rem">木のつるはし</div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <canvas id="game" width="700" height="560" aria-label="鉱山掘りゲームの画面。となり合うブロックをタップすると掘れます。"></canvas>
+        <div class="layer-banner" id="layer-banner">地上 <b>0m</b><br /><span id="layer-temp">気温 15.0℃</span></div>
+        <div class="toast" id="toast"></div>
+        <div class="start-overlay" id="start-overlay">
+          <div class="start-card">
+            <h2>あそびかた</h2>
+            <ul>
+              <li>掘りたいブロックをタップ（クリック）すると、つるはしでたたくよ。かたい岩は何回もたたかないと割れない。</li>
+              <li>割れたブロックの中に入っていける。空いている場所をタップすると移動できるよ。地上では左右をタップすると歩けるよ。</li>
+              <li>パソコンでは矢印キー（↑↓←→）でも掘れるよ。</li>
+              <li>この鉱山は金が主役。深く掘るほど、金がたくさん見つかるよ。</li>
+              <li>掘った<ruby>鉱物<rt>こうぶつ</rt></ruby>は、地上にもどっても自動では売れないよ。地上で右へ歩いて、山のふもとの<ruby>市場<rt>いちば</rt></ruby>のお店のカウンターの内側に立とう。「いらっしゃい！」と声をかけると、色々な色の服のお客さんが列に並んで、順番に買ってくれるよ。</li>
+              <li>お金で強いつるはしを買うと、かたい岩も速く掘れる。ダイヤの先にも、黒曜石（15,000円）・チタン（45,000円）・隕石（120,000円）のつるはしがあるよ。深い所の黒曜石や岩盤はとても硬いから、強いつるはしが要るよ。</li>
+              <li>深い所では純金や巨大な金塊など、もっと高く売れる金も出るよ。</li>
+              <li>今の山を全部掘り終わっても大丈夫。お金がたまったら、鉱物の密度が高い「次の山」を買って引っ越せるよ。山だから値段は高いよ。</li>
+              <li>たいりょくが0になると、地上に引き上げてもらうよ。</li>
+            </ul>
+            <p>目標：深さ<b>100m</b>の巨大ダイヤモンドを掘り当てよう！その先の120m〜130mの岩盤の層にも挑戦してみよう！</p>
+            <button class="btn primary" id="btn-start">掘りはじめる</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="btn-surface">⬆ 山の上・地上にもどる（たいりょく回復）</button>
+        <button class="btn" id="btn-go-market">🏪 市場はどこ？</button>
+        <button class="btn" id="btn-sound">🔊 音：オン</button>
+      </div>
+
+      <div class="panel" id="market-panel">
+        <h2>🏪 <ruby>市場<rt>いちば</rt></ruby>（山のふもとのお店）</h2>
+        <p>市場はゲーム画面の中、地上の右側にあるよ。山の上にもどって右へ歩いて、お店のカウンターの内側に立ってね。色々な色の服のお客さんが列に並んで、順番に歩いて来て鉱物を買ってくれるよ。下は今持っている鉱物のメモだよ。</p>
+        <div id="market-inv"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap">
+          <div style="font-weight:800">全部売れたら合計：<span id="market-total">0</span>円</div>
+        </div>
+        <p class="muted" id="market-empty" style="margin-top:8px">今は持っている鉱物がないよ。鉱山で掘って、市場まで歩いて持って行ってね。</p>
+      </div>
+
+      <div class="panel" id="fact-panel">
+        <h2><ruby>鉱物<rt>こうぶつ</rt></ruby>ずかんメモ</h2>
+        <p class="muted" id="fact-empty">新しい鉱物を見つけると、ここに本物の豆知識が出るよ。</p>
+        <div id="fact-list"></div>
+        <div class="zukan" id="zukan"></div>
+      </div>
+
+      <div class="panel">
+        <h2>つるはし屋さん</h2>
+        <p class="muted">強いつるはしほど、1回で大きく削れるよ。ダイヤで終わりじゃないよ。黒曜石・チタン・隕石と先があるから、深い場所の黒曜石（硬さ22）や岩盤（硬さ34）にも挑戦できるよ。</p>
+        <div id="shop"></div>
+      </div>
+
+      <div class="panel" id="mountain-panel">
+        <h2>⛰️ 次の山を買う</h2>
+        <p>今いる山：<b id="mtn-now">第1の山</b>（<ruby>鉱物<rt>こうぶつ</rt></ruby>の密度 <b id="mtn-density">×1.0</b>）</p>
+        <p class="muted">今の山を全部掘り終わっても、ゲームは終わらないよ。お金で次の山を買えば、鉱物の密度が高い新しい山で、また最初から掘れるよ。次の山ほど金や宝石がたくさん埋まっているけど、山をまるごと買うから値段はかなり高いよ。</p>
+        <div id="mountain-shop"></div>
+      </div>
+
+      <div class="panel">
+        <h2>地下の<ruby>地層<rt>ちそう</rt></ruby>（ゲームの中の層）</h2>
+        <p>本当の地面の中は、場所ごとに層の順番も厚さもバラバラ。下の表は、本物の岩の名前を使って考えた、このゲームだけの想像の層だよ。深い所ほどかたい岩が多い、という所は本物に近づけているんだ。</p>
+        <div class="strata" id="strata"></div>
+        <p class="muted" style="margin-top:8px">※ 地下は深くなるほど熱くなる。本当の地球では、100m深くなるごとに約3℃ずつ温度が上がると言われているよ（場所によって違う）。</p>
+      </div>
+
+      <footer>キーボード：矢印キーで掘る・移動 ／ 音はタップのたびに鳴る電子音ではなく、岩の種類で変わる合成サウンドだよ。</footer>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= 基本設定 ================= */
+      var COLS = 7;
+      var MAXROW = 130;              // 掘れる一番深い行（m）
+      var canvas = document.getElementById("game");
+      var ctx = canvas.getContext("2d");
+
+      /* 地層テーブル：深さごとに土台の岩と出やすい鉱物が変わる（本物の順番をまねた） */
+      var STRATA = [
+        { to: 4,   name: "表土の層",       rock: "soil",    rockName: "土" },
+        { to: 12,  name: "粘土と砂の層",   rock: "clay",    rockName: "粘土" },
+        { to: 28,  name: "砂岩の層",       rock: "sand",    rockName: "砂岩" },
+        { to: 48,  name: "金と石炭の層",   rock: "coalrock",rockName: "けつ岩" },
+        { to: 72,  name: "花崗岩の層",     rock: "granite", rockName: "花崗岩" },
+        { to: 95,  name: "玄武岩の層",     rock: "basalt",  rockName: "玄武岩" },
+        { to: 108, name: "マグマに近い層", rock: "magma",   rockName: "マグマ岩" },
+        { to: 120, name: "黒曜石の層",     rock: "obsidian",rockName: "黒曜石" },
+        { to: 999, name: "一番奥の岩盤の層", rock: "bedrock", rockName: "岩盤" }
+      ];
+      function strataAt(depth) {
+        for (var i = 0; i < STRATA.length; i++) if (depth <= STRATA[i].to) return STRATA[i];
+        return STRATA[STRATA.length - 1];
+      }
+
+      /* 岩の種類：色・かたさ（HP） */
+      var ROCKS = {
+        soil:    { colors: ["#8a5a33", "#7c4f2b", "#96683c"], hp: 2 },
+        clay:    { colors: ["#b0764a", "#a5693f", "#bb8154"], hp: 3 },
+        sand:    { colors: ["#c2a15c", "#b3924e", "#cda964"], hp: 4 },
+        coalrock:{ colors: ["#5d5648", "#524c40", "#686254"], hp: 5 },
+        granite: { colors: ["#8d8578", "#7f786b", "#9a9284"], hp: 8 },
+        basalt:  { colors: ["#4c4a52", "#423f47", "#57545e"], hp: 12 },
+        magma:   { colors: ["#5a2c20", "#4e261b", "#662f1f"], hp: 16 },
+        obsidian:{ colors: ["#2e2438", "#251d2f", "#382c48"], hp: 22 },
+        bedrock: { colors: ["#35322e", "#2c2a26", "#403d38"], hp: 34 }
+      };
+
+      /* 鉱物：値段・色・本物の豆知識 */
+      var MINERALS = {
+        coal:    { name: "石炭",       price: 30,   color: "#232323", shine: "#555",
+                   fact: "むかし生きていた植物が、地中で長い時間をかけて変わった「燃える石」。発電や鉄を作るときの燃料になるよ。" },
+        copper:  { name: "銅",         price: 60,   color: "#c46a2d", shine: "#eda266",
+                   fact: "10円玉の材料。電気をとても通しやすいので、電線の中にも使われているよ。" },
+        iron:    { name: "鉄鉱石",     price: 90,   color: "#7a4a3a", shine: "#b07a5e",
+                   fact: "磁石にくっつく金属の元。溶かして取り出した鉄は、橋・電車・建物など身の回りのものに大活躍。" },
+        quartz:  { name: "水晶",       price: 150,  color: "#e8e4da", shine: "#ffffff",
+                   fact: "きれいな石英の結晶。電気を流すと正確に震える性質があり、クオーツ時計の中に入っているよ。" },
+        gold:    { name: "金",         price: 350,  color: "#e9b81f", shine: "#ffe97a",
+                   fact: "何千年たってもさびない金属。やわらかいので、薄く伸ばすと「金ぱく」になるよ。" },
+        emerald: { name: "エメラルド", price: 550,  color: "#1fae62", shine: "#7fe6ae",
+                   fact: "緑色の宝石。緑の色はクロムやバナジウムという元素のおかげ。コロンビアが有名な産地だよ。" },
+        ruby:    { name: "ルビー",     price: 750,  color: "#d21f3c", shine: "#ff7d92",
+                   fact: "赤い宝石で、正体は「コランダム」という鉱物。青いサファイアとは色違いの仲間なんだ。" },
+        diamond: { name: "ダイヤモンド", price: 1200, color: "#bfe6f2", shine: "#ffffff",
+                   fact: "天然のもので一番かたい物質。材料は炭素だけ。地下150km以上の深い所で、高い圧力と熱で生まれるよ。" },
+        platinum: { name: "プラチナ", price: 1800, color: "#d9dee6", shine: "#ffffff",
+                   fact: "金よりずっと珍しい白い金属。溶ける温度がとても高く、車の部品や実験の道具にも使われるよ。" },
+        puregold: { name: "純金", price: 3000, color: "#ffd21f", shine: "#fff3a0",
+                   fact: "混ざりものがほとんどない、純粋な金。ふつうの金よりずっと高く売れる。とてもやわらかくて、薄く伸ばせるよ。" },
+        biggold: { name: "巨大な金塊", price: 6500, color: "#f5b800", shine: "#ffe97a",
+                   fact: "自然の中で大きなかたまりになった金。本物が見つかるとニュースになるくらい珍しい大発見だよ！" },
+        bigdiamond: { name: "巨大ダイヤモンド", price: 10000, color: "#aee3ff", shine: "#ffffff",
+                   fact: "ゲームの宝物。こんなに大きなダイヤモンドは、現実では博物館に飾られるレベルの大発見だよ！" }
+      };
+      /* 深さごとの鉱物の出やすさ（重み）：金が主役。深いほど金の重みがどんどん大きくなる。
+         山が進むほど（第2の山、第3の山…）金の重みも増えて、もっと金が出やすくなる */
+      function mineralTable(depth) {
+        var t;
+        if (depth < 5)  t = [["gold", 2], ["quartz", 2], ["coal", 1]];
+        else if (depth < 12) t = [["gold", 5], ["coal", 3], ["copper", 2], ["quartz", 2]];
+        else if (depth < 28) t = [["gold", 7], ["coal", 3], ["iron", 3], ["copper", 2], ["quartz", 2]];
+        else if (depth < 48) t = [["gold", 10], ["iron", 3], ["coal", 2], ["quartz", 2], ["emerald", 1]];
+        else if (depth < 72) t = [["gold", 14], ["emerald", 2], ["quartz", 2], ["iron", 2], ["ruby", 1]];
+        else if (depth < 95) t = [["gold", 18], ["diamond", 2], ["ruby", 2], ["emerald", 2], ["platinum", 1]];
+        else if (depth < 108) t = [["gold", 20], ["puregold", 3], ["diamond", 3], ["ruby", 3], ["platinum", 2], ["emerald", 2]];
+        else if (depth < 120) t = [["puregold", 5], ["gold", 18], ["biggold", 2], ["diamond", 3], ["platinum", 3], ["ruby", 2]];
+        else t = [["biggold", 4], ["puregold", 6], ["gold", 16], ["diamond", 4], ["platinum", 3], ["ruby", 3]];
+        var bonus = (state.mountain - 1) * 5;
+        if (bonus > 0) {
+          for (var i = 0; i < t.length; i++) if (t[i][0] === "gold") t[i] = ["gold", t[i][1] + bonus];
+        }
+        return t;
+      }
+      /* ブロックに鉱物が入っている確率（＝鉱物の密度）も、深いほど上がる（浅い所 約16% → 深い所 約40%）。
+         山が進むほど密度が上がる（第2の山は×1.6、第3の山は×2.2…） */
+      function densityMul() { return 1 + (state.mountain - 1) * 0.6; }
+      function mineralChance(depth) {
+        return Math.min(0.9, (0.16 + depth * 0.0024) * densityMul());
+      }
+      /* 次の山の値段：山をまるごと買うから高い。山が進むほど2倍に上がっていく */
+      var MOUNTAIN_BASE_PRICE = 50000;
+      function mountainPrice() { return MOUNTAIN_BASE_PRICE * Math.pow(2, state.mountain - 1); }
+
+      /* つるはし */
+      var PICKAXES = [
+        { name: "木のつるはし",   power: 1, price: 0 },
+        { name: "石のつるはし",   power: 2, price: 300 },
+        { name: "鉄のつるはし",   power: 3, price: 1200 },
+        { name: "ダイヤのつるはし", power: 5, price: 4500 },
+        { name: "黒曜石のつるはし", power: 8, price: 15000 },
+        { name: "チタンのつるはし", power: 13, price: 45000 },
+        { name: "隕石のつるはし", power: 20, price: 120000 }
+      ];
+
+      /* ================= 状態 ================= */
+      var state = {
+        started: false,
+        money: 0,
+        stamina: 100, staminaMax: 100,
+        pick: 0,
+        mountain: 1,   // 今いる山（第1の山、第2の山…）
+        seed: 0,       // 山ごとの地形のタネ（買うたびに地形が変わる）
+        bestDepth: 0,
+        cleared: false,
+        player: { col: 3, row: 0 },   // row 0 = 地上
+        inv: {},        // 今持っている鉱物
+        found: {},      // 今までに見つけた鉱物（ずかん）
+        sound: true
+      };
+      Object.keys(MINERALS).forEach(function (k) { state.inv[k] = 0; state.found[k] = false; });
+
+      /* ================= 地形生成 ================= */
+      var grid = {}; // "col,row" -> {rock, hp, maxHp, mineral}
+      function key(c, r) { return c + "," + r; }
+      function hash(c, r) {
+        var x = Math.sin(c * 127.1 + r * 311.7) * 43758.5453;
+        return x - Math.floor(x);
+      }
+      function cellAt(c, r) {
+        if (r <= 0) return null; // 地上は空気
+        var k = key(c, r);
+        if (!(k in grid)) {
+          var depth = r;
+          var st = strataAt(depth);
+          var mineral = null;
+          if (depth === 100 && c === 3) {
+            mineral = "bigdiamond";
+          } else if (hash(c * 3 + 7 + state.seed * 131, r * 5 + 1 + state.seed * 57) < mineralChance(depth)) {
+            var table = mineralTable(depth);
+            var total = 0, i;
+            for (i = 0; i < table.length; i++) total += table[i][1];
+            var pick = hash(c + 40 + state.seed * 71, r + 90) * total;
+            for (i = 0; i < table.length; i++) { pick -= table[i][1]; if (pick <= 0) { mineral = table[i][0]; break; } }
+            if (!mineral) mineral = table[table.length - 1][0];
+          }
+          var rockKey = st.rock;
+          var hp = ROCKS[rockKey].hp;
+          grid[k] = { rock: rockKey, hp: hp, maxHp: hp, mineral: mineral };
+        }
+        return grid[k];
+      }
+
+      /* ================= サウンド（合成） ================= */
+      var AC = null;
+      function audio() {
+        if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+        if (AC && AC.state === "suspended") AC.resume();
+        return AC;
+      }
+      function noiseBuffer(ac, dur) {
+        var buf = ac.createBuffer(1, Math.max(1, (ac.sampleRate * dur) | 0), ac.sampleRate);
+        var d = buf.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        return buf;
+      }
+      function playNoise(dur, freq, gainVal, type) {
+        var ac = audio(); if (!ac || !state.sound) return;
+        var src = ac.createBufferSource(); src.buffer = noiseBuffer(ac, dur);
+        var f = ac.createBiquadFilter(); f.type = type || "lowpass"; f.frequency.value = freq;
+        var g = ac.createGain();
+        g.gain.setValueAtTime(gainVal, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+        src.connect(f); f.connect(g); g.connect(ac.destination);
+        src.start(); src.stop(ac.currentTime + dur);
+      }
+      function playTone(freq, dur, gainVal, type, slideTo) {
+        var ac = audio(); if (!ac || !state.sound) return;
+        var o = ac.createOscillator(); o.type = type || "sine"; o.frequency.value = freq;
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ac.currentTime + dur);
+        var g = ac.createGain();
+        g.gain.setValueAtTime(gainVal, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+        o.connect(g); g.connect(ac.destination);
+        o.start(); o.stop(ac.currentTime + dur);
+      }
+      function sndHit(hard) {
+        // かたい岩ほど高い金属音、やわらかい土は低い音
+        playNoise(0.07, 900 + hard * 160, 0.20, "bandpass");
+        playTone(300 + hard * 90 + Math.random() * 60, 0.06, 0.10, "square");
+      }
+      function sndBreak() { playNoise(0.28, 500, 0.30); playNoise(0.12, 1400, 0.12, "highpass"); }
+      function sndStep() { playNoise(0.05, 700, 0.06); }
+      function sndGem() { playTone(880, 0.12, 0.14, "sine"); setTimeout(function () { playTone(1318, 0.2, 0.14, "sine"); }, 70); }
+      function sndCoin() { playTone(1180, 0.08, 0.12, "square"); setTimeout(function () { playTone(1560, 0.16, 0.12, "square"); }, 60); }
+      function sndClear() { [523, 659, 784, 1046].forEach(function (f, i) { setTimeout(function () { playTone(f, 0.25, 0.15, "triangle"); }, i * 120); }); }
+
+      /* ================= 描画 ================= */
+      var particles = [];
+      var shake = 0;
+      var lampPhase = Math.random() * 10;
+
+      function cellSize() { return canvas.width / COLS; }
+      function visibleRows() { return Math.ceil(canvas.height / cellSize()) + 1; }
+      function getCamRow() {
+        var p = state.player;
+        var rows = visibleRows();
+        var cam = p.row - 3;
+        if (cam < -2) cam = -2; // 地上付近では空と山を広く見せる
+        if (cam + rows - 1 > MAXROW + 1) cam = Math.max(-2, MAXROW + 1 - rows + 1);
+        return cam;
+      }
+
+      function drawBlock(x, y, s, cell, c, r) {
+        var rock = ROCKS[cell.rock];
+        var h = hash(c, r);
+        // ブロックは四角く、隙間なく並べる（土・岩の層なので）
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, s, s);
+        ctx.clip();
+        var bgGrad = ctx.createLinearGradient(x, y, x + s, y + s);
+        bgGrad.addColorStop(0, rock.colors[(h * 3) | 0]);
+        bgGrad.addColorStop(1, rock.colors[1]);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(x, y, s, s);
+        // 質感のつぶつぶ（本物の岩の表面っぽく）
+        var n = 9;
+        for (var i = 0; i < n; i++) {
+          var px = x + hash(c * 13 + i, r * 17 + i) * s;
+          var py = y + hash(c * 19 + i, r * 23 + i) * s;
+          ctx.fillStyle = hash(c + i, r + i) > 0.5 ? "rgba(0,0,0,0.13)" : "rgba(255,255,255,0.10)";
+          ctx.beginPath(); ctx.arc(px, py, 1 + hash(i, c + r) * 2.2, 0, 7); ctx.fill();
+        }
+        // マグマ層は熱で赤く光る割れ目
+        if (cell.rock === "magma") {
+          ctx.strokeStyle = "rgba(255,110,30,0.75)"; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x + h * s * 0.5, y + s);
+          ctx.lineTo(x + s * (0.3 + h * 0.4), y + s * 0.45);
+          ctx.lineTo(x + s * (0.55 + h * 0.3), y);
+          ctx.stroke();
+        }
+        // 鉱物のキラキラ（丸こい宝石のつぶで描く）
+        if (cell.mineral) {
+          var m = MINERALS[cell.mineral];
+          var big = cell.mineral === "bigdiamond" || cell.mineral === "biggold";
+          var cnt = big ? 5 : 3;
+          for (var j = 0; j < cnt; j++) {
+            var gx = x + (0.22 + hash(c * 7 + j * 3, r * 11 + j) * 0.56) * s;
+            var gy = y + (0.22 + hash(c * 5 + j, r * 13 + j * 2) * 0.56) * s;
+            var gr = (big ? 8 : 5.5) + hash(j, c) * 2;
+            var gemGrad = ctx.createRadialGradient(gx - gr * 0.3, gy - gr * 0.3, 1, gx, gy, gr);
+            gemGrad.addColorStop(0, m.shine); gemGrad.addColorStop(0.45, m.color); gemGrad.addColorStop(1, m.color);
+            ctx.fillStyle = gemGrad;
+            ctx.beginPath(); ctx.arc(gx, gy, gr * 0.62, 0, 7); ctx.fill();
+            ctx.fillStyle = "rgba(255,255,255,0.85)";
+            ctx.beginPath(); ctx.arc(gx - gr * 0.22, gy - gr * 0.22, gr * 0.16, 0, 7); ctx.fill();
+          }
+        }
+        if (cell.rock === "obsidian") {
+          ctx.fillStyle = "rgba(190,160,255,0.35)";
+          ctx.beginPath(); ctx.ellipse(x + s * 0.35, y + s * 0.35, s * 0.16, s * 0.07, -0.6, 0, 7); ctx.fill();
+        }
+        if (cell.rock === "bedrock") {
+          ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(x + s * 0.5, y + s * 0.5, s * 0.28, 0.4, 2.4); ctx.stroke();
+        }
+        // ひび（ダメージ表示）
+        var dmg = 1 - cell.hp / cell.maxHp;
+        if (dmg > 0.05) {
+          ctx.strokeStyle = "rgba(15,10,5,0.65)"; ctx.lineWidth = 1.6;
+          var lines = dmg < 0.4 ? 1 : (dmg < 0.75 ? 2 : 4);
+          for (var L = 0; L < lines; L++) {
+            var sx = x + s * (0.25 + hash(c + L * 9, r + L * 4) * 0.5);
+            var sy = y + s * (0.2 + hash(c + L * 3, r + L * 7) * 0.4);
+            ctx.beginPath(); ctx.moveTo(sx, sy);
+            ctx.lineTo(sx + s * (hash(L, c + r) - 0.5) * 0.6, sy + s * 0.35);
+            ctx.lineTo(sx + s * (hash(L + 5, c) - 0.5) * 0.8, sy + s * 0.65);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      var animFrame = 0;
+      function drawMiner(cx, cy, s) {
+        var w = s * 0.62, hgt = s * 0.78;
+        var x = cx - w / 2, y = cy - hgt / 2;
+        // 体（作業服）— 丸こい形
+        ctx.fillStyle = "#2f5fb3";
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x + w * 0.16, y + hgt * 0.42, w * 0.68, hgt * 0.44, 10); else ctx.rect(x + w * 0.16, y + hgt * 0.42, w * 0.68, hgt * 0.44);
+        ctx.fill();
+        // 足（丸い靴）
+        ctx.fillStyle = "#5a4632";
+        ctx.beginPath(); ctx.ellipse(x + w * 0.33, y + hgt * 0.92, w * 0.14, hgt * 0.08, 0, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x + w * 0.67, y + hgt * 0.92, w * 0.14, hgt * 0.08, 0, 0, 7); ctx.fill();
+        // 顔
+        ctx.fillStyle = "#f2c491";
+        ctx.beginPath(); ctx.arc(cx, y + hgt * 0.3, w * 0.26, 0, 7); ctx.fill();
+        ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(cx - w * 0.09, y + hgt * 0.3, 1.6, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(cx + w * 0.09, y + hgt * 0.3, 1.6, 0, 7); ctx.fill();
+        ctx.strokeStyle = "#b07a4a"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(cx, y + hgt * 0.36, w * 0.1, 0.15, Math.PI - 0.15); ctx.stroke();
+        // ヘルメット（丸いドーム）
+        ctx.fillStyle = "#f5b921";
+        ctx.beginPath(); ctx.arc(cx, y + hgt * 0.26, w * 0.3, Math.PI, 0); ctx.fill();
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cx - w * 0.36, y + hgt * 0.22, w * 0.72, hgt * 0.08, 4); else ctx.rect(cx - w * 0.36, y + hgt * 0.22, w * 0.72, hgt * 0.08); ctx.fill();
+        // ヘッドライト
+        ctx.fillStyle = "#fff6c9";
+        ctx.beginPath(); ctx.arc(cx, y + hgt * 0.2, w * 0.1, 0, 7); ctx.fill();
+        // つるはし
+        ctx.strokeStyle = "#8a5a33"; ctx.lineWidth = Math.max(2, s * 0.05);
+        ctx.beginPath();
+        ctx.moveTo(cx + w * 0.34, cy + hgt * 0.05);
+        ctx.lineTo(cx + w * 0.62, cy + hgt * 0.3);
+        ctx.stroke();
+        ctx.strokeStyle = "#c9ccd4"; ctx.lineWidth = Math.max(2, s * 0.045);
+        ctx.beginPath();
+        ctx.arc(cx + w * 0.62, cy + hgt * 0.28, s * 0.16, -0.4, 2.2);
+        ctx.stroke();
+      }
+
+      function draw() {
+        var s = cellSize();
+        var rows = visibleRows();
+        var p = state.player;
+        var playerInShop = (p.row === 0 && p.col >= 5); // お店のカウンターの内側に立っているか
+        // カメラ：プレイヤーが上から4行目あたりに来るように（地上では山が見えるよう上に広げる）
+        var camRow = getCamRow();
+        var W = canvas.width, H = canvas.height;
+        ctx.save();
+        if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+        // 空と地上
+        var groundY = (0 - camRow) * s;
+        var skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(1, groundY + s));
+        skyGrad.addColorStop(0, "#79b5e0"); skyGrad.addColorStop(1, "#cfe8f7");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, Math.max(0, groundY + s));
+        // 太陽（丸くてやわらかい光）
+        var sunGrad = ctx.createRadialGradient(W - 56, 44, 4, W - 56, 44, 34);
+        sunGrad.addColorStop(0, "#fff3a0"); sunGrad.addColorStop(0.55, "#ffd94d"); sunGrad.addColorStop(1, "rgba(255,217,77,0)");
+        ctx.fillStyle = sunGrad;
+        ctx.beginPath(); ctx.arc(W - 56, 44, 34, 0, 7); ctx.fill();
+        ctx.fillStyle = "#ffd94d";
+        ctx.beginPath(); ctx.arc(W - 56, 44, 22, 0, 7); ctx.fill();
+        // 雲（丸こい）
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        [[90,42,1],[250,28,0.7],[520,52,0.85]].forEach(function(cl){
+          var cx2 = cl[0] + Math.sin(animFrame * 0.004 + cl[0]) * 6, cy2 = cl[1], sc = cl[2];
+          ctx.beginPath(); ctx.arc(cx2, cy2, 16 * sc, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx2 + 16 * sc, cy2 + 3 * sc, 12 * sc, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx2 - 16 * sc, cy2 + 3 * sc, 11 * sc, 0, 7); ctx.fill();
+        });
+        // 山（鉱山らしい大きな山を地上に描く）
+        if (groundY + s > -4) {
+          var baseY = groundY + s;
+          var peakX = W * 0.5, peakY = 6;
+          var mH = baseY - peakY;
+          // 後ろの山々
+          ctx.fillStyle = "#8aa0b5";
+          ctx.beginPath();
+          ctx.moveTo(0, baseY); ctx.lineTo(W * 0.22, baseY - mH * 0.55); ctx.lineTo(W * 0.42, baseY);
+          ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(W * 0.58, baseY); ctx.lineTo(W * 0.82, baseY - mH * 0.52); ctx.lineTo(W, baseY);
+          ctx.closePath(); ctx.fill();
+          // メインの大きな山（岩山）
+          var mg = ctx.createLinearGradient(0, peakY, 0, baseY);
+          mg.addColorStop(0, "#8d8578"); mg.addColorStop(0.55, "#6f675a"); mg.addColorStop(1, "#5a5146");
+          ctx.fillStyle = mg;
+          ctx.beginPath();
+          ctx.moveTo(W * 0.06, baseY);
+          ctx.lineTo(W * 0.32, baseY - mH * 0.42);
+          ctx.lineTo(peakX, peakY);
+          ctx.lineTo(W * 0.68, baseY - mH * 0.45);
+          ctx.lineTo(W * 0.94, baseY);
+          ctx.closePath(); ctx.fill();
+          // 岩の筋
+          ctx.strokeStyle = "rgba(0,0,0,0.18)"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(peakX, peakY + 6); ctx.lineTo(W * 0.42, baseY - 8); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(peakX, peakY + 6); ctx.lineTo(W * 0.60, baseY - 8); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(W * 0.32, baseY - mH * 0.42); ctx.lineTo(W * 0.38, baseY - 4); ctx.stroke();
+          // 雪帽子
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.moveTo(peakX - mH * 0.16, peakY + mH * 0.22);
+          ctx.lineTo(peakX, peakY);
+          ctx.lineTo(peakX + mH * 0.16, peakY + mH * 0.22);
+          ctx.lineTo(peakX + mH * 0.07, peakY + mH * 0.15);
+          ctx.lineTo(peakX, peakY + mH * 0.26);
+          ctx.lineTo(peakX - mH * 0.07, peakY + mH * 0.15);
+          ctx.closePath(); ctx.fill();
+          // 木（丸こい葉っぱの木）
+          [[W*0.14, baseY],[W*0.20, baseY],[W*0.82, baseY],[W*0.88, baseY]].forEach(function(pt){
+            ctx.fillStyle = "#7c4f2b"; ctx.fillRect(pt[0] - 2, pt[1] - 10, 4, 10);
+            ctx.fillStyle = "#3a8a44";
+            ctx.beginPath(); ctx.arc(pt[0], pt[1] - 20, 11, 0, 7); ctx.fill();
+            ctx.beginPath(); ctx.arc(pt[0] - 8, pt[1] - 14, 8, 0, 7); ctx.fill();
+            ctx.beginPath(); ctx.arc(pt[0] + 8, pt[1] - 14, 8, 0, 7); ctx.fill();
+          });
+          // 鉱山の入り口（真ん中・プレイヤーの後ろ）
+          var entW = s * 0.82, entH = s * 0.72, entX = W/2 - entW/2, entY = baseY - entH;
+          ctx.fillStyle = "#1a120a";
+          ctx.beginPath();
+          ctx.moveTo(entX, baseY); ctx.lineTo(entX, entY + entH*0.35);
+          ctx.quadraticCurveTo(entX + entW/2, entY - entH*0.18, entX + entW, entY + entH*0.35);
+          ctx.lineTo(entX + entW, baseY); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "#8a5a33"; ctx.lineWidth = 6; ctx.stroke();
+          // 看板
+          ctx.fillStyle = "#7c4f2b"; ctx.fillRect(W/2 - 34, entY - 18, 68, 16);
+          ctx.fillStyle = "#fff3d6"; ctx.font = "800 11px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("鉱山入口", W/2, entY - 6); ctx.textAlign = "left";
+          // 市場（地上の右側のお店）
+          var stallX = 5 * s + 2, stallW = 2 * s - 4, stallTop = baseY - s * 0.98;
+          var vx = playerInShop ? (p.col + 0.5) * s : stallX + stallW * 0.5;
+          if (playerInShop) {
+            // プレイヤーがカウンターの内側（店側）に立つ（カウンターはこの後に描くので下半分が隠れる）
+            drawMiner(vx, baseY - s * 0.52, s * 0.98);
+          } else {
+            // 店の人（カウンターの後ろ）
+            ctx.fillStyle = "#f2c491";
+            ctx.beginPath(); ctx.arc(vx, baseY - s * 0.52, s * 0.13, 0, 7); ctx.fill();
+            ctx.fillStyle = "#ffffff"; ctx.fillRect(vx - s * 0.14, baseY - s * 0.615, s * 0.28, s * 0.07);
+            ctx.fillStyle = "#d94f30"; ctx.fillRect(vx - s * 0.15, baseY - s * 0.44, s * 0.30, s * 0.32);
+          }
+          // 屋台の柱
+          ctx.fillStyle = "#7c4f2b";
+          ctx.fillRect(stallX + 3, stallTop + 14, 5, baseY - stallTop - 14);
+          ctx.fillRect(stallX + stallW - 8, stallTop + 14, 5, baseY - stallTop - 14);
+          // カウンター
+          ctx.fillStyle = "#a06a35"; ctx.fillRect(stallX, baseY - s * 0.34, stallW, s * 0.34);
+          ctx.fillStyle = "#8a5a2b"; ctx.fillRect(stallX, baseY - s * 0.34, stallW, 5);
+          // カウンターに並んだ鉱物
+          ["#e9b81f", "#bfe6f2", "#1fae62", "#d21f3c"].forEach(function (col, i) {
+            ctx.fillStyle = col; ctx.fillRect(stallX + 10 + i * 14, baseY - s * 0.34 - 8, 9, 8);
+          });
+          // 屋根（テント）
+          ctx.fillStyle = "#d94f30";
+          ctx.beginPath();
+          ctx.moveTo(stallX - 4, stallTop + 16); ctx.lineTo(stallX + stallW / 2, stallTop); ctx.lineTo(stallX + stallW + 4, stallTop + 16);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.moveTo(stallX + stallW * 0.28, stallTop + 10); ctx.lineTo(stallX + stallW / 2, stallTop); ctx.lineTo(stallX + stallW * 0.72, stallTop + 10);
+          ctx.closePath(); ctx.fill();
+          // 看板
+          ctx.fillStyle = "#7c4f2b"; ctx.fillRect(stallX + stallW / 2 - 22, stallTop + 18, 44, 16);
+          ctx.fillStyle = "#fff3d6"; ctx.font = "800 11px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("市場", stallX + stallW / 2, stallTop + 30); ctx.textAlign = "left";
+          // お客さん（丸こい体で歩いて来て、買って、帰っていく）
+          market.customers.forEach(function (cu) {
+            ctx.fillStyle = cu.pants || "#4a3a28";
+            ctx.beginPath(); ctx.ellipse(cu.x - 5, baseY - 5, 4, 6, 0, 0, 7); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cu.x + 5, baseY - 5, 4, 6, 0, 0, 7); ctx.fill();
+            ctx.fillStyle = cu.color;
+            ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cu.x - 10, baseY - 34, 20, 26, 8); else ctx.rect(cu.x - 10, baseY - 34, 20, 26); ctx.fill();
+            ctx.fillStyle = "#f2c491";
+            ctx.beginPath(); ctx.arc(cu.x, baseY - 42, 9, 0, 7); ctx.fill();
+            ctx.fillStyle = "#6b4a2f"; ctx.beginPath(); ctx.arc(cu.x, baseY - 46, 9, Math.PI, 0); ctx.fill();
+            if (cu.state === "out") { ctx.fillStyle = "#f5ead2"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cu.x - 18, baseY - 24, 11, 14, 3); else ctx.rect(cu.x - 18, baseY - 24, 11, 14); ctx.fill(); ctx.strokeStyle = "#b39b6d"; ctx.lineWidth = 1; ctx.stroke(); }
+          });
+          // 店の人のふきだし
+          if (market.bubble && (market.active || market.frame < market.bubbleUntil)) {
+            var bt = market.bubble;
+            ctx.font = "800 12px sans-serif";
+            var bw = ctx.measureText(bt).width + 18;
+            var bx = Math.min(W - bw - 6, Math.max(6, vx - bw / 2));
+            var by = stallTop - 32;
+            ctx.fillStyle = "rgba(255,255,255,0.96)";
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(bx, by, bw, 22, 8); else ctx.rect(bx, by, bw, 22);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(vx - 5, by + 21); ctx.lineTo(vx + 5, by + 21); ctx.lineTo(vx, by + 30);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "#2b2620"; ctx.textAlign = "center";
+            ctx.fillText(bt, bx + bw / 2, by + 15); ctx.textAlign = "left";
+          }
+        }
+        // 草の地面ライン
+        if (groundY + s > 0) {
+          ctx.fillStyle = "#69a84f";
+          ctx.fillRect(0, groundY + s - 8, W, 8);
+        }
+        // 地下の背景（掘った空洞）
+        ctx.fillStyle = "#241a10";
+        ctx.fillRect(0, Math.max(0, groundY + s), W, H);
+
+        // ブロック
+        for (var r = Math.max(1, camRow); r < camRow + rows && r <= MAXROW; r++) {
+          for (var c = 0; c < COLS; c++) {
+            var cell = cellAt(c, r);
+            if (!cell || cell.hp <= 0) continue;
+            drawBlock(c * s, (r - camRow) * s, s, cell, c, r);
+          }
+        }
+        // 深さマーカー（左端に10mごと）
+        ctx.font = "700 12px sans-serif"; ctx.textAlign = "left";
+        for (var m = 10; m <= MAXROW; m += 10) {
+          var my = (m - camRow) * s;
+          if (my < -s || my > H + s) continue;
+          ctx.fillStyle = "rgba(0,0,0,0.55)";
+          ctx.fillRect(0, my - 9, 44, 15);
+          ctx.fillStyle = "#ffe9a8";
+          ctx.fillText(m + "m", 4, my + 3);
+        }
+        // 宝物マーカー
+        var tY = (100 - camRow) * s;
+        if (tY > -s && tY < H + s) {
+          ctx.fillStyle = "rgba(140,220,255,0.9)";
+          ctx.font = "800 12px sans-serif";
+          ctx.fillText("◆ 宝", COLS * s - 52, tY + s * 0.55);
+        }
+
+        // パーティクル（土ぼこり）
+        for (var i = particles.length - 1; i >= 0; i--) {
+          var pt = particles[i];
+          pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.12; pt.life -= 1;
+          if (pt.life <= 0) { particles.splice(i, 1); continue; }
+          ctx.fillStyle = pt.color;
+          ctx.globalAlpha = Math.max(0, pt.life / 26);
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, 7); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // プレイヤー位置
+        var px = (p.col + 0.5) * s, py = (p.row - camRow + 0.5) * s;
+        if (!playerInShop) drawMiner(px, py, s);
+
+        // 暗さ＋ヘッドライト（深いほど暗い）
+        var depth = p.row;
+        var dark = Math.min(0.88, depth / 55);
+        if (dark > 0.02) {
+          ctx.fillStyle = "rgba(2,2,6," + (dark * 0.55) + ")";
+          ctx.fillRect(0, 0, W, H);
+          var flicker = 1 + Math.sin(lampPhase) * 0.03;
+          var R = s * 3.1 * flicker;
+          var grad = ctx.createRadialGradient(px, py, s * 0.4, px, py, R);
+          grad.addColorStop(0, "rgba(0,0,4,0)");
+          grad.addColorStop(0.55, "rgba(0,0,4," + (dark * 0.25) + ")");
+          grad.addColorStop(1, "rgba(0,0,4," + dark + ")");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+        }
+        // 売れたときの浮き出る文字
+        for (var fi = floats.length - 1; fi >= 0; fi--) {
+          var fl = floats[fi];
+          fl.y -= 0.7; fl.life -= 1;
+          if (fl.life <= 0) { floats.splice(fi, 1); continue; }
+          ctx.globalAlpha = Math.min(1, fl.life / 30);
+          ctx.fillStyle = "#ffe97a"; ctx.font = "800 14px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(fl.text, fl.x, fl.y); ctx.textAlign = "left";
+        }
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
+
+      function loop() {
+        lampPhase += 0.15;
+        animFrame++;
+        if (shake > 0) shake = Math.max(0, shake - 0.7);
+        updateMarket();
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      /* ================= HUD・パネル更新 ================= */
+      var el = function (id) { return document.getElementById(id); };
+      var toastTimer = null;
+      function toast(msg, ms) {
+        var t = el("toast");
+        t.textContent = msg; t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, ms || 2200);
+      }
+      function updateHUD() {
+        var p = state.player;
+        el("hud-depth").textContent = p.row;
+        el("hud-money").textContent = state.money.toLocaleString("ja-JP");
+        var fill = el("hud-stamina");
+        var pct = Math.max(0, (state.stamina / state.staminaMax) * 100);
+        fill.style.width = pct + "%";
+        fill.classList.toggle("low", pct <= 25);
+        el("hud-pick").textContent = PICKAXES[state.pick].name;
+        var st = strataAt(Math.max(1, p.row));
+        el("layer-banner").innerHTML =
+          "第" + state.mountain + "の山・" +
+          (p.row === 0 ? "⛰️ 山の上・地上（市場は右側）" : st.name) + " <b>" + p.row + "m</b>" +
+          (state.bestDepth > 0 ? " ／ 最高記録 " + state.bestDepth + "m" : "") +
+          "<br /><span>気温 " + (15 + p.row * 0.03).toFixed(1) + "℃</span>";
+      }
+
+      function renderZukan() {
+        var z = el("zukan"); z.innerHTML = "";
+        Object.keys(MINERALS).forEach(function (k) {
+          var m = MINERALS[k];
+          var d = document.createElement("div");
+          d.className = "item" + (state.found[k] ? "" : " locked");
+          d.innerHTML =
+            '<div class="dot" style="background:' + m.color + '"></div>' +
+            (state.found[k] ? m.name : "？？？") +
+            '<br /><span class="cnt">' + (state.found[k] ? totalFound(k) + "個" : "未発見") + "</span>" +
+            '<br /><span class="price">' + m.price.toLocaleString("ja-JP") + "円</span>";
+          z.appendChild(d);
+        });
+      }
+      var foundCount = {};
+      Object.keys(MINERALS).forEach(function (k) { foundCount[k] = 0; });
+      function totalFound(k) { return foundCount[k]; }
+
+      function renderShop() {
+        var shop = el("shop"); shop.innerHTML = "";
+        PICKAXES.forEach(function (pk, i) {
+          var row = document.createElement("div"); row.className = "shop-row";
+          var info = document.createElement("div"); info.className = "info";
+          info.innerHTML = "<b>" + pk.name + "</b><span>1回で " + pk.power + " ダメージ" +
+            (i > 0 ? "（" + PICKAXES[0].name + "の" + pk.power + "倍）" : "") + "</span>";
+          row.appendChild(info);
+          if (i <= state.pick) {
+            var owned = document.createElement("span"); owned.className = "owned";
+            owned.textContent = i === state.pick ? "使っている" : "持っている";
+            row.appendChild(owned);
+          } else {
+            var b = document.createElement("button"); b.className = "btn";
+            b.textContent = pk.price.toLocaleString("ja-JP") + "円で買う";
+            b.disabled = state.money < pk.price;
+            b.addEventListener("click", function () {
+              if (state.money < pk.price) return;
+              state.money -= pk.price; state.pick = i;
+              sndCoin(); toast(pk.name + " を買った！掘る力が " + pk.power + " になったよ");
+              updateHUD(); renderShop(); renderMountain();
+            });
+            row.appendChild(b);
+          }
+          shop.appendChild(row);
+        });
+      }
+
+      /* ================= 次の山を買う ================= */
+      function renderMountain() {
+        el("mtn-now").textContent = "第" + state.mountain + "の山";
+        el("mtn-density").textContent = "×" + densityMul().toFixed(1);
+        var box = el("mountain-shop"); box.innerHTML = "";
+        var price = mountainPrice();
+        var nextMul = 1 + state.mountain * 0.6;
+        var row = document.createElement("div"); row.className = "shop-row";
+        var info = document.createElement("div"); info.className = "info";
+        info.innerHTML = "<b>第" + (state.mountain + 1) + "の山</b>" +
+          "<span>鉱物の密度 ×" + nextMul.toFixed(1) + "（今の山の約" + (nextMul / densityMul()).toFixed(1) + "倍）。金や宝石がもっとたくさん埋まっているよ。買うと地形が新しくなって、地上から掘り直しになるよ（つるはしと、ずかんと、今持っている鉱物はそのまま）。</span>";
+        row.appendChild(info);
+        var b = document.createElement("button"); b.className = "btn";
+        b.textContent = price.toLocaleString("ja-JP") + "円で買う";
+        b.disabled = state.money < price;
+        b.addEventListener("click", buyMountain);
+        row.appendChild(b);
+        box.appendChild(row);
+      }
+      function buyMountain() {
+        var price = mountainPrice();
+        if (state.money < price) return;
+        state.money -= price;
+        state.mountain += 1;
+        state.seed += 1;
+        grid = {};               // 新しい山の地形に作り直す
+        state.cleared = false;   // 新しい山の100mにも巨大ダイヤモンドが眠っている
+        state.player.col = 3; state.player.row = 0;
+        state.stamina = state.staminaMax;
+        market.active = false; market.customers = []; market.bubble = "";
+        sndClear();
+        toast("🎉 第" + state.mountain + "の山を買った！鉱物の密度が ×" + densityMul().toFixed(1) + " になったよ。地上から掘りはじめよう！", 4600);
+        updateHUD(); renderShop(); renderMountain(); renderMarket();
+      }
+
+      function renderStrata() {
+        var box = el("strata"); box.innerHTML = "";
+        var prev = 0;
+        STRATA.forEach(function (st) {
+          var row = document.createElement("div"); row.className = "row";
+          row.style.background = ROCKS[st.rock].colors[0];
+          var range = st.to > 900 ? (prev + 1) + "m〜" : (prev + 1) + "〜" + st.to + "m";
+          row.innerHTML = "<span>" + st.name + "（" + st.rockName + "）</span><span>" + range + "</span>";
+          box.appendChild(row);
+          prev = st.to;
+        });
+      }
+
+      function addFact(mineralKey) {
+        el("fact-empty").style.display = "none";
+        var m = MINERALS[mineralKey];
+        var card = document.createElement("div"); card.className = "fact-card";
+        card.innerHTML = '<div class="fname">' + m.name + " を見つけた！</div><div class=\"fbody\">" + m.fact + "</div>";
+        var list = el("fact-list");
+        list.insertBefore(card, list.firstChild);
+        while (list.children.length > 3) list.removeChild(list.lastChild);
+      }
+
+      /* ================= ゲームの動き ================= */
+      function spawnDust(cx, cy, color, n) {
+        var s = cellSize();
+        for (var i = 0; i < n; i++) {
+          particles.push({
+            x: cx, y: cy,
+            vx: (Math.random() - 0.5) * 3.2, vy: -Math.random() * 2.6,
+            r: 1.5 + Math.random() * 3, life: 16 + Math.random() * 14,
+            color: color
+          });
+        }
+      }
+
+      function tryDig(dc, dr) {
+        if (!state.started) return;
+        var p = state.player;
+        var nc = p.col + dc, nr = p.row + dr;
+        if (nc < 0 || nc >= COLS) { toast("はしっこだよ。これ以上は行けない。"); return; }
+        if (nr < 0) return;
+        if (nr > MAXROW) { toast("ここが一番の底だよ。"); return; }
+        var cell = cellAt(nc, nr);
+        if (!cell || cell.hp <= 0) {
+          // 空きマスへ移動
+          p.col = nc; p.row = nr; sndStep(); updateHUD();
+          maybeStartMarket();
+          return;
+        }
+        if (state.stamina <= 0) { forceSurface("たいりょくが尽きた…"); return; }
+        // たたく
+        state.stamina = Math.max(0, state.stamina - 1);
+        var power = PICKAXES[state.pick].power;
+        cell.hp -= power;
+        var s = cellSize();
+        var rows = visibleRows();
+        var camRow = getCamRow();
+        spawnDust((nc + 0.5) * s, (nr - camRow + 0.5) * s, ROCKS[cell.rock].colors[0], 5);
+        sndHit(ROCKS[cell.rock].hp / 2);
+        if (ROCKS[cell.rock].hp >= 8) shake = 3;
+        if (cell.hp <= 0) {
+          sndBreak();
+          spawnDust((nc + 0.5) * s, (nr - camRow + 0.5) * s, ROCKS[cell.rock].colors[1], 14);
+          var mineral = cell.mineral;
+          p.col = nc; p.row = nr;
+          if (p.row > state.bestDepth) state.bestDepth = p.row;
+          if (mineral) {
+            state.inv[mineral] += 1; foundCount[mineral] += 1;
+            sndGem();
+            if (!state.found[mineral]) { state.found[mineral] = true; addFact(mineral); }
+            toast(MINERALS[mineral].name + " を掘り当てた！（市場で " + MINERALS[mineral].price.toLocaleString("ja-JP") + "円で売れる）");
+            renderZukan(); renderMarket();
+            if (mineral === "bigdiamond" && !state.cleared) {
+              state.cleared = true;
+              sndClear();
+              setTimeout(function () { toast("🎉 巨大ダイヤモンド発見！100m到達クリア！もっと深くも掘れるよ", 4200); }, 300);
+            }
+          }
+        }
+        updateHUD();
+        if (state.stamina <= 0) forceSurface("たいりょくが尽きた…");
+      }
+
+      function invTotal() {
+        var total = 0, count = 0;
+        Object.keys(state.inv).forEach(function (k) { total += state.inv[k] * MINERALS[k].price; count += state.inv[k]; });
+        return { total: total, count: count };
+      }
+      function renderMarket() {
+        var box = el("market-inv"); if (!box) return;
+        box.innerHTML = "";
+        var has = false;
+        Object.keys(MINERALS).forEach(function (k) {
+          var cnt = state.inv[k]; if (!cnt) return; has = true;
+          var m = MINERALS[k];
+          var row = document.createElement("div"); row.className = "market-row";
+          row.innerHTML = '<div class="dot" style="background:' + m.color + '"></div>' +
+            '<div class="mname">' + m.name + ' × ' + cnt + '<span>1個 ' + m.price.toLocaleString("ja-JP") + '円</span></div>' +
+            '<div class="msub">' + (cnt * m.price).toLocaleString("ja-JP") + '円</div>';
+          box.appendChild(row);
+        });
+        var t = invTotal();
+        el("market-total").textContent = t.total.toLocaleString("ja-JP");
+        el("market-empty").style.display = has ? "none" : "";
+      }
+      /* ================= 市場（自分で歩いて行く・お客さんが買いに来る） ================= */
+      var market = { active: false, customers: [], spawnWait: 0, bubble: "", bubbleUntil: 0, frame: 0, custSeq: 0 };
+      var floats = [];
+      var CUST_COLORS = ["#c94f42", "#3f7fbf", "#58a05c", "#b07cc6", "#d9903f", "#4fb3a9", "#e3b83e", "#e58bb1"];
+      var CUST_PANTS = ["#4a3a28", "#33526e", "#5d4a68", "#6e3b2e", "#3c5a44", "#71563a"];
+      function maybeStartMarket() {
+        var p = state.player;
+        if (p.row !== 0 || p.col < 5 || market.active) return;
+        var t = invTotal();
+        if (t.count > 0) {
+          market.active = true;
+          market.spawnWait = 25;
+          market.bubble = "いらっしゃい！";
+          market.bubbleUntil = 1e18;
+          playTone(660, 0.12, 0.10, "triangle");
+          setTimeout(function () { playTone(880, 0.16, 0.10, "triangle"); }, 110);
+          toast("お店の内側に立ったよ。「いらっしゃい！」お客さんが列に並んで買いに来るよ", 3200);
+        } else {
+          market.bubble = "いらっしゃい！";
+          market.bubbleUntil = market.frame + 170;
+          toast("売る鉱物がないよ。鉱山で掘ってから、またお店の内側に立ってね", 2800);
+        }
+      }
+      function customerBuy() {
+        var kinds = Object.keys(state.inv).filter(function (k) { return state.inv[k] > 0; });
+        if (!kinds.length) return;
+        var k = kinds[(Math.random() * kinds.length) | 0];
+        var n = Math.min(state.inv[k], 1 + ((Math.random() * 3) | 0));
+        var yen = n * MINERALS[k].price;
+        state.inv[k] -= n; state.money += yen;
+        sndCoin();
+        var s = cellSize();
+        floats.push({ x: 4.55 * s, y: (0 - getCamRow()) * s - 6, text: MINERALS[k].name + " +" + yen.toLocaleString("ja-JP") + "円", life: 75 });
+        toast("お客さんが " + MINERALS[k].name + " ×" + n + " を買ってくれた！ +" + yen.toLocaleString("ja-JP") + "円", 2400);
+        updateHUD(); renderShop(); renderMountain(); renderMarket();
+      }
+      function updateMarket() {
+        market.frame++;
+        if (!market.active && market.customers.length === 0) return;
+        var s = cellSize();
+        var targetX = 4.55 * s;          // 列の先頭（カウンターの前）
+        var spacing = s * 0.46;          // 列の1人分の間隔
+        var t = invTotal();
+        // お客さんを呼ぶ：色々な色の服で、最大4人まで列に並ぶ
+        if (market.active && t.count > 0) {
+          var waiting = 0;
+          market.customers.forEach(function (cu) { if (cu.state !== "out") waiting++; });
+          if (waiting < 4) {
+            if (market.spawnWait > 0) {
+              market.spawnWait--;
+            } else {
+              market.custSeq++;
+              market.customers.push({
+                x: -30, state: "in", timer: 0, bought: false,
+                color: CUST_COLORS[(market.custSeq - 1) % CUST_COLORS.length],
+                pants: CUST_PANTS[(market.custSeq - 1) % CUST_PANTS.length]
+              });
+              market.spawnWait = 26;
+            }
+          }
+        }
+        // 列の位置まで歩く → 先頭の人が買う → 買ったら帰る（後ろの人は前に進む）
+        var qi = 0;
+        for (var i = 0; i < market.customers.length; i++) {
+          var cu = market.customers[i];
+          if (cu.state === "out") { cu.x -= 2.6; continue; }
+          var slotX = targetX - qi * spacing;
+          qi++;
+          if (cu.x < slotX - 1) {
+            cu.x = Math.min(slotX, cu.x + 2.4);
+            cu.state = "in";
+          } else {
+            cu.x = slotX;
+            if (qi === 1) {
+              if (cu.state !== "buy") { cu.state = "buy"; cu.timer = 55; cu.bought = false; }
+              cu.timer--;
+              if (cu.timer === 28 && !cu.bought) {
+                cu.bought = true;
+                customerBuy();
+                if (invTotal().count <= 0) {
+                  // 売り切れ：列に並んでいたお客さんは帰っていく
+                  market.active = false;
+                  market.bubble = "ありがとうございました！";
+                  market.bubbleUntil = market.frame + 180;
+                  toast("全部売れた！「ありがとうございました！」", 3200);
+                  market.customers.forEach(function (o) { if (o !== cu && o.state !== "out") o.state = "out"; });
+                }
+              }
+              if (cu.timer <= 0) cu.state = "out";
+            } else {
+              cu.state = "wait";
+            }
+          }
+        }
+        // 画面の外まで帰ったお客さんを消す
+        for (var j = market.customers.length - 1; j >= 0; j--) {
+          if (market.customers[j].state === "out" && market.customers[j].x < -44) market.customers.splice(j, 1);
+        }
+      }
+      function goSurface(reason) {
+        state.player.col = 3; state.player.row = 0;
+        state.stamina = state.staminaMax;
+        var t = invTotal();
+        if (t.count > 0) {
+          toast((reason ? reason + " 地上に引き上げてもらった。" : "山の上に もどった。") +
+                "鉱物" + t.count + "個を持っているよ。右へ歩いて市場まで持って行こう！", 3400);
+        } else {
+          toast(reason ? reason + " 地上に引き上げてもらった。たいりょく全回復！" : "山の上に もどった。たいりょく全回復！");
+        }
+        updateHUD(); renderShop(); renderMountain(); renderMarket();
+      }
+      function forceSurface(reason) { setTimeout(function () { goSurface(reason); }, 350); }
+
+      /* ================= 入力 ================= */
+      function canvasPos(evt) {
+        var rect = canvas.getBoundingClientRect();
+        var cx = (evt.touches ? evt.touches[0].clientX : evt.clientX) - rect.left;
+        var cy = (evt.touches ? evt.touches[0].clientY : evt.clientY) - rect.top;
+        return { x: cx * (canvas.width / rect.width), y: cy * (canvas.height / rect.height) };
+      }
+      function onTap(evt) {
+        if (!state.started) return;
+        evt.preventDefault();
+        audio();
+        var pos = canvasPos(evt);
+        var s = cellSize();
+        var p = state.player;
+        var camRow = getCamRow();
+        var tc = Math.floor(pos.x / s);
+        var tr = Math.floor(pos.y / s) + camRow;
+        var dc = tc - p.col, dr = tr - p.row;
+        if (dc === 0 && dr === 0) return;
+        if (Math.abs(dc) + Math.abs(dr) !== 1) {
+          toast("となりのブロックだけ掘れるよ（上下左右）");
+          return;
+        }
+        tryDig(dc, dr);
+      }
+      canvas.addEventListener("click", onTap);
+      canvas.addEventListener("touchstart", onTap, { passive: false });
+
+      document.addEventListener("keydown", function (e) {
+        if (!state.started) return;
+        var map = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+                    w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+        var mv = map[e.key];
+        if (mv) { e.preventDefault(); audio(); tryDig(mv[0], mv[1]); }
+      });
+
+      el("btn-surface").addEventListener("click", function () { if (state.started) goSurface(null); });
+      el("btn-go-market").addEventListener("click", function () {
+        if (state.player.row > 0) toast("市場は地上の右側だよ。まず「山の上・地上にもどる」で地上に出て、右へ歩いて行ってね");
+        else toast("市場はこの画面の右側だよ。右をタップして歩いて行ってね");
+      });
+      el("btn-sound").addEventListener("click", function () {
+        state.sound = !state.sound;
+        this.textContent = state.sound ? "🔊 音：オン" : "🔇 音：オフ";
+        if (state.sound) { audio(); sndStep(); }
+      });
+      el("btn-start").addEventListener("click", function () {
+        audio();
+        state.started = true;
+        fetch("https://countapi.mileshilliard.com/api/v1/hit/chao-riarukouzan-hori-plays-2026", { keepalive: true }).catch(function () {});
+        el("start-overlay").style.display = "none";
+        toast("掘りはじめよう！下のブロックをタップしてね", 2600);
+        updateHUD();
+      });
+
+      /* ================= 初期化 ================= */
+      function fitCanvas() {
+        // 幅に合わせて高さを調整（スマホでも見やすい比率）
+        var w = canvas.parentElement.clientWidth;
+        canvas.height = Math.round(canvas.width * (w < 520 ? 1.05 : 0.8));
+      }
+      window.addEventListener("resize", fitCanvas);
+      fitCanvas();
+      updateHUD(); renderZukan(); renderShop(); renderMountain(); renderStrata(); renderMarket();
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>
