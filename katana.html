@@ -54,6 +54,14 @@
         -webkit-font-smoothing:antialiased;
       }
       .wrap{max-width:760px;margin:0 auto;padding:14px 14px 28px;}
+      .lang-bar{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 10px;}
+      .lang-btn{
+        appearance:none;font-family:inherit;font-weight:800;font-size:13.5px;
+        border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+        border-radius:99px;padding:6px 13px;cursor:pointer;
+      }
+      .lang-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+      .lang-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
       header.top{
         display:flex;align-items:center;gap:12px;flex-wrap:wrap;
         padding:6px 2px 12px;
@@ -162,73 +170,82 @@
   </head>
   <body>
     <div class="wrap">
+      <nav class="lang-bar" aria-label="Language">
+        <button class="lang-btn active" type="button" data-lang="ja" aria-pressed="true">日本語</button>
+        <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">English</button>
+        <button class="lang-btn" type="button" data-lang="zh" aria-pressed="false">中文</button>
+        <button class="lang-btn" type="button" data-lang="ko" aria-pressed="false">한국어</button>
+        <button class="lang-btn" type="button" data-lang="es" aria-pressed="false">Español</button>
+        <button class="lang-btn" type="button" data-lang="fr" aria-pressed="false">Français</button>
+        <button class="lang-btn" type="button" data-lang="pt" aria-pressed="false">Português</button>
+      </nav>
       <header class="top">
         <div class="title-block">
-          <h1><span class="sword">⚔</span> 日本刀ゲーム</h1>
-          <p class="subtitle">飛んでくる物を、指やマウスでなぞって斬ろう！鉄球だけは斬っちゃダメ。</p>
+          <h1><span class="sword">⚔</span> <span data-i18n="title">日本刀ゲーム</span></h1>
+          <p class="subtitle" data-i18n="subtitle">飛んでくる物を、指やマウスでなぞって斬ろう！鉄球だけは斬っちゃダメ。</p>
         </div>
-        <div class="champion-badge" aria-label="チャンピオン記録">
-          <div class="label">🏆 チャンピオン記録</div>
-          <div class="value"><span id="championValue">…</span> <small>点</small></div>
+        <div class="champion-badge" aria-label="チャンピオン記録" data-i18n-aria="championAria">
+          <div class="label" data-i18n="championLabel">🏆 チャンピオン記録</div>
+          <div class="value"><span id="championValue">…</span> <small data-i18n="unit">点</small></div>
         </div>
       </header>
 
       <div class="hud" role="status" aria-live="polite">
         <div class="hud-card">
-          <div class="k">スコア</div>
+          <div class="k" data-i18n="scoreLabel">スコア</div>
           <div class="v" id="scoreValue">0</div>
         </div>
         <div class="hud-card">
-          <div class="k">のこり時間</div>
+          <div class="k" data-i18n="timeLabel">のこり時間</div>
           <div class="v" id="timeValue">60</div>
           <div class="timebar"><div id="timeBarFill"></div></div>
         </div>
         <div class="hud-card">
-          <div class="k">たいりょく</div>
+          <div class="k" data-i18n="heartsLabel">たいりょく</div>
           <div class="hearts" id="heartsValue" aria-label="ハート3つ">❤️❤️❤️</div>
         </div>
       </div>
 
       <div class="stage" id="stage">
-        <canvas id="gameCanvas" width="720" height="520" aria-label="日本刀で物を斬るゲーム画面"></canvas>
+        <canvas id="gameCanvas" width="720" height="520" aria-label="日本刀で物を斬るゲーム画面" data-i18n-aria="canvasLabel"></canvas>
 
         <div class="overlay" id="startOverlay">
           <div class="overlay-inner">
-            <h2>⚔ 斬る準備はいい？</h2>
-            <p>下から物が飛んでくるよ。<br>画面を <strong>すばやくなぞる</strong> と刀で斬れるよ。<br>真っ二つに割れたら点数が入るよ。</p>
-            <p>⚫ <strong>黒い鉄球</strong> を斬ると ハートが1つ減るよ。<br>鉄球は斬らずに落とすのが正解！</p>
-            <button class="btn" id="startBtn" type="button">▶ スタート（60秒）</button>
-            <div class="hint-line">パソコンはマウス、スマホ・タブレットは指でなぞってね</div>
+            <h2 data-i18n="startTitle">⚔ 斬る準備はいい？</h2>
+            <p data-i18n="startP1">下から物が飛んでくるよ。<br>画面を <strong>すばやくなぞる</strong> と刀で斬れるよ。<br>真っ二つに割れたら点数が入るよ。</p>
+            <p data-i18n="startP2">⚫ <strong>黒い鉄球</strong> を斬ると ハートが1つ減るよ。<br>鉄球は斬らずに落とすのが正解！</p>
+            <button class="btn" id="startBtn" type="button" data-i18n="startBtn">▶ スタート（60秒）</button>
+            <div class="hint-line" data-i18n="startHint">パソコンはマウス、スマホ・タブレットは指でなぞってね</div>
           </div>
         </div>
 
         <div class="overlay" id="overOverlay" hidden>
           <div class="overlay-inner">
-            <h2 id="overTitle">⏰ 時間切れ！</h2>
-            <div class="new-record" id="newRecordBadge">🎉 新記録！チャンピオンになったよ！</div>
-            <p style="margin-bottom:2px;">あなたのスコア</p>
-            <div class="big-score"><span id="finalScore">0</span><small> 点</small></div>
+            <h2 id="overTitle" data-i18n="overTime">⏰ 時間切れ！</h2>
+            <div class="new-record" id="newRecordBadge" data-i18n="newRecord">🎉 新記録！チャンピオンになったよ！</div>
+            <p style="margin-bottom:2px;" data-i18n="yourScore">あなたのスコア</p>
+            <div class="big-score"><span id="finalScore">0</span><small> <span data-i18n="unit">点</span></small></div>
             <p id="overDetail">斬った物：0個</p>
-            <button class="btn gold" id="retryBtn" type="button">↻ もう一回あそぶ</button>
-            <div class="hint-line">チャンピオン記録は みんなで共有しているよ</div>
+            <button class="btn gold" id="retryBtn" type="button" data-i18n="retryBtn">↻ もう一回あそぶ</button>
+            <div class="hint-line" data-i18n="sharedHint">チャンピオン記録は みんなで共有しているよ</div>
           </div>
         </div>
       </div>
 
       <section class="howto">
-        <h3>🎯 あそびかた</h3>
-        <p>物が下から飛んでくるよ。物の上を <strong>指やマウスですばやくなぞる</strong> と、日本刀の斬撃が出て物が真っ二つに割れるよ。斬らずに落ちても大丈夫。ペナルティはないよ。時間がたつと、物は速く・多くなるよ。</p>
+        <h3 data-i18n="howtoTitle">🎯 あそびかた</h3>
+        <p data-i18n="howtoP">物が下から飛んでくるよ。物の上を <strong>指やマウスですばやくなぞる</strong> と、日本刀の斬撃が出て物が真っ二つに割れるよ。斬らずに落ちても大丈夫。ペナルティはないよ。時間がたつと、物は速く・多くなるよ。</p>
         <div class="items">
-          <div class="item"><span class="emoji">🎋</span><span><span class="name">竹（たけ）</span><span class="desc">サクッと斬れる</span></span><span class="pts">+10点</span></div>
-          <div class="item"><span class="emoji">🌾</span><span><span class="name">わら</span><span class="desc">試し斬りの定番</span></span><span class="pts">+10点</span></div>
-          <div class="item"><span class="emoji">📜</span><span><span class="name">巻物（まきもの）</span><span class="desc">斬ると点数アップ</span></span><span class="pts">+30点</span></div>
-          <div class="item"><span class="emoji">🍉</span><span><span class="name">すいか</span><span class="desc">一番の高得点！</span></span><span class="pts">+50点</span></div>
-          <div class="item danger"><span class="emoji">⚫</span><span><span class="name">黒い鉄球</span><span class="desc">斬っちゃダメ！落とすのが正解</span></span><span class="pts">ハート −1</span></div>
+          <div class="item"><span class="emoji">🎋</span><span><span class="name" data-i18n="bambooName">竹（たけ）</span><span class="desc" data-i18n="bambooDesc">サクッと斬れる</span></span><span class="pts" data-i18n="pts10">+10点</span></div>
+          <div class="item"><span class="emoji">🌾</span><span><span class="name" data-i18n="strawName">わら</span><span class="desc" data-i18n="strawDesc">試し斬りの定番</span></span><span class="pts" data-i18n="pts10">+10点</span></div>
+          <div class="item"><span class="emoji">📜</span><span><span class="name" data-i18n="scrollName">巻物（まきもの）</span><span class="desc" data-i18n="scrollDesc">斬ると点数アップ</span></span><span class="pts" data-i18n="pts30">+30点</span></div>
+          <div class="item"><span class="emoji">🍉</span><span><span class="name" data-i18n="melonName">すいか</span><span class="desc" data-i18n="melonDesc">一番の高得点！</span></span><span class="pts" data-i18n="pts50">+50点</span></div>
+          <div class="item danger"><span class="emoji">⚫</span><span><span class="name" data-i18n="ironName">黒い鉄球</span><span class="desc" data-i18n="ironDesc">斬っちゃダメ！落とすのが正解</span></span><span class="pts" data-i18n="heartMinus">ハート −1</span></div>
         </div>
-        <p class="rule-note">❤️ ハートは3つ。鉄球を斬るたびに1つ減って、0になるとゲームオーバー。制限時間は60秒だよ。</p>
+        <p class="rule-note" data-i18n="ruleNote">❤️ ハートは3つ。鉄球を斬るたびに1つ減って、0になるとゲームオーバー。制限時間は60秒だよ。</p>
       </section>
 
-      <footer>物を斬るだけのゲームです。人や動物は出てきません。</footer>
+      <footer data-i18n="footer">物を斬るだけのゲームです。人や動物は出てきません。</footer>
     </div>
 
     <script>
@@ -254,6 +271,253 @@
       var overTitleEl = document.getElementById("overTitle");
       var overDetailEl = document.getElementById("overDetail");
       var newRecordBadge = document.getElementById("newRecordBadge");
+      // ---------- Languages ----------
+      var STRINGS = {
+        ja: {
+          docTitle:"日本刀ゲーム", title:"日本刀ゲーム",
+          subtitle:"飛んでくる物を、指やマウスでなぞって斬ろう！鉄球だけは斬っちゃダメ。",
+          championLabel:"🏆 チャンピオン記録", championAria:"チャンピオン記録", unit:"点",
+          scoreLabel:"スコア", timeLabel:"のこり時間", heartsLabel:"たいりょく",
+          canvasLabel:"日本刀で物を斬るゲーム画面",
+          startTitle:"⚔ 斬る準備はいい？",
+          startP1:"下から物が飛んでくるよ。<br>画面を <strong>すばやくなぞる</strong> と刀で斬れるよ。<br>真っ二つに割れたら点数が入るよ。",
+          startP2:"⚫ <strong>黒い鉄球</strong> を斬ると ハートが1つ減るよ。<br>鉄球は斬らずに落とすのが正解！",
+          startBtn:"▶ スタート（60秒）",
+          startHint:"パソコンはマウス、スマホ・タブレットは指でなぞってね",
+          overTime:"⏰ 時間切れ！", overHearts:"💔 ハートがなくなった…",
+          newRecord:"🎉 新記録！チャンピオンになったよ！", yourScore:"あなたのスコア",
+          overDetail:"斬った物：{cut}個　／　チャンピオン記録：{champion}点",
+          retryBtn:"↻ もう一回あそぶ",
+          sharedHint:"チャンピオン記録は みんなで共有しているよ",
+          howtoTitle:"🎯 あそびかた",
+          howtoP:"物が下から飛んでくるよ。物の上を <strong>指やマウスですばやくなぞる</strong> と、日本刀の斬撃が出て物が真っ二つに割れるよ。斬らずに落ちても大丈夫。ペナルティはないよ。時間がたつと、物は速く・多くなるよ。",
+          bambooName:"竹（たけ）", bambooDesc:"サクッと斬れる",
+          strawName:"わら", strawDesc:"試し斬りの定番",
+          scrollName:"巻物（まきもの）", scrollDesc:"斬ると点数アップ",
+          melonName:"すいか", melonDesc:"一番の高得点！",
+          ironName:"黒い鉄球", ironDesc:"斬っちゃダメ！落とすのが正解",
+          pts10:"+10点", pts30:"+30点", pts50:"+50点", heartMinus:"ハート −1",
+          ruleNote:"❤️ ハートは3つ。鉄球を斬るたびに1つ減って、0になるとゲームオーバー。制限時間は60秒だよ。",
+          footer:"物を斬るだけのゲームです。人や動物は出てきません。",
+          ironPopup:"鉄球はダメ！", heartsAria:"ハート{n}つ"
+        },
+        en: {
+          docTitle:"Katana Game", title:"Katana Game",
+          subtitle:"Swipe with your finger or mouse to slice the flying objects! Just don't slice the iron ball.",
+          championLabel:"🏆 Champion record", championAria:"Champion record", unit:"pts",
+          scoreLabel:"Score", timeLabel:"Time left", heartsLabel:"Hearts",
+          canvasLabel:"Game screen where you slice objects with a katana",
+          startTitle:"⚔ Ready to slice?",
+          startP1:"Objects will fly up from below.<br><strong>Swipe quickly</strong> across the screen to slice them with your katana.<br>Split one in two to earn points.",
+          startP2:"⚫ Slicing a <strong>black iron ball</strong> costs you 1 heart.<br>Let the iron balls fall — that's the right move!",
+          startBtn:"▶ Start (60 seconds)",
+          startHint:"Use a mouse on a computer, or your finger on a phone or tablet",
+          overTime:"⏰ Time's up!", overHearts:"💔 You're out of hearts…",
+          newRecord:"🎉 New record! You're the champion!", yourScore:"Your score",
+          overDetail:"Sliced: {cut}　/　Champion record: {champion} pts",
+          retryBtn:"↻ Play again",
+          sharedHint:"The champion record is shared with everyone",
+          howtoTitle:"🎯 How to play",
+          howtoP:"Objects fly up from below. <strong>Swipe quickly with your finger or mouse</strong> across an object and your katana will slice it in two. It's OK if an object falls without being sliced — there's no penalty. As time goes on, objects come faster and more often.",
+          bambooName:"Bamboo", bambooDesc:"Slices nice and clean",
+          strawName:"Straw bundle", strawDesc:"The classic test-cut target",
+          scrollName:"Scroll", scrollDesc:"Slice it for bonus points",
+          melonName:"Watermelon", melonDesc:"The highest score!",
+          ironName:"Black iron ball", ironDesc:"Don't slice it! Let it fall",
+          pts10:"+10 pts", pts30:"+30 pts", pts50:"+50 pts", heartMinus:"Heart −1",
+          ruleNote:"❤️ You have 3 hearts. Each iron ball you slice takes away 1 heart, and at 0 it's game over. The time limit is 60 seconds.",
+          footer:"This is a game about slicing objects only. No people or animals appear.",
+          ironPopup:"Don't slice the iron ball!", heartsAria:"{n} hearts"
+        },
+        zh: {
+          docTitle:"日本刀游戏", title:"日本刀游戏",
+          subtitle:"用手指或鼠标滑动，斩开飞来的东西吧！只有铁球不能斩。",
+          championLabel:"🏆 冠军纪录", championAria:"冠军纪录", unit:"分",
+          scoreLabel:"分数", timeLabel:"剩余时间", heartsLabel:"体力",
+          canvasLabel:"用日本刀斩东西的游戏画面",
+          startTitle:"⚔ 准备好开斩了吗？",
+          startP1:"东西会从下面飞上来。<br>在画面上<strong>快速滑动</strong>，就能用刀斩开。<br>斩成两半就能得分。",
+          startP2:"⚫ 斩到<strong>黑色铁球</strong>会少1颗爱心。<br>让铁球掉下去才是正确做法！",
+          startBtn:"▶ 开始（60秒）",
+          startHint:"电脑用鼠标，手机和平板用手指滑动",
+          overTime:"⏰ 时间到！", overHearts:"💔 爱心没有了…",
+          newRecord:"🎉 新纪录！你成为冠军啦！", yourScore:"你的分数",
+          overDetail:"斩到的东西：{cut}个　／　冠军纪录：{champion}分",
+          retryBtn:"↻ 再玩一次",
+          sharedHint:"冠军纪录是大家一起共享的",
+          howtoTitle:"🎯 玩法",
+          howtoP:"东西会从下面飞上来。用<strong>手指或鼠标快速滑过</strong>东西，日本刀的斩击就会把它斩成两半。没斩到掉下去也没关系，不会扣分。时间越久，东西飞得越快、越多。",
+          bambooName:"竹子", bambooDesc:"斩起来很干脆",
+          strawName:"稻草束", strawDesc:"试斩的经典道具",
+          scrollName:"卷轴", scrollDesc:"斩开可以加分",
+          melonName:"西瓜", melonDesc:"分数最高！",
+          ironName:"黑色铁球", ironDesc:"不能斩！让它掉下去",
+          pts10:"+10分", pts30:"+30分", pts50:"+50分", heartMinus:"爱心 −1",
+          ruleNote:"❤️ 你有3颗爱心。每斩到一个铁球就少1颗，变成0就游戏结束。限制时间是60秒。",
+          footer:"这只是一个斩东西的游戏，不会出现人或动物。",
+          ironPopup:"铁球不能斩！", heartsAria:"{n}颗爱心"
+        },
+        ko: {
+          docTitle:"일본도 게임", title:"일본도 게임",
+          subtitle:"날아오는 물건을 손가락이나 마우스로 그어 베어 보자! 쇠공만은 베면 안 돼.",
+          championLabel:"🏆 챔피언 기록", championAria:"챔피언 기록", unit:"점",
+          scoreLabel:"점수", timeLabel:"남은 시간", heartsLabel:"체력",
+          canvasLabel:"일본도로 물건을 베는 게임 화면",
+          startTitle:"⚔ 벨 준비 됐어?",
+          startP1:"아래에서 물건이 날아올 거야.<br>화면을 <strong>빠르게 그으면</strong> 칼로 벨 수 있어.<br>반으로 갈라지면 점수가 올라가.",
+          startP2:"⚫ <strong>검은 쇠공</strong>을 베면 하트가 1개 줄어들어.<br>쇠공은 베지 말고 떨어뜨리는 게 정답!",
+          startBtn:"▶ 시작 (60초)",
+          startHint:"컴퓨터는 마우스, 스마트폰·태블릿은 손가락으로 그어 봐",
+          overTime:"⏰ 시간 끝!", overHearts:"💔 하트가 없어졌어…",
+          newRecord:"🎉 신기록! 챔피언이 됐어!", yourScore:"너의 점수",
+          overDetail:"벤 물건: {cut}개　/　챔피언 기록: {champion}점",
+          retryBtn:"↻ 한 번 더 놀기",
+          sharedHint:"챔피언 기록은 모두 함께 공유하고 있어",
+          howtoTitle:"🎯 노는 법",
+          howtoP:"아래에서 물건이 날아올 거야. 물건 위를 <strong>손가락이나 마우스로 빠르게 그으면</strong> 일본도의 베기가 나와서 물건이 반으로 갈라져. 베지 못하고 떨어져도 괜찮아. 벌칙은 없어. 시간이 지날수록 물건은 더 빠르고 많아져.",
+          bambooName:"대나무", bambooDesc:"싹둑 잘 베어져",
+          strawName:"짚단", strawDesc:"시범 베기의 단골",
+          scrollName:"두루마리", scrollDesc:"베면 점수 업",
+          melonName:"수박", melonDesc:"가장 높은 점수!",
+          ironName:"검은 쇠공", ironDesc:"베면 안 돼! 떨어뜨리는 게 정답",
+          pts10:"+10점", pts30:"+30점", pts50:"+50점", heartMinus:"하트 −1",
+          ruleNote:"❤️ 하트는 3개야. 쇠공을 벨 때마다 1개씩 줄고, 0이 되면 게임 오버야. 제한 시간은 60초야.",
+          footer:"물건만 베는 게임입니다. 사람이나 동물은 나오지 않습니다.",
+          ironPopup:"쇠공은 안 돼!", heartsAria:"하트 {n}개"
+        },
+        es: {
+          docTitle:"Juego de la katana", title:"Juego de la katana",
+          subtitle:"¡Desliza el dedo o el ratón para cortar los objetos que vuelan! Solo no cortes la bola de hierro.",
+          championLabel:"🏆 Récord del campeón", championAria:"Récord del campeón", unit:"puntos",
+          scoreLabel:"Puntos", timeLabel:"Tiempo restante", heartsLabel:"Vida",
+          canvasLabel:"Pantalla del juego donde cortas objetos con una katana",
+          startTitle:"⚔ ¿Listo para cortar?",
+          startP1:"Los objetos saldrán volando desde abajo.<br><strong>Desliza rápido</strong> por la pantalla para cortarlos con la katana.<br>Si los partes en dos, ganas puntos.",
+          startP2:"⚫ Cortar una <strong>bola de hierro negra</strong> te quita 1 corazón.<br>¡Deja caer las bolas de hierro, esa es la respuesta correcta!",
+          startBtn:"▶ Empezar (60 segundos)",
+          startHint:"En la computadora usa el ratón; en el teléfono o la tableta, el dedo",
+          overTime:"⏰ ¡Se acabó el tiempo!", overHearts:"💔 Te quedaste sin corazones…",
+          newRecord:"🎉 ¡Nuevo récord! ¡Eres el campeón!", yourScore:"Tu puntuación",
+          overDetail:"Objetos cortados: {cut}　/　Récord del campeón: {champion} puntos",
+          retryBtn:"↻ Jugar otra vez",
+          sharedHint:"El récord del campeón se comparte con todos",
+          howtoTitle:"🎯 Cómo jugar",
+          howtoP:"Los objetos salen volando desde abajo. <strong>Desliza rápido el dedo o el ratón</strong> sobre un objeto y el corte de la katana lo partirá en dos. Si un objeto cae sin cortarlo, no pasa nada: no hay castigo. Con el tiempo, los objetos vienen más rápido y en mayor cantidad.",
+          bambooName:"Bambú", bambooDesc:"Se corta muy bien",
+          strawName:"Paja", strawDesc:"Un clásico para probar el filo",
+          scrollName:"Pergamino", scrollDesc:"Córtalo para ganar más puntos",
+          melonName:"Sandía", melonDesc:"¡La puntuación más alta!",
+          ironName:"Bola de hierro negra", ironDesc:"¡No la cortes! Déjala caer",
+          pts10:"+10 puntos", pts30:"+30 puntos", pts50:"+50 puntos", heartMinus:"Corazón −1",
+          ruleNote:"❤️ Tienes 3 corazones. Cada bola de hierro que cortes te quita 1 corazón, y si llegas a 0, se acaba el juego. El límite de tiempo es de 60 segundos.",
+          footer:"Es un juego solo de cortar objetos. No aparecen personas ni animales.",
+          ironPopup:"¡La bola de hierro no!", heartsAria:"{n} corazones"
+        },
+        fr: {
+          docTitle:"Jeu du katana", title:"Jeu du katana",
+          subtitle:"Glisse ton doigt ou ta souris pour trancher les objets qui volent ! Ne tranche surtout pas la boule de fer.",
+          championLabel:"🏆 Record du champion", championAria:"Record du champion", unit:"points",
+          scoreLabel:"Score", timeLabel:"Temps restant", heartsLabel:"Vie",
+          canvasLabel:"Écran de jeu où tu tranches des objets avec un katana",
+          startTitle:"⚔ Prêt à trancher ?",
+          startP1:"Des objets vont jaillir du bas.<br><strong>Glisse vite</strong> sur l'écran pour les trancher avec ton katana.<br>Coupés en deux, ils te rapportent des points.",
+          startP2:"⚫ Trancher une <strong>boule de fer noire</strong> te fait perdre 1 cœur.<br>Laisse tomber les boules de fer, c'est la bonne réponse !",
+          startBtn:"▶ Commencer (60 secondes)",
+          startHint:"Souris sur l'ordinateur, doigt sur le téléphone ou la tablette",
+          overTime:"⏰ Temps écoulé !", overHearts:"💔 Tu n'as plus de cœurs…",
+          newRecord:"🎉 Nouveau record ! Tu es le champion !", yourScore:"Ton score",
+          overDetail:"Objets tranchés : {cut}　/　Record du champion : {champion} points",
+          retryBtn:"↻ Rejouer",
+          sharedHint:"Le record du champion est partagé avec tout le monde",
+          howtoTitle:"🎯 Comment jouer",
+          howtoP:"Des objets jaillissent du bas. <strong>Glisse vite ton doigt ou ta souris</strong> sur un objet et le coup de katana le coupera en deux. Si un objet tombe sans être tranché, ce n'est pas grave : il n'y a aucune pénalité. Avec le temps, les objets arrivent plus vite et plus nombreux.",
+          bambooName:"Bambou", bambooDesc:"Se tranche nettement",
+          strawName:"Paille", strawDesc:"Le grand classique des essais de coupe",
+          scrollName:"Rouleau", scrollDesc:"Tranche-le pour gagner des points",
+          melonName:"Pastèque", melonDesc:"Le plus gros score !",
+          ironName:"Boule de fer noire", ironDesc:"Ne la tranche pas ! Laisse-la tomber",
+          pts10:"+10 points", pts30:"+30 points", pts50:"+50 points", heartMinus:"Cœur −1",
+          ruleNote:"❤️ Tu as 3 cœurs. Chaque boule de fer tranchée t'en enlève 1, et à 0, la partie est terminée. La limite de temps est de 60 secondes.",
+          footer:"C'est un jeu où l'on tranche uniquement des objets. Aucune personne ni aucun animal n'apparaît.",
+          ironPopup:"Pas la boule de fer !", heartsAria:"{n} cœurs"
+        },
+        pt: {
+          docTitle:"Jogo da katana", title:"Jogo da katana",
+          subtitle:"Deslize o dedo ou o mouse para cortar os objetos que voam! Só não corte a bola de ferro.",
+          championLabel:"🏆 Recorde do campeão", championAria:"Recorde do campeão", unit:"pontos",
+          scoreLabel:"Pontos", timeLabel:"Tempo restante", heartsLabel:"Vida",
+          canvasLabel:"Tela do jogo em que você corta objetos com uma katana",
+          startTitle:"⚔ Pronto para cortar?",
+          startP1:"Os objetos vão voar de baixo para cima.<br><strong>Deslize rápido</strong> pela tela para cortá-los com a katana.<br>Se partir ao meio, você ganha pontos.",
+          startP2:"⚫ Cortar uma <strong>bola de ferro preta</strong> faz você perder 1 coração.<br>Deixe as bolas de ferro caírem: essa é a resposta certa!",
+          startBtn:"▶ Começar (60 segundos)",
+          startHint:"No computador, use o mouse; no celular ou tablet, o dedo",
+          overTime:"⏰ O tempo acabou!", overHearts:"💔 Você ficou sem corações…",
+          newRecord:"🎉 Novo recorde! Você é o campeão!", yourScore:"Sua pontuação",
+          overDetail:"Objetos cortados: {cut}　/　Recorde do campeão: {champion} pontos",
+          retryBtn:"↻ Jogar de novo",
+          sharedHint:"O recorde do campeão é compartilhado com todo mundo",
+          howtoTitle:"🎯 Como jogar",
+          howtoP:"Os objetos voam de baixo para cima. <strong>Deslize rápido o dedo ou o mouse</strong> sobre um objeto e o corte da katana vai parti-lo ao meio. Se um objeto cair sem ser cortado, tudo bem: não há penalidade. Com o tempo, os objetos vêm mais rápido e em maior quantidade.",
+          bambooName:"Bambu", bambooDesc:"Corta bem limpinho",
+          strawName:"Palha", strawDesc:"O clássico dos testes de corte",
+          scrollName:"Pergaminho", scrollDesc:"Corte para ganhar pontos",
+          melonName:"Melancia", melonDesc:"A maior pontuação!",
+          ironName:"Bola de ferro preta", ironDesc:"Não corte! Deixe cair",
+          pts10:"+10 pontos", pts30:"+30 pontos", pts50:"+50 pontos", heartMinus:"Coração −1",
+          ruleNote:"❤️ Você tem 3 corações. Cada bola de ferro cortada tira 1 coração, e ao chegar a 0, o jogo acaba. O limite de tempo é de 60 segundos.",
+          footer:"É um jogo só de cortar objetos. Não aparecem pessoas nem animais.",
+          ironPopup:"A bola de ferro não!", heartsAria:"{n} corações"
+        }
+      };
+      var HTML_LANG = { ja:"ja", en:"en", zh:"zh-Hans", ko:"ko", es:"es", fr:"fr", pt:"pt" };
+      var currentLang = "ja";
+      var lastEndReason = null;
+      var lastIsNewRecord = false;
+      function t(key){
+        var table = STRINGS[currentLang] || STRINGS.ja;
+        return table[key] != null ? table[key] : STRINGS.ja[key];
+      }
+      function renderOverText(){
+        if (!lastEndReason) return;
+        overTitleEl.textContent = lastEndReason === "hearts" ? t("overHearts") : t("overTime");
+        finalScoreEl.textContent = score;
+        overDetailEl.textContent = t("overDetail")
+          .replace("{cut}", cutCount)
+          .replace("{champion}", champion);
+        newRecordBadge.classList.toggle("show", lastIsNewRecord && score > 0);
+      }
+      function applyLanguage(lang){
+        if (!STRINGS[lang]) lang = "ja";
+        currentLang = lang;
+        document.documentElement.lang = HTML_LANG[lang];
+        document.title = t("docTitle");
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++){
+          nodes[i].innerHTML = t(nodes[i].getAttribute("data-i18n"));
+        }
+        var ariaNodes = document.querySelectorAll("[data-i18n-aria]");
+        for (var j = 0; j < ariaNodes.length; j++){
+          ariaNodes[j].setAttribute("aria-label", t(ariaNodes[j].getAttribute("data-i18n-aria")));
+        }
+        var btns = document.querySelectorAll(".lang-btn");
+        for (var k = 0; k < btns.length; k++){
+          var on = btns[k].getAttribute("data-lang") === lang;
+          btns[k].classList.toggle("active", on);
+          btns[k].setAttribute("aria-pressed", on ? "true" : "false");
+        }
+        updateHearts();
+        if (state === "over") renderOverText();
+      }
+      var langBtns = document.querySelectorAll(".lang-btn");
+      for (var lb = 0; lb < langBtns.length; lb++){
+        (function(btn){
+          btn.addEventListener("click", function(){
+            applyLanguage(btn.getAttribute("data-lang"));
+          });
+        })(langBtns[lb]);
+      }
+
 
       var W = 720, H = 520;
       var DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -434,7 +698,7 @@
           s += i < hearts ? "❤️" : '<span class="off">🤍</span>';
         }
         heartsEl.innerHTML = s;
-        heartsEl.setAttribute("aria-label", "ハート" + hearts + "つ");
+        heartsEl.setAttribute("aria-label", t("heartsAria").replace("{n}", hearts));
       }
       function updateHud(){
         scoreEl.textContent = score;
@@ -467,11 +731,9 @@
       function endGame(reason){
         state = "over";
         playGameOver();
-        var isNew = saveChampionIfBeaten(score);
-        overTitleEl.textContent = reason === "hearts" ? "💔 ハートがなくなった…" : "⏰ 時間切れ！";
-        finalScoreEl.textContent = score;
-        overDetailEl.textContent = "斬った物：" + cutCount + "個　／　チャンピオン記録：" + champion + "点";
-        newRecordBadge.classList.toggle("show", isNew && score > 0);
+        lastEndReason = reason;
+        lastIsNewRecord = saveChampionIfBeaten(score);
+        renderOverText();
         overOverlay.hidden = false;
         updateHud();
       }
@@ -483,7 +745,7 @@
           hearts -= 1;
           shake = 10;
           playClank();
-          popups.push({ x: obj.x, y: obj.y - 40, text: "鉄球はダメ！", color: "#ff7a6e", life: 1, vy: -60, size: 22 });
+          popups.push({ x: obj.x, y: obj.y - 40, text: t("ironPopup"), color: "#ff7a6e", life: 1, vy: -60, size: 22 });
           // iron ball bounces off unbroken
           obj.vy = -Math.abs(obj.vy) * 0.35 - 120;
           obj.vx = (obj.vx >= 0 ? 1 : -1) * 160;
@@ -891,7 +1153,7 @@
       startBtn.addEventListener("click", startGame);
       retryBtn.addEventListener("click", startGame);
 
-      updateHearts();
+      applyLanguage("ja");
       updateHud();
       drawFrame(0);
       // idle animation so the scene feels alive behind the start overlay

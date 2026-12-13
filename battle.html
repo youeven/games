@@ -58,6 +58,13 @@
         -webkit-font-smoothing:antialiased;
       }
       .wrap{max-width:760px;margin:0 auto;padding:14px 14px 28px;}
+      .lang-bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:2px 0 12px;}
+      .lang-btn{
+        appearance:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:13.5px;
+        border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+        border-radius:99px;padding:7px 13px;min-height:38px;
+      }
+      .lang-btn.active{background:var(--steel);color:#eaf2f8;border-color:var(--steel);}
       header.top{
         display:flex;align-items:center;gap:12px;flex-wrap:wrap;
         padding:6px 2px 12px;
@@ -213,106 +220,521 @@
   </head>
   <body>
     <div class="wrap">
+      <nav class="lang-bar" aria-label="Language">
+        <button class="lang-btn active" type="button" data-lang="ja" aria-pressed="true">日本語</button>
+        <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">English</button>
+        <button class="lang-btn" type="button" data-lang="zh" aria-pressed="false">中文</button>
+        <button class="lang-btn" type="button" data-lang="ko" aria-pressed="false">한국어</button>
+        <button class="lang-btn" type="button" data-lang="es" aria-pressed="false">Español</button>
+        <button class="lang-btn" type="button" data-lang="fr" aria-pressed="false">Français</button>
+        <button class="lang-btn" type="button" data-lang="pt" aria-pressed="false">Português</button>
+      </nav>
       <header class="top">
         <div class="title-block">
-          <h1><span class="mark">⚔</span> バトルゲーム</h1>
-          <p class="subtitle"><ruby>剣<rt>けん</rt></ruby>を持った<ruby>勇者<rt>ゆうしゃ</rt></ruby>ロボットで、<ruby>集団<rt>しゅうだん</rt></ruby>で来るロボットをたおそう！</p>
+          <h1 data-i18n="h1"><span class="mark">⚔</span> バトルゲーム</h1>
+          <p class="subtitle" data-i18n="subtitle"><ruby>剣<rt>けん</rt></ruby>を持った<ruby>勇者<rt>ゆうしゃ</rt></ruby>ロボットで、<ruby>集団<rt>しゅうだん</rt></ruby>で来るロボットをたおそう！</p>
         </div>
-        <div class="champion-badge" aria-label="チャンピオン記録">
-          <div class="label">🏆 チャンピオン<ruby>記録<rt>きろく</rt></ruby></div>
-          <div class="value"><span id="championValue">…</span> <small>点</small></div>
+        <div class="champion-badge" aria-label="チャンピオン記録" data-i18n-aria="championAria">
+          <div class="label" data-i18n="championLabel">🏆 チャンピオン<ruby>記録<rt>きろく</rt></ruby></div>
+          <div class="value"><span id="championValue">…</span> <small data-i18n="pointsUnit">点</small></div>
         </div>
       </header>
 
       <div class="hud" role="status" aria-live="polite">
         <div class="hud-card">
-          <div class="k">スコア</div>
+          <div class="k" data-i18n="scoreLabel">スコア</div>
           <div class="v" id="scoreValue">0</div>
         </div>
         <div class="hud-card">
-          <div class="k">のこり<ruby>時間<rt>じかん</rt></ruby></div>
+          <div class="k" data-i18n="timeLabel">のこり<ruby>時間<rt>じかん</rt></ruby></div>
           <div class="v" id="timeValue">60</div>
           <div class="timebar"><div id="timeBarFill"></div></div>
         </div>
         <div class="hud-card">
-          <div class="k">たいりょく</div>
+          <div class="k" data-i18n="heartsLabel">たいりょく</div>
           <div class="hearts" id="heartsValue" aria-label="ハート5つ">❤️❤️❤️❤️❤️</div>
         </div>
       </div>
 
       <div class="stage" id="stage">
-        <canvas id="gameCanvas" width="720" height="520" aria-label="ロボットとたたかうゲーム画面"></canvas>
+        <canvas id="gameCanvas" width="720" height="520" aria-label="ロボットとたたかうゲーム画面" data-i18n-aria="canvasLabel"></canvas>
 
         <div class="overlay" id="startOverlay">
           <div class="overlay-inner">
-            <h2>⚔ たたかう<ruby>準備<rt>じゅんび</rt></ruby>はいい？</h2>
-            <p>左にいるのが、<ruby>剣<rt>けん</rt></ruby>を持った<strong><ruby>勇者<rt>ゆうしゃ</rt></ruby>ロボット</strong>（あなた）だよ。<br>ロボットは<strong>最大3体まで<ruby>集団<rt>しゅうだん</rt></ruby></strong>で来るよ。<strong>たたきたい敵をタップ</strong>すると、<ruby>勇者<rt>ゆうしゃ</rt></ruby>が<ruby>剣<rt>けん</rt></ruby>を振って<ruby>攻撃<rt>こうげき</rt></ruby>するよ。</p>
-            <p>敵も飛び出して<ruby>攻撃<rt>こうげき</rt></ruby>してくるよ。<strong>ピカッと光ったら</strong>合図。<br>下のボタンで「<ruby>強攻撃<rt>きょうこうげき</rt></ruby>」「ガード」「<ruby>必殺技<rt>ひっさつわざ</rt></ruby>」も使えるよ。</p>
-            <button class="btn" id="startBtn" type="button">▶ スタート（60秒）</button>
-            <div class="hint-line">パソコンはクリック、スマホ・タブレットはタップでたたかってね</div>
+            <h2 data-i18n="startTitle">⚔ たたかう<ruby>準備<rt>じゅんび</rt></ruby>はいい？</h2>
+            <p data-i18n="startP1">左にいるのが、<ruby>剣<rt>けん</rt></ruby>を持った<strong><ruby>勇者<rt>ゆうしゃ</rt></ruby>ロボット</strong>（あなた）だよ。<br>ロボットは<strong>最大3体まで<ruby>集団<rt>しゅうだん</rt></ruby></strong>で来るよ。<strong>たたきたい敵をタップ</strong>すると、<ruby>勇者<rt>ゆうしゃ</rt></ruby>が<ruby>剣<rt>けん</rt></ruby>を振って<ruby>攻撃<rt>こうげき</rt></ruby>するよ。</p>
+            <p data-i18n="startP2">敵も飛び出して<ruby>攻撃<rt>こうげき</rt></ruby>してくるよ。<strong>ピカッと光ったら</strong>合図。<br>下のボタンで「<ruby>強攻撃<rt>きょうこうげき</rt></ruby>」「ガード」「<ruby>必殺技<rt>ひっさつわざ</rt></ruby>」も使えるよ。</p>
+            <button class="btn" id="startBtn" type="button" data-i18n="startBtn">▶ スタート（60秒）</button>
+            <div class="hint-line" data-i18n="startHint">パソコンはクリック、スマホ・タブレットはタップでたたかってね</div>
           </div>
         </div>
 
         <div class="overlay" id="overOverlay" hidden>
           <div class="overlay-inner">
             <h2 id="overTitle">⏰ 時間切れ！</h2>
-            <div class="new-record" id="newRecordBadge">🎉 新記録！チャンピオンになったよ！</div>
-            <p style="margin-bottom:2px;">あなたのスコア</p>
-            <div class="big-score"><span id="finalScore">0</span><small> 点</small></div>
+            <div class="new-record" id="newRecordBadge" data-i18n="newRecord">🎉 新記録！チャンピオンになったよ！</div>
+            <p style="margin-bottom:2px;" data-i18n="yourScore">あなたのスコア</p>
+            <div class="big-score"><span id="finalScore">0</span><small data-i18n="pointsUnit"> 点</small></div>
             <p id="overDetail">たおしたロボット：0体</p>
-            <button class="btn gold" id="retryBtn" type="button">↻ もう一回あそぶ</button>
-            <div class="hint-line">チャンピオン記録は みんなで共有しているよ</div>
+            <button class="btn gold" id="retryBtn" type="button" data-i18n="retryBtn">↻ もう一回あそぶ</button>
+            <div class="hint-line" data-i18n="overHint">チャンピオン記録は みんなで共有しているよ</div>
           </div>
         </div>
       </div>
 
-      <div class="controls" aria-label="戦闘ボタン">
+      <div class="controls" aria-label="戦闘ボタン" data-i18n-aria="controlsAria">
         <div class="gauge-row">
-          <div class="g-label"><span class="star">★</span> <ruby>必殺技<rt>ひっさつわざ</rt></ruby>ゲージ</div>
+          <div class="g-label" data-i18n="gaugeLabel"><span class="star">★</span> <ruby>必殺技<rt>ひっさつわざ</rt></ruby>ゲージ</div>
           <div class="gauge-track"><div class="gauge-fill" id="gaugeFill"></div></div>
           <div class="g-num"><span id="gaugeNum">0</span> / 20</div>
         </div>
         <div class="btn-row">
           <button class="abtn strong" id="strongBtn" type="button" disabled>
             <span class="cd-fill" id="strongCdFill"></span>
-            <span class="ab-name">💥 <ruby>強攻撃<rt>きょうこうげき</rt></ruby></span>
-            <span class="ab-sub">一番前の敵に ダメージ3</span>
+            <span class="ab-name" data-i18n="strongName">💥 <ruby>強攻撃<rt>きょうこうげき</rt></ruby></span>
+            <span class="ab-sub" data-i18n="strongSub">一番前の敵に ダメージ3</span>
             <span class="cd-text" id="strongCdText"></span>
           </button>
           <button class="abtn guard" id="guardBtn" type="button" disabled>
-            <span class="ab-name">🛡 ガード</span>
-            <span class="ab-sub">おしている間 まもる</span>
+            <span class="ab-name" data-i18n="guardName">🛡 ガード</span>
+            <span class="ab-sub" data-i18n="guardSub">おしている間 まもる</span>
           </button>
           <button class="abtn special" id="specialBtn" type="button" disabled>
-            <span class="ab-name">★ <ruby>必殺技<rt>ひっさつわざ</rt></ruby></span>
-            <span class="ab-sub">全員に ダメージ5</span>
+            <span class="ab-name" data-i18n="specialName">★ <ruby>必殺技<rt>ひっさつわざ</rt></ruby></span>
+            <span class="ab-sub" data-i18n="specialSub">全員に ダメージ5</span>
           </button>
         </div>
       </div>
 
       <section class="howto">
-        <h3>🎯 あそびかた</h3>
-        <p>敵ロボットは<strong>最大3体まで<ruby>集団<rt>しゅうだん</rt></ruby></strong>で出てくるよ。それぞれHPバーを持っているから、<strong>たたきたい敵をタップ</strong>して<ruby>攻撃<rt>こうげき</rt></ruby>しよう。<ruby>勇者<rt>ゆうしゃ</rt></ruby>ロボットが<ruby>剣<rt>けん</rt></ruby>を振るよ。敵は1体ずつタイミングをずらして飛び出してくるから、あわてずに戦おう。時間がたつほど、たくさんの敵が出てくるよ。</p>
+        <h3 data-i18n="howtoTitle">🎯 あそびかた</h3>
+        <p data-i18n="howtoP">敵ロボットは<strong>最大3体まで<ruby>集団<rt>しゅうだん</rt></ruby></strong>で出てくるよ。それぞれHPバーを持っているから、<strong>たたきたい敵をタップ</strong>して<ruby>攻撃<rt>こうげき</rt></ruby>しよう。<ruby>勇者<rt>ゆうしゃ</rt></ruby>ロボットが<ruby>剣<rt>けん</rt></ruby>を振るよ。敵は1体ずつタイミングをずらして飛び出してくるから、あわてずに戦おう。時間がたつほど、たくさんの敵が出てくるよ。</p>
         <div class="moves">
-          <div class="move"><span class="m-name">⚔ <ruby>通常攻撃<rt>つうじょうこうげき</rt></ruby>（敵をタップ）</span>ダメージ1。<ruby>攻撃<rt>こうげき</rt></ruby>を当てると<ruby>必殺技<rt>ひっさつわざ</rt></ruby>ゲージがたまるよ。</div>
-          <div class="move"><span class="m-name">💥 <ruby>強攻撃<rt>きょうこうげき</rt></ruby>ボタン</span>一番前の敵にダメージ3。使ったあとは4秒待ってね（ボタンの表示で分かるよ）。</div>
-          <div class="move"><span class="m-name">🛡 ガードボタン</span>おしている間（おしてから約1秒は）敵の<ruby>攻撃<rt>こうげき</rt></ruby>を受けてもハートがへらないよ。敵が光ったらガードの合図！</div>
-          <div class="move"><span class="m-name">★ <ruby>必殺技<rt>ひっさつわざ</rt></ruby>ボタン</span>ゲージが満タンになると押せるよ。出ている敵<strong>全員にダメージ5</strong>の大<ruby>攻撃<rt>こうげき</rt></ruby>！</div>
+          <div class="move" data-i18n="move1"><span class="m-name">⚔ <ruby>通常攻撃<rt>つうじょうこうげき</rt></ruby>（敵をタップ）</span>ダメージ1。<ruby>攻撃<rt>こうげき</rt></ruby>を当てると<ruby>必殺技<rt>ひっさつわざ</rt></ruby>ゲージがたまるよ。</div>
+          <div class="move" data-i18n="move2"><span class="m-name">💥 <ruby>強攻撃<rt>きょうこうげき</rt></ruby>ボタン</span>一番前の敵にダメージ3。使ったあとは4秒待ってね（ボタンの表示で分かるよ）。</div>
+          <div class="move" data-i18n="move3"><span class="m-name">🛡 ガードボタン</span>おしている間（おしてから約1秒は）敵の<ruby>攻撃<rt>こうげき</rt></ruby>を受けてもハートがへらないよ。敵が光ったらガードの合図！</div>
+          <div class="move" data-i18n="move4"><span class="m-name">★ <ruby>必殺技<rt>ひっさつわざ</rt></ruby>ボタン</span>ゲージが満タンになると押せるよ。出ている敵<strong>全員にダメージ5</strong>の大<ruby>攻撃<rt>こうげき</rt></ruby>！</div>
         </div>
         <div class="items">
-          <div class="item"><span class="dot" style="background:#7fb069;"></span><span><span class="name">小型ロボット</span><span class="desc">HP 3 ・ すばやくたおせる</span></span><span class="pts">50点</span></div>
-          <div class="item"><span class="dot" style="background:#4a7fa5;"></span><span><span class="name">中型ロボット</span><span class="desc">HP 6 ・ ちょっと手強い</span></span><span class="pts">100点</span></div>
-          <div class="item"><span class="dot" style="background:#a03d2d;"></span><span><span class="name">大型ロボット</span><span class="desc">HP 12 ・ 大きくて強い！</span></span><span class="pts">250点</span></div>
+          <div class="item" data-i18n="item1"><span class="dot" style="background:#7fb069;"></span><span><span class="name">小型ロボット</span><span class="desc">HP 3 ・ すばやくたおせる</span></span><span class="pts">50点</span></div>
+          <div class="item" data-i18n="item2"><span class="dot" style="background:#4a7fa5;"></span><span><span class="name">中型ロボット</span><span class="desc">HP 6 ・ ちょっと手強い</span></span><span class="pts">100点</span></div>
+          <div class="item" data-i18n="item3"><span class="dot" style="background:#a03d2d;"></span><span><span class="name">大型ロボット</span><span class="desc">HP 12 ・ 大きくて強い！</span></span><span class="pts">250点</span></div>
         </div>
-        <p class="rule-note">⚠ 敵はピカッと光って予告してから、前に飛び出して<ruby>攻撃<rt>こうげき</rt></ruby>してくるよ。当たると画面がゆれて赤く光るよ。ガード中なら防げるよ。ハートは5つ。0になるとゲームオーバー。<ruby>制限時間<rt>せいげんじかん</rt></ruby>は60秒だよ。</p>
+        <p class="rule-note" data-i18n="ruleNote">⚠ 敵はピカッと光って予告してから、前に飛び出して<ruby>攻撃<rt>こうげき</rt></ruby>してくるよ。当たると画面がゆれて赤く光るよ。ガード中なら防げるよ。ハートは5つ。0になるとゲームオーバー。<ruby>制限時間<rt>せいげんじかん</rt></ruby>は60秒だよ。</p>
       </section>
 
-      <footer>出てくるのはロボットだけです。人や動物は出てきません。</footer>
+      <footer data-i18n="footer">出てくるのはロボットだけです。人や動物は出てきません。</footer>
     </div>
 
     <script>
     (function(){
       "use strict";
+      // ---------- Languages (日本語 / English / 中文 / 한국어 / Español / Français / Português) ----------
+      var I18N = {
+        ja: {
+          title: "バトルゲーム",
+          h1: "<span class=\"mark\">⚔</span> バトルゲーム",
+          subtitle: "<ruby>剣<rt>けん</rt></ruby>を持った<ruby>勇者<rt>ゆうしゃ</rt></ruby>ロボットで、<ruby>集団<rt>しゅうだん</rt></ruby>で来るロボットをたおそう！",
+          championLabel: "🏆 チャンピオン<ruby>記録<rt>きろく</rt></ruby>",
+          pointsUnit: " 点",
+          scoreLabel: "スコア",
+          timeLabel: "のこり<ruby>時間<rt>じかん</rt></ruby>",
+          heartsLabel: "たいりょく",
+          canvasLabel: "ロボットとたたかうゲーム画面",
+          championAria: "チャンピオン記録",
+          controlsAria: "戦闘ボタン",
+          startTitle: "⚔ たたかう<ruby>準備<rt>じゅんび</rt></ruby>はいい？",
+          startP1: "左にいるのが、<ruby>剣<rt>けん</rt></ruby>を持った<strong><ruby>勇者<rt>ゆうしゃ</rt></ruby>ロボット</strong>（あなた）だよ。<br>ロボットは<strong>最大3体まで<ruby>集団<rt>しゅうだん</rt></ruby></strong>で来るよ。<strong>たたきたい敵をタップ</strong>すると、<ruby>勇者<rt>ゆうしゃ</rt></ruby>が<ruby>剣<rt>けん</rt></ruby>を振って<ruby>攻撃<rt>こうげき</rt></ruby>するよ。",
+          startP2: "敵も飛び出して<ruby>攻撃<rt>こうげき</rt></ruby>してくるよ。<strong>ピカッと光ったら</strong>合図。<br>下のボタンで「<ruby>強攻撃<rt>きょうこうげき</rt></ruby>」「ガード」「<ruby>必殺技<rt>ひっさつわざ</rt></ruby>」も使えるよ。",
+          startBtn: "▶ スタート（60秒）",
+          startHint: "パソコンはクリック、スマホ・タブレットはタップでたたかってね",
+          overTime: "⏰ 時間切れ！",
+          overHearts: "💥 ハートがなくなった！",
+          newRecord: "🎉 新記録！チャンピオンになったよ！",
+          yourScore: "あなたのスコア",
+          overDetail: "たおしたロボット：{d}体　／　チャンピオン記録：{c}点",
+          retryBtn: "↻ もう一回あそぶ",
+          overHint: "チャンピオン記録は みんなで共有しているよ",
+          gaugeLabel: "<span class=\"star\">★</span> <ruby>必殺技<rt>ひっさつわざ</rt></ruby>ゲージ",
+          strongName: "💥 <ruby>強攻撃<rt>きょうこうげき</rt></ruby>",
+          strongSub: "一番前の敵に ダメージ3",
+          guardName: "🛡 ガード",
+          guardSub: "おしている間 まもる",
+          specialName: "★ <ruby>必殺技<rt>ひっさつわざ</rt></ruby>",
+          specialSub: "全員に ダメージ5",
+          howtoTitle: "🎯 あそびかた",
+          howtoP: "敵ロボットは<strong>最大3体まで<ruby>集団<rt>しゅうだん</rt></ruby></strong>で出てくるよ。それぞれHPバーを持っているから、<strong>たたきたい敵をタップ</strong>して<ruby>攻撃<rt>こうげき</rt></ruby>しよう。<ruby>勇者<rt>ゆうしゃ</rt></ruby>ロボットが<ruby>剣<rt>けん</rt></ruby>を振るよ。敵は1体ずつタイミングをずらして飛び出してくるから、あわてずに戦おう。時間がたつほど、たくさんの敵が出てくるよ。",
+          move1: "<span class=\"m-name\">⚔ <ruby>通常攻撃<rt>つうじょうこうげき</rt></ruby>（敵をタップ）</span>ダメージ1。<ruby>攻撃<rt>こうげき</rt></ruby>を当てると<ruby>必殺技<rt>ひっさつわざ</rt></ruby>ゲージがたまるよ。",
+          move2: "<span class=\"m-name\">💥 <ruby>強攻撃<rt>きょうこうげき</rt></ruby>ボタン</span>一番前の敵にダメージ3。使ったあとは4秒待ってね（ボタンの表示で分かるよ）。",
+          move3: "<span class=\"m-name\">🛡 ガードボタン</span>おしている間（おしてから約1秒は）敵の<ruby>攻撃<rt>こうげき</rt></ruby>を受けてもハートがへらないよ。敵が光ったらガードの合図！",
+          move4: "<span class=\"m-name\">★ <ruby>必殺技<rt>ひっさつわざ</rt></ruby>ボタン</span>ゲージが満タンになると押せるよ。出ている敵<strong>全員にダメージ5</strong>の大<ruby>攻撃<rt>こうげき</rt></ruby>！",
+          item1: "<span class=\"dot\" style=\"background:#7fb069;\"></span><span><span class=\"name\">小型ロボット</span><span class=\"desc\">HP 3 ・ すばやくたおせる</span></span><span class=\"pts\">50点</span>",
+          item2: "<span class=\"dot\" style=\"background:#4a7fa5;\"></span><span><span class=\"name\">中型ロボット</span><span class=\"desc\">HP 6 ・ ちょっと手強い</span></span><span class=\"pts\">100点</span>",
+          item3: "<span class=\"dot\" style=\"background:#a03d2d;\"></span><span><span class=\"name\">大型ロボット</span><span class=\"desc\">HP 12 ・ 大きくて強い！</span></span><span class=\"pts\">250点</span>",
+          ruleNote: "⚠ 敵はピカッと光って予告してから、前に飛び出して<ruby>攻撃<rt>こうげき</rt></ruby>してくるよ。当たると画面がゆれて赤く光るよ。ガード中なら防げるよ。ハートは5つ。0になるとゲームオーバー。<ruby>制限時間<rt>せいげんじかん</rt></ruby>は60秒だよ。",
+          footer: "出てくるのはロボットだけです。人や動物は出てきません。",
+          heartsAria: "ハート{n}つ",
+          cooldown: "あと {n}秒",
+          popupPoints: "+{n}点",
+          popupGuard: "ガード！",
+          popupSpecial: "★ 必殺技！",
+          size_small: "小型",
+          size_medium: "中型",
+          size_large: "大型"
+        },
+        en: {
+          title: "Battle Game",
+          h1: "<span class=\"mark\">⚔</span> Battle Game",
+          subtitle: "Use your sword-wielding hero robot to defeat the robot squads!",
+          championLabel: "🏆 Champion Record",
+          pointsUnit: " pts",
+          scoreLabel: "Score",
+          timeLabel: "Time Left",
+          heartsLabel: "Health",
+          canvasLabel: "Game screen where you battle robots",
+          championAria: "Champion record",
+          controlsAria: "Battle buttons",
+          startTitle: "⚔ Ready to battle?",
+          startP1: "Left is the <strong>hero robot</strong> with a sword (you). Robots come in <strong>squads of up to 3</strong>. <strong>Tap an enemy</strong> to attack with the sword.",
+          startP2: "Enemies jump out too — <strong>a flash</strong> is the warning. Use “Power Attack”, “Guard”, and “Special Move” below.",
+          startBtn: "▶ Start (60 seconds)",
+          startHint: "On a computer, click. On a phone or tablet, tap to battle.",
+          overTime: "⏰ Time's up!",
+          overHearts: "💥 You ran out of hearts!",
+          newRecord: "🎉 New record! You are the champion!",
+          yourScore: "Your score",
+          overDetail: "Robots defeated: {d}　/　Champion record: {c} pts",
+          retryBtn: "↻ Play again",
+          overHint: "The champion record is shared with everyone",
+          gaugeLabel: "<span class=\"star\">★</span> Special Move gauge",
+          strongName: "💥 Power Attack",
+          strongSub: "Front enemy takes 3 damage",
+          guardName: "🛡 Guard",
+          guardSub: "Hold to protect yourself",
+          specialName: "★ Special Move",
+          specialSub: "5 damage to everyone",
+          howtoTitle: "🎯 How to Play",
+          howtoP: "Enemy robots come in <strong>squads of up to 3</strong>. Each one has an HP bar, so <strong>tap the enemy you want to hit</strong> to attack. Your hero robot swings its sword. Enemies jump out one at a time, so stay calm and fight. The longer you play, the more enemies appear.",
+          move1: "<span class=\"m-name\">⚔ Normal Attack (tap an enemy)</span>1 damage. Landing attacks fills your Special Move gauge.",
+          move2: "<span class=\"m-name\">💥 Power Attack button</span>3 damage to the front enemy. Wait 4 seconds after using it (the button shows the countdown).",
+          move3: "<span class=\"m-name\">🛡 Guard button</span>While you hold it (for about 1 second after pressing), enemy attacks will not reduce your hearts. When an enemy flashes, that is your cue to guard!",
+          move4: "<span class=\"m-name\">★ Special Move button</span>You can press it when the gauge is full. A big attack dealing <strong>5 damage to every enemy</strong> on screen!",
+          item1: "<span class=\"dot\" style=\"background:#7fb069;\"></span><span><span class=\"name\">Small Robot</span><span class=\"desc\">HP 3 · Quick to defeat</span></span><span class=\"pts\">50 pts</span>",
+          item2: "<span class=\"dot\" style=\"background:#4a7fa5;\"></span><span><span class=\"name\">Medium Robot</span><span class=\"desc\">HP 6 · A bit tougher</span></span><span class=\"pts\">100 pts</span>",
+          item3: "<span class=\"dot\" style=\"background:#a03d2d;\"></span><span><span class=\"name\">Large Robot</span><span class=\"desc\">HP 12 · Big and strong!</span></span><span class=\"pts\">250 pts</span>",
+          ruleNote: "⚠ Enemies flash as a warning, then jump forward to attack. If you are hit, the screen shakes and flashes red. Guarding blocks the attack. You have 5 hearts. At 0, it is game over. The time limit is 60 seconds.",
+          footer: "Only robots appear. No people or animals.",
+          heartsAria: "{n} hearts",
+          cooldown: "{n}s left",
+          popupPoints: "+{n} pts",
+          popupGuard: "Guard!",
+          popupSpecial: "★ Special Move!",
+          size_small: "Small",
+          size_medium: "Medium",
+          size_large: "Large"
+        },
+        zh: {
+          title: "战斗游戏",
+          h1: "<span class=\"mark\">⚔</span> 战斗游戏",
+          subtitle: "用拿着剑的勇者机器人，打败成群结队来的机器人吧！",
+          championLabel: "🏆 冠军纪录",
+          pointsUnit: " 分",
+          scoreLabel: "分数",
+          timeLabel: "剩余时间",
+          heartsLabel: "体力",
+          canvasLabel: "与机器人战斗的游戏画面",
+          championAria: "冠军纪录",
+          controlsAria: "战斗按钮",
+          startTitle: "⚔ 准备好战斗了吗？",
+          startP1: "左边是拿着剑的<strong>勇者机器人</strong>（就是你）。<br>机器人会<strong>最多3个一组</strong>出现。<strong>点一下你想打的敌人</strong>，勇者就会挥剑攻击。",
+          startP2: "敌人也会跳出来攻击。<strong>闪一下光</strong>就是信号。<br>还可以用下面的按钮：「强力攻击」「防御」「必杀技」。",
+          startBtn: "▶ 开始（60秒）",
+          startHint: "电脑用鼠标点击，手机和平板用手指点一点来战斗。",
+          overTime: "⏰ 时间到！",
+          overHearts: "💥 爱心用完了！",
+          newRecord: "🎉 新纪录！你成为冠军啦！",
+          yourScore: "你的分数",
+          overDetail: "打败的机器人：{d}个　／　冠军纪录：{c}分",
+          retryBtn: "↻ 再玩一次",
+          overHint: "冠军纪录是大家一起共享的",
+          gaugeLabel: "<span class=\"star\">★</span> 必杀技能量条",
+          strongName: "💥 强力攻击",
+          strongSub: "对最前面的敌人造成3点伤害",
+          guardName: "🛡 防御",
+          guardSub: "按住时保护自己",
+          specialName: "★ 必杀技",
+          specialSub: "对所有敌人造成5点伤害",
+          howtoTitle: "🎯 玩法",
+          howtoP: "敌方机器人会<strong>最多3个一组</strong>出现。每个都有HP条，<strong>点一下你想打的敌人</strong>来攻击吧。勇者机器人会挥剑。敌人会一个接一个错开时间跳出来，不要慌，慢慢打。时间越久，出现的敌人越多。",
+          move1: "<span class=\"m-name\">⚔ 普通攻击（点敌人）</span>伤害1。攻击命中后，必杀技能量条会增加。",
+          move2: "<span class=\"m-name\">💥 强力攻击按钮</span>对最前面的敌人造成3点伤害。用完后要等4秒（按钮上会显示）。",
+          move3: "<span class=\"m-name\">🛡 防御按钮</span>按住时（按下后约1秒内），受到敌人攻击也不会减少爱心。敌人闪光时，就是防御的信号！",
+          move4: "<span class=\"m-name\">★ 必杀技按钮</span>能量条满了就能按。对出现的敌人<strong>全部造成5点伤害</strong>的大攻击！",
+          item1: "<span class=\"dot\" style=\"background:#7fb069;\"></span><span><span class=\"name\">小型机器人</span><span class=\"desc\">HP 3 · 很快就能打败</span></span><span class=\"pts\">50分</span>",
+          item2: "<span class=\"dot\" style=\"background:#4a7fa5;\"></span><span><span class=\"name\">中型机器人</span><span class=\"desc\">HP 6 · 有点难对付</span></span><span class=\"pts\">100分</span>",
+          item3: "<span class=\"dot\" style=\"background:#a03d2d;\"></span><span><span class=\"name\">大型机器人</span><span class=\"desc\">HP 12 · 又大又强！</span></span><span class=\"pts\">250分</span>",
+          ruleNote: "⚠ 敌人会先闪光警告，然后向前跳出来攻击。被打中时画面会摇晃并闪红光。防御时可以挡住。爱心有5个，变成0就游戏结束。限时60秒。",
+          footer: "出现的只有机器人，不会出现人或动物。",
+          heartsAria: "{n}颗爱心",
+          cooldown: "还要{n}秒",
+          popupPoints: "+{n}分",
+          popupGuard: "防御！",
+          popupSpecial: "★ 必杀技！",
+          size_small: "小型",
+          size_medium: "中型",
+          size_large: "大型"
+        },
+        ko: {
+          title: "배틀 게임",
+          h1: "<span class=\"mark\">⚔</span> 배틀 게임",
+          subtitle: "검을 든 용사 로봇으로 무리 지어 오는 로봇들을 물리치자!",
+          championLabel: "🏆 챔피언 기록",
+          pointsUnit: " 점",
+          scoreLabel: "점수",
+          timeLabel: "남은 시간",
+          heartsLabel: "체력",
+          canvasLabel: "로봇과 싸우는 게임 화면",
+          championAria: "챔피언 기록",
+          controlsAria: "전투 버튼",
+          startTitle: "⚔ 싸울 준비 됐어?",
+          startP1: "왼쪽에 있는 게 검을 든 <strong>용사 로봇</strong>(바로 너)이야.<br>로봇은 <strong>최대 3대까지 무리</strong>로 와. <strong>때리고 싶은 적을 탭</strong>하면 용사가 검을 휘둘러 공격해.",
+          startP2: "적도 튀어나와 공격해. <strong>반짝 빛나면</strong> 신호야.<br>아래 버튼으로 「강공격」「가드」「필살기」도 쓸 수 있어.",
+          startBtn: "▶ 시작 (60초)",
+          startHint: "컴퓨터는 클릭, 스마트폰·태블릿은 탭해서 싸워 줘",
+          overTime: "⏰ 시간 끝!",
+          overHearts: "💥 하트가 없어졌어!",
+          newRecord: "🎉 신기록! 챔피언이 됐어!",
+          yourScore: "너의 점수",
+          overDetail: "물리친 로봇: {d}대　/　챔피언 기록: {c}점",
+          retryBtn: "↻ 다시 놀기",
+          overHint: "챔피언 기록은 모두 함께 공유하고 있어",
+          gaugeLabel: "<span class=\"star\">★</span> 필살기 게이지",
+          strongName: "💥 강공격",
+          strongSub: "맨 앞 적에게 대미지 3",
+          guardName: "🛡 가드",
+          guardSub: "누르고 있는 동안 지켜 줘",
+          specialName: "★ 필살기",
+          specialSub: "모두에게 대미지 5",
+          howtoTitle: "🎯 노는 법",
+          howtoP: "적 로봇은 <strong>최대 3대까지 무리</strong>로 나와. 각각 HP 바가 있으니까 <strong>때리고 싶은 적을 탭</strong>해서 공격하자. 용사 로봇이 검을 휘둘러. 적은 한 대씩 타이밍을 바꿔 튀어나오니까 당황하지 말고 싸우자. 시간이 지날수록 적이 더 많이 나와.",
+          move1: "<span class=\"m-name\">⚔ 일반 공격 (적을 탭)</span>대미지 1. 공격이 맞으면 필살기 게이지가 차올라.",
+          move2: "<span class=\"m-name\">💥 강공격 버튼</span>맨 앞 적에게 대미지 3. 쓴 뒤에는 4초 기다려 줘 (버튼 표시로 알 수 있어).",
+          move3: "<span class=\"m-name\">🛡 가드 버튼</span>누르고 있는 동안(누른 뒤 약 1초)은 적의 공격을 받아도 하트가 줄지 않아. 적이 빛나면 가드 신호!",
+          move4: "<span class=\"m-name\">★ 필살기 버튼</span>게이지가 가득 차면 누를 수 있어. 나와 있는 적 <strong>모두에게 대미지 5</strong>의 큰 공격!",
+          item1: "<span class=\"dot\" style=\"background:#7fb069;\"></span><span><span class=\"name\">소형 로봇</span><span class=\"desc\">HP 3 · 빠르게 물리칠 수 있어</span></span><span class=\"pts\">50점</span>",
+          item2: "<span class=\"dot\" style=\"background:#4a7fa5;\"></span><span><span class=\"name\">중형 로봇</span><span class=\"desc\">HP 6 · 조금 강해</span></span><span class=\"pts\">100점</span>",
+          item3: "<span class=\"dot\" style=\"background:#a03d2d;\"></span><span><span class=\"name\">대형 로봇</span><span class=\"desc\">HP 12 · 크고 강해!</span></span><span class=\"pts\">250점</span>",
+          ruleNote: "⚠ 적은 반짝 빛나며 예고한 뒤 앞으로 튀어나와 공격해. 맞으면 화면이 흔들리고 빨갛게 빛나. 가드 중이면 막을 수 있어. 하트는 5개, 0이 되면 게임 오버. 제한 시간은 60초야.",
+          footer: "나오는 건 로봇뿐입니다. 사람이나 동물은 나오지 않습니다.",
+          heartsAria: "하트 {n}개",
+          cooldown: "{n}초 남음",
+          popupPoints: "+{n}점",
+          popupGuard: "가드!",
+          popupSpecial: "★ 필살기!",
+          size_small: "소형",
+          size_medium: "중형",
+          size_large: "대형"
+        },
+        es: {
+          title: "Juego de Batalla",
+          h1: "<span class=\"mark\">⚔</span> Juego de Batalla",
+          subtitle: "¡Usa tu robot héroe con espada para derrotar a los grupos de robots!",
+          championLabel: "🏆 Récord del campeón",
+          pointsUnit: " puntos",
+          scoreLabel: "Puntos",
+          timeLabel: "Tiempo",
+          heartsLabel: "Vida",
+          canvasLabel: "Pantalla del juego donde luchas contra robots",
+          championAria: "Récord del campeón",
+          controlsAria: "Botones de batalla",
+          startTitle: "⚔ ¿Listo para luchar?",
+          startP1: "A la izquierda está el <strong>robot héroe</strong> con espada (eres tú). Los robots vienen en <strong>grupos de hasta 3</strong>. <strong>Toca a un enemigo</strong> para atacarlo con la espada.",
+          startP2: "Los enemigos también saltan: <strong>un destello</strong> es la señal. Usa «Ataque fuerte», «Guardia» y «Ataque especial» abajo.",
+          startBtn: "▶ Empezar (60 segundos)",
+          startHint: "En la computadora haz clic; en el celular o la tableta, toca para luchar.",
+          overTime: "⏰ ¡Se acabó el tiempo!",
+          overHearts: "💥 ¡Te quedaste sin corazones!",
+          newRecord: "🎉 ¡Nuevo récord! ¡Eres el campeón!",
+          yourScore: "Tu puntuación",
+          overDetail: "Robots derrotados: {d}　/　Récord del campeón: {c} puntos",
+          retryBtn: "↻ Jugar otra vez",
+          overHint: "El récord del campeón se comparte con todos",
+          gaugeLabel: "<span class=\"star\">★</span> Medidor de ataque especial",
+          strongName: "💥 Ataque fuerte",
+          strongSub: "3 de daño al enemigo del frente",
+          guardName: "🛡 Guardia",
+          guardSub: "Mantén presionado para protegerte",
+          specialName: "★ Ataque especial",
+          specialSub: "5 de daño a todos",
+          howtoTitle: "🎯 Cómo jugar",
+          howtoP: "Los robots enemigos aparecen en <strong>grupos de hasta 3</strong>. Cada uno tiene una barra de HP, así que <strong>toca al enemigo que quieras golpear</strong> para atacar. Tu robot héroe moverá su espada. Los enemigos saltan uno por uno, así que lucha con calma. Cuanto más tiempo pase, más enemigos aparecerán.",
+          move1: "<span class=\"m-name\">⚔ Ataque normal (toca a un enemigo)</span>1 de daño. Al acertar, se llena el medidor de ataque especial.",
+          move2: "<span class=\"m-name\">💥 Botón de ataque fuerte</span>3 de daño al enemigo del frente. Espera 4 segundos después de usarlo (el botón lo muestra).",
+          move3: "<span class=\"m-name\">🛡 Botón de guardia</span>Mientras lo mantienes presionado (durante aprox. 1 segundo), los ataques enemigos no te quitarán corazones. ¡Si un enemigo destella, es la señal para defenderte!",
+          move4: "<span class=\"m-name\">★ Botón de ataque especial</span>Puedes presionarlo cuando el medidor esté lleno. ¡Un gran ataque de <strong>5 de daño a todos los enemigos</strong> en pantalla!",
+          item1: "<span class=\"dot\" style=\"background:#7fb069;\"></span><span><span class=\"name\">Robot pequeño</span><span class=\"desc\">HP 3 · Fácil de derrotar</span></span><span class=\"pts\">50 puntos</span>",
+          item2: "<span class=\"dot\" style=\"background:#4a7fa5;\"></span><span><span class=\"name\">Robot mediano</span><span class=\"desc\">HP 6 · Un poco más fuerte</span></span><span class=\"pts\">100 puntos</span>",
+          item3: "<span class=\"dot\" style=\"background:#a03d2d;\"></span><span><span class=\"name\">Robot grande</span><span class=\"desc\">HP 12 · ¡Grande y fuerte!</span></span><span class=\"pts\">250 puntos</span>",
+          ruleNote: "⚠ Los enemigos destellan como aviso y luego saltan hacia adelante para atacar. Si te golpean, la pantalla se sacude y se pone roja. Con la guardia puedes bloquearlo. Tienes 5 corazones; si llegan a 0, se acaba el juego. El límite de tiempo es de 60 segundos.",
+          footer: "Solo aparecen robots. No aparecen personas ni animales.",
+          heartsAria: "{n} corazones",
+          cooldown: "Quedan {n} s",
+          popupPoints: "+{n} puntos",
+          popupGuard: "¡Guardia!",
+          popupSpecial: "★ ¡Ataque especial!",
+          size_small: "Pequeño",
+          size_medium: "Mediano",
+          size_large: "Grande"
+        },
+        fr: {
+          title: "Jeu de Bataille",
+          h1: "<span class=\"mark\">⚔</span> Jeu de Bataille",
+          subtitle: "Utilise ton robot héros avec son épée pour vaincre les groupes de robots !",
+          championLabel: "🏆 Record du champion",
+          pointsUnit: " points",
+          scoreLabel: "Score",
+          timeLabel: "Temps restant",
+          heartsLabel: "Vie",
+          canvasLabel: "Écran de jeu où tu combats des robots",
+          championAria: "Record du champion",
+          controlsAria: "Boutons de combat",
+          startTitle: "⚔ Prêt à combattre ?",
+          startP1: "À gauche, le <strong>robot héros</strong> avec son épée (c'est toi). Les robots arrivent en <strong>groupes de 3 maximum</strong>. <strong>Touche un ennemi</strong> pour l'attaquer à l'épée.",
+          startP2: "Les ennemis bondissent aussi : <strong>un éclair</strong> est le signal. Utilise « Attaque forte », « Garde » et « Attaque spéciale » ci-dessous.",
+          startBtn: "▶ Commencer (60 secondes)",
+          startHint: "Sur un ordinateur, clique ; sur un téléphone ou une tablette, touche pour combattre.",
+          overTime: "⏰ Temps écoulé !",
+          overHearts: "💥 Tu n'as plus de cœurs !",
+          newRecord: "🎉 Nouveau record ! Tu es le champion !",
+          yourScore: "Ton score",
+          overDetail: "Robots vaincus : {d}　/　Record du champion : {c} points",
+          retryBtn: "↻ Rejouer",
+          overHint: "Le record du champion est partagé avec tout le monde",
+          gaugeLabel: "<span class=\"star\">★</span> Jauge d'attaque spéciale",
+          strongName: "💥 Attaque forte",
+          strongSub: "3 dégâts à l'ennemi de devant",
+          guardName: "🛡 Garde",
+          guardSub: "Maintiens pour te protéger",
+          specialName: "★ Attaque spéciale",
+          specialSub: "5 dégâts à tous",
+          howtoTitle: "🎯 Comment jouer",
+          howtoP: "Les robots ennemis arrivent en <strong>groupes de 3 maximum</strong>. Chacun a une barre de HP, alors <strong>touche l'ennemi que tu veux frapper</strong> pour attaquer. Ton robot héros brandira son épée. Les ennemis bondissent un par un, alors reste calme. Plus le temps passe, plus il y a d'ennemis.",
+          move1: "<span class=\"m-name\">⚔ Attaque normale (touche un ennemi)</span>1 dégât. Quand tu touches, la jauge d'attaque spéciale se remplit.",
+          move2: "<span class=\"m-name\">💥 Bouton d'attaque forte</span>3 dégâts à l'ennemi de devant. Attends 4 secondes après l'avoir utilisé (le bouton l'indique).",
+          move3: "<span class=\"m-name\">🛡 Bouton de garde</span>Pendant que tu le maintiens (environ 1 seconde après l'avoir pressé), les attaques ennemies ne te font pas perdre de cœurs. Quand un ennemi brille, c'est le signal de la garde !",
+          move4: "<span class=\"m-name\">★ Bouton d'attaque spéciale</span>Tu peux le presser quand la jauge est pleine. Une grande attaque de <strong>5 dégâts à tous les ennemis</strong> à l'écran !",
+          item1: "<span class=\"dot\" style=\"background:#7fb069;\"></span><span><span class=\"name\">Petit robot</span><span class=\"desc\">HP 3 · Facile à vaincre</span></span><span class=\"pts\">50 points</span>",
+          item2: "<span class=\"dot\" style=\"background:#4a7fa5;\"></span><span><span class=\"name\">Robot moyen</span><span class=\"desc\">HP 6 · Un peu plus fort</span></span><span class=\"pts\">100 points</span>",
+          item3: "<span class=\"dot\" style=\"background:#a03d2d;\"></span><span><span class=\"name\">Grand robot</span><span class=\"desc\">HP 12 · Grand et fort !</span></span><span class=\"pts\">250 points</span>",
+          ruleNote: "⚠ Les ennemis brillent pour prévenir, puis bondissent en avant pour attaquer. Si tu es touché, l'écran tremble et devient rouge. La garde peut bloquer l'attaque. Tu as 5 cœurs ; à 0, la partie est terminée. La limite de temps est de 60 secondes.",
+          footer: "Il n'y a que des robots. Aucune personne ni aucun animal n'apparaît.",
+          heartsAria: "{n} cœurs",
+          cooldown: "Encore {n} s",
+          popupPoints: "+{n} points",
+          popupGuard: "Garde !",
+          popupSpecial: "★ Attaque spéciale !",
+          size_small: "Petit",
+          size_medium: "Moyen",
+          size_large: "Grand"
+        },
+        pt: {
+          title: "Jogo de Batalha",
+          h1: "<span class=\"mark\">⚔</span> Jogo de Batalha",
+          subtitle: "Use seu robô herói com espada para derrotar os grupos de robôs!",
+          championLabel: "🏆 Recorde do campeão",
+          pointsUnit: " pontos",
+          scoreLabel: "Pontos",
+          timeLabel: "Tempo restante",
+          heartsLabel: "Vida",
+          canvasLabel: "Tela do jogo onde você luta contra robôs",
+          championAria: "Recorde do campeão",
+          controlsAria: "Botões de batalha",
+          startTitle: "⚔ Pronto para lutar?",
+          startP1: "À esquerda está o <strong>robô herói</strong> com espada (é você). Os robôs vêm em <strong>grupos de até 3</strong>. <strong>Toque em um inimigo</strong> para atacar com a espada.",
+          startP2: "Os inimigos também pulam: <strong>um brilho</strong> é o sinal. Use “Ataque forte”, “Defesa” e “Ataque especial” abaixo.",
+          startBtn: "▶ Começar (60 segundos)",
+          startHint: "No computador, clique; no celular ou tablet, toque para lutar.",
+          overTime: "⏰ O tempo acabou!",
+          overHearts: "💥 Você ficou sem corações!",
+          newRecord: "🎉 Novo recorde! Você é o campeão!",
+          yourScore: "Sua pontuação",
+          overDetail: "Robôs derrotados: {d}　/　Recorde do campeão: {c} pontos",
+          retryBtn: "↻ Jogar de novo",
+          overHint: "O recorde do campeão é compartilhado com todos",
+          gaugeLabel: "<span class=\"star\">★</span> Medidor de ataque especial",
+          strongName: "💥 Ataque forte",
+          strongSub: "3 de dano no inimigo da frente",
+          guardName: "🛡 Defesa",
+          guardSub: "Segure para se proteger",
+          specialName: "★ Ataque especial",
+          specialSub: "5 de dano em todos",
+          howtoTitle: "🎯 Como jogar",
+          howtoP: "Os robôs inimigos aparecem em <strong>grupos de até 3</strong>. Cada um tem uma barra de HP, então <strong>toque no inimigo que você quer acertar</strong> para atacar. Seu robô herói vai balançar a espada. Os inimigos pulam um de cada vez, então lute com calma. Quanto mais tempo passar, mais inimigos aparecem.",
+          move1: "<span class=\"m-name\">⚔ Ataque normal (toque em um inimigo)</span>1 de dano. Ao acertar, o medidor de ataque especial enche.",
+          move2: "<span class=\"m-name\">💥 Botão de ataque forte</span>3 de dano no inimigo da frente. Espere 4 segundos depois de usar (o botão mostra).",
+          move3: "<span class=\"m-name\">🛡 Botão de defesa</span>Enquanto você segura (por cerca de 1 segundo após apertar), os ataques inimigos não tiram seus corações. Quando um inimigo brilhar, é o sinal para defender!",
+          move4: "<span class=\"m-name\">★ Botão de ataque especial</span>Você pode apertar quando o medidor estiver cheio. Um grande ataque de <strong>5 de dano em todos os inimigos</strong> na tela!",
+          item1: "<span class=\"dot\" style=\"background:#7fb069;\"></span><span><span class=\"name\">Robô pequeno</span><span class=\"desc\">HP 3 · Fácil de derrotar</span></span><span class=\"pts\">50 pontos</span>",
+          item2: "<span class=\"dot\" style=\"background:#4a7fa5;\"></span><span><span class=\"name\">Robô médio</span><span class=\"desc\">HP 6 · Um pouco mais forte</span></span><span class=\"pts\">100 pontos</span>",
+          item3: "<span class=\"dot\" style=\"background:#a03d2d;\"></span><span><span class=\"name\">Robô grande</span><span class=\"desc\">HP 12 · Grande e forte!</span></span><span class=\"pts\">250 pontos</span>",
+          ruleNote: "⚠ Os inimigos brilham como aviso e depois pulam para a frente para atacar. Se você for atingido, a tela treme e fica vermelha. A defesa pode bloquear o ataque. Você tem 5 corações; se chegarem a 0, o jogo acaba. O limite de tempo é de 60 segundos.",
+          footer: "Só aparecem robôs. Nenhuma pessoa ou animal aparece.",
+          heartsAria: "{n} corações",
+          cooldown: "Faltam {n}s",
+          popupPoints: "+{n} pontos",
+          popupGuard: "Defesa!",
+          popupSpecial: "★ Ataque especial!",
+          size_small: "Pequeno",
+          size_medium: "Médio",
+          size_large: "Grande"
+        }
+      };
+      var currentLang = "ja";
+      var lastOverReason = "time";
+      function t(key, params){
+        var dict = I18N[currentLang] || I18N.ja;
+        var s = (dict && dict[key] != null) ? dict[key] : I18N.ja[key];
+        if (s != null && params){
+          for (var k in params){ s = s.split("{" + k + "}").join(params[k]); }
+        }
+        return s;
+      }
+      function renderOverText(){
+        overTitleEl.textContent = t(lastOverReason === "hearts" ? "overHearts" : "overTime");
+        overDetailEl.textContent = t("overDetail", { d: defeated, c: champion });
+      }
+      function applyLang(lang){
+        if (!I18N[lang]) return;
+        currentLang = lang;
+        document.documentElement.lang = { ja: "ja", en: "en", zh: "zh-CN", ko: "ko", es: "es", fr: "fr", pt: "pt" }[lang];
+        document.title = t("title");
+        var els = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < els.length; i++){
+          var v = t(els[i].getAttribute("data-i18n"));
+          if (v != null) els[i].innerHTML = v;
+        }
+        var aels = document.querySelectorAll("[data-i18n-aria]");
+        for (var a = 0; a < aels.length; a++){
+          aels[a].setAttribute("aria-label", t(aels[a].getAttribute("data-i18n-aria")));
+        }
+        var btns = document.querySelectorAll(".lang-btn");
+        for (var b = 0; b < btns.length; b++){
+          var on = btns[b].getAttribute("data-lang") === lang;
+          btns[b].classList.toggle("active", on);
+          btns[b].setAttribute("aria-pressed", on ? "true" : "false");
+        }
+        updateHUD();
+        updateControls();
+        var ov = document.getElementById("overOverlay");
+        if (ov && !ov.hidden) renderOverText();
+      }
+      var langBtns = document.querySelectorAll(".lang-btn");
+      for (var lb = 0; lb < langBtns.length; lb++){
+        langBtns[lb].addEventListener("click", function(){
+          applyLang(this.getAttribute("data-lang"));
+        });
+      }
+
       var COUNT_BASE = "https://countapi.mileshilliard.com/api/v1";
       var CHAMPION_KEY = "battle-champion-2026";
       var PLAYS_KEY = "battle-plays-2026";
@@ -560,7 +982,7 @@
           s += (i < hearts) ? "❤️" : '<span class="off">🤍</span>';
         }
         heartsEl.innerHTML = s;
-        heartsEl.setAttribute("aria-label", "ハート" + hearts + "つ");
+        heartsEl.setAttribute("aria-label", t("heartsAria", { n: hearts }));
       }
       function updateControls(){
         // gauge
@@ -573,7 +995,7 @@
         if (strongCdLeft > 0){
           strongBtn.classList.add("cooling");
           strongCdFill.style.width = (strongCdLeft / STRONG_CD * 100) + "%";
-          strongCdText.textContent = "あと " + Math.ceil(strongCdLeft) + "秒";
+          strongCdText.textContent = t("cooldown", { n: Math.ceil(strongCdLeft) });
         } else {
           strongBtn.classList.remove("cooling");
           strongCdFill.style.width = "0%";
@@ -606,9 +1028,9 @@
         playing = false;
         guardHeld = false;
         var isRecord = saveChampionIfBeaten(score);
-        overTitleEl.textContent = (reason === "hearts") ? "💥 ハートがなくなった！" : "⏰ 時間切れ！";
+        lastOverReason = reason;
         finalScoreEl.textContent = score;
-        overDetailEl.textContent = "たおしたロボット：" + defeated + "体　／　チャンピオン記録：" + champion + "点";
+        renderOverText();
         newRecordBadge.classList.toggle("show", isRecord);
         overOverlay.hidden = false;
         updateControls();
@@ -654,7 +1076,7 @@
           if (idx >= 0) enemies.splice(idx, 1);
           score += e.def.pts;
           defeated += 1;
-          popups.push({ x: enemyCX(e), y: GROUND_Y - e.def.h - 52, t: 0, text: "+" + e.def.pts + "点", color: "#ffd977" });
+          popups.push({ x: enemyCX(e), y: GROUND_Y - e.def.h - 52, t: 0, text: t("popupPoints", { n: e.def.pts }), color: "#ffd977" });
           burstParts(e);
           playDefeat();
           updateHUD();
@@ -697,7 +1119,7 @@
           var cy = GROUND_Y - e.def.h * 0.55;
           damageEnemy(e, SPECIAL_DMG, cx, cy, true);
         });
-        popups.push({ x: W / 2 + 60, y: 150, t: 0, text: "★ 必殺技！", color: "#ffd977", big: true });
+        popups.push({ x: W / 2 + 60, y: 150, t: 0, text: t("popupSpecial"), color: "#ffd977", big: true });
         updateControls();
       }
 
@@ -706,7 +1128,7 @@
           heroBlockFx = 0.3;
           playBlock();
           addSparks(HERO_X + 62, GROUND_Y - 95, 8);
-          popups.push({ x: HERO_X + 30, y: GROUND_Y - 190, t: 0, text: "ガード！", color: "#9fd0ff" });
+          popups.push({ x: HERO_X + 30, y: GROUND_Y - 190, t: 0, text: t("popupGuard"), color: "#9fd0ff" });
           return;
         }
         hearts -= 1;
@@ -1153,7 +1575,7 @@
         ctx.fillText("HP " + e.hp + " / " + e.maxHp, cx, by + 11);
         ctx.font = "700 12px sans-serif";
         ctx.fillStyle = "rgba(255,255,255,0.9)";
-        ctx.fillText(d.label, cx, by - 8);
+        ctx.fillText(t("size_" + e.key), cx, by - 8);
       }
 
       function draw(now){

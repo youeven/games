@@ -52,19 +52,31 @@
   .howto b{color:var(--ink);}
   #champLine{font-size:14px;color:var(--sub);text-align:center;margin-top:8px;}
   #champLine b{color:var(--gold);font-size:17px;}
+  .langbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 8px;position:relative;z-index:20;}
+  .langbar button{min-height:40px;padding:7px 13px;border-radius:999px;background:var(--btn);color:var(--ink);border:2px solid var(--line);font-size:14px;font-weight:700;}
+  .langbar button.active{background:var(--accent2);border-color:var(--accent2);color:#fff;}
 </style>
 </head>
 <body>
 <main>
-  <h1>🎯 スナイパーゲーム</h1>
-  <p class="lead">てきロボットを スコープでねらって 当てよう！<br>ねらった所をタップ（クリック）すると、その場所へ うてるよ。</p>
+  <nav class="langbar" id="langBar" aria-label="Language">
+    <button type="button" data-lang="ja" class="active">日本語</button>
+    <button type="button" data-lang="en">English</button>
+    <button type="button" data-lang="zh">中文</button>
+    <button type="button" data-lang="ko">한국어</button>
+    <button type="button" data-lang="es">Español</button>
+    <button type="button" data-lang="fr">Français</button>
+    <button type="button" data-lang="pt">Português</button>
+  </nav>
+  <h1 id="h1Title">🎯 スナイパーゲーム</h1>
+  <p class="lead" id="leadText">てきロボットを スコープでねらって 当てよう！<br>ねらった所をタップ（クリック）すると、その場所へ うてるよ。</p>
 
   <div class="hud">
-    <div class="box"><div class="num" id="scoreNum">0</div><div class="lab">スコア</div></div>
-    <div class="box"><div class="num" id="timeNum">60</div><div class="lab">のこり秒</div></div>
-    <div class="box"><div class="num" id="hitNum">0</div><div class="lab">当てた数</div></div>
-    <div class="box"><div class="num" id="hpNum"></div><div class="lab">たいりょく</div></div>
-    <div class="box"><div class="num" id="champNum">―</div><div class="lab">チャンピオン記録</div></div>
+    <div class="box"><div class="num" id="scoreNum">0</div><div class="lab" id="labScore">スコア</div></div>
+    <div class="box"><div class="num" id="timeNum">60</div><div class="lab" id="labTime">のこり秒</div></div>
+    <div class="box"><div class="num" id="hitNum">0</div><div class="lab" id="labHits">当てた数</div></div>
+    <div class="box"><div class="num" id="hpNum"></div><div class="lab" id="labHp">たいりょく</div></div>
+    <div class="box"><div class="num" id="champNum">―</div><div class="lab" id="labChamp">チャンピオン記録</div></div>
   </div>
 
   <div id="stageWrap">
@@ -83,7 +95,7 @@
 
   <p id="champLine">チャンピオン記録を よみこみ中…</p>
 
-  <div class="howto">
+  <div class="howto" id="howto">
     <b>あそびかた</b><br>
     ・ねらった所をタップ（クリック）すると、その場所へ発射できるよ。スコープの輪もそこへ動くよ。<br>
     ・<b>ズーム×2</b>にすると 大きく見えるけど、息づかいで照準が少しブレるよ。タイミングが大事！<br>
@@ -100,17 +112,17 @@
 
 <div class="overlay" id="startOverlay">
   <div class="card">
-    <h2>🎯 スナイパーゲーム</h2>
-    <p>遠くの町に かくれた てきロボットを、<br>スコープでねらって 当てよう！</p>
-    <p>当たると ロボットがバラバラに 破壊されるよ。<br>後半に出る 強いロボットは 3発当てて倒そう！<br>ロボットも 狙ってくるよ。赤く光ったら、撃たれる前に壊そう！<br>たいりょく❤が 全部なくなると ゲームオーバーだよ。<br>60秒で 何点とれるかな？</p>
+    <h2 id="startTitle">🎯 スナイパーゲーム</h2>
+    <p id="startP1">遠くの町に かくれた てきロボットを、<br>スコープでねらって 当てよう！</p>
+    <p id="startP2">当たると ロボットがバラバラに 破壊されるよ。<br>後半に出る 強いロボットは 3発当てて倒そう！<br>ロボットも 狙ってくるよ。赤く光ったら、撃たれる前に壊そう！<br>たいりょく❤が 全部なくなると ゲームオーバーだよ。<br>60秒で 何点とれるかな？</p>
     <button class="startBtn" id="startBtn">▶ スタート</button>
   </div>
 </div>
 
 <div class="overlay hidden" id="endOverlay">
   <div class="card">
-    <h2>⏰ おわり！</h2>
-    <p>スコア</p>
+    <h2 id="endTitle">⏰ おわり！</h2>
+    <p id="scoreLabel">スコア</p>
     <div class="big" id="finalScore">0</div>
     <p id="finalHits">当てた数：0</p>
     <p id="finalChamp"></p>
@@ -120,8 +132,8 @@
 
 <div class="overlay hidden" id="pauseOverlay">
   <div class="card">
-    <h2>⏸ ポーズ中</h2>
-    <p>ちょっと 休けい。</p>
+    <h2 id="pauseTitle">⏸ ポーズ中</h2>
+    <p id="pauseP">ちょっと 休けい。</p>
     <button class="startBtn" id="resumeBtn">▶ つづける</button>
   </div>
 </div>
@@ -141,11 +153,196 @@ var CHAMP_KEY='sniper-champion-2026', PLAYS_KEY='sniper-plays-2026';
 var API='https://countapi.mileshilliard.com/api/v1/';
 var champion=null;
 
+/* ---------- languages ---------- */
+var lang='ja', champState='loading', endReason=null, champMsg=null;
+var L={
+ja:{title:"スナイパーゲーム",h1:"🎯 スナイパーゲーム",
+lead:"てきロボットを スコープでねらって 当てよう！<br>ねらった所をタップ（クリック）すると、その場所へ うてるよ。",
+labScore:"スコア",labTime:"のこり秒",labHits:"当てた数",labHp:"たいりょく",labChamp:"チャンピオン記録",
+reloadReady:"たまの じゅんび OK！",reloading:"リロード中…",zoom:"ズーム",pause:"⏸ ポーズ",
+champLoading:"チャンピオン記録を よみこみ中…",champLine:"🏆 チャンピオン記録：<b>{n}点</b>",champFail:"チャンピオン記録は つながらなかったよ",
+howto:"<b>あそびかた</b><br>・ねらった所をタップ（クリック）すると、その場所へ発射できるよ。スコープの輪もそこへ動くよ。<br>・<b>ズーム×2</b>にすると 大きく見えるけど、息づかいで照準が少しブレるよ。タイミングが大事！<br>・たまは1発ずつリロード。少し待ってから次が うてるよ。<br>・外すと ロボットが おどろいて 速く にげるよ。<br>・遠い・小さいロボットは <b>100点</b>、速いロボットは <b>150点</b>、ふつうは <b>50点</b>。<br>・後半になると <b>強いロボット</b>（大きくて装甲つき、<b>300点</b>）が出てくるよ。強いロボットは <b>3発</b>当てないと壊れないよ。当たるたびにヒビが入って煙が出るよ。<br>・当たると ロボットは部品がバラバラに飛び散って 破壊されるよ。<br>・ロボットも 狙ってくるよ！赤く光って「！」が出て、照準の線が出たら 撃ってくる合図。撃たれる前に そのロボットを壊せば セーフだよ。<br>・撃たれると <b>たいりょく（❤）</b>が1つ減って、画面が赤くなるよ。❤が3つ全部なくなると、その場でゲームオーバー。強いロボットは 狙うのが速くて、よく当たるよ。<br>・1回60秒。時間がたつほど ロボットが速くなるよ。",
+startP1:"遠くの町に かくれた てきロボットを、<br>スコープでねらって 当てよう！",
+startP2:"当たると ロボットがバラバラに 破壊されるよ。<br>後半に出る 強いロボットは 3発当てて倒そう！<br>ロボットも 狙ってくるよ。赤く光ったら、撃たれる前に壊そう！<br>たいりょく❤が 全部なくなると ゲームオーバーだよ。<br>60秒で 何点とれるかな？",
+startBtn:"▶ スタート",endTitle:"⏰ おわり！",endHpTitle:"💥 たいりょくが なくなった！",
+finalHits:"当てた数：{n} たい",champNew:"🏆 <b>チャンピオン記録 更新！</b>（前：{n}点）",
+champGap:"チャンピオン記録は {c}点。あと {n}点で 更新だよ！",againBtn:"↻ もう一度あそぶ",
+pauseTitle:"⏸ ポーズ中",pauseP:"ちょっと 休けい。",resumeBtn:"▶ つづける",
+msgStrong:"⚠ 強いロボット あらわる！",msgAim:"⚠ ロボットが 狙っている！ 撃たれる前に 壊そう！",
+msgSafe:"セーフ！ ロボットの たまは はずれた！",msgHpGone:"💥 たいりょくが なくなった…",
+msgShot:"💥 撃たれた！ たいりょく あと{n}つ",
+msgArmorStop:"🛡 ねらいを 止めた！ あと{n}発で 壊れるよ",msgArmor:"🛡 装甲に当たった！ あと{n}発で 壊れるよ",
+msgDestroyStrong:"💥 強いロボットを 破壊した！ +{pts}点",msgDestroy:"💥 破壊した！ +{pts}点",
+msgMiss:"はずれた！",msgStart:"スタート！"},
+en:{title:"Sniper Game",h1:"🎯 Sniper Game",
+lead:"Aim at the enemy robots with your scope and hit them!<br>Tap (or click) where you want to aim, and you shoot there.",
+labScore:"Score",labTime:"Seconds left",labHits:"Hits",labHp:"Health",labChamp:"Champion record",
+reloadReady:"Ready to shoot!",reloading:"Reloading…",zoom:"Zoom",pause:"⏸ Pause",
+champLoading:"Loading champion record…",champLine:"🏆 Champion record: <b>{n} pts</b>",champFail:"Could not load the champion record",
+howto:"<b>How to play</b><br>・Tap (or click) where you want to aim to shoot there. The scope ring moves there too.<br>・<b>Zoom ×2</b> makes things bigger, but your breathing makes the aim wobble a little. Timing matters!<br>・You reload after each shot. Wait a moment before the next one.<br>・If you miss, the robot gets startled and runs away faster.<br>・Far, small robots are <b>100 pts</b>, fast robots <b>150 pts</b>, normal ones <b>50 pts</b>.<br>・Later, a <b>strong robot</b> appears (big, armored, <b>300 pts</b>). It takes <b>3 hits</b> to destroy. Each hit cracks it and makes smoke.<br>・When hit, a robot breaks apart into flying pieces.<br>・Robots aim at you too! When one glows red with a “!” and a sight line, it is about to shoot. Destroy it first to stay safe.<br>・If you get hit, you lose one <b>health (❤)</b> and the screen turns red. Lose all 3 ❤ and the game ends right away. Strong robots aim faster and hit more often.<br>・One game is 60 seconds. Robots get faster as time passes.",
+startP1:"Aim with your scope at the enemy robots<br>hiding in the faraway town and hit them!",
+startP2:"Hit a robot and it breaks apart into pieces.<br>The strong robot that appears later takes 3 hits!<br>Robots aim at you too. When one glows red, destroy it before it shoots!<br>Lose all your health ❤ and the game is over.<br>How many points can you get in 60 seconds?",
+startBtn:"▶ Start",endTitle:"⏰ Time's up!",endHpTitle:"💥 Out of health!",
+finalHits:"Hits: {n}",champNew:"🏆 <b>New champion record!</b> (before: {n} pts)",
+champGap:"The champion record is {c} pts. {n} more pts to beat it!",againBtn:"↻ Play again",
+pauseTitle:"⏸ Paused",pauseP:"Take a little break.",resumeBtn:"▶ Continue",
+msgStrong:"⚠ A strong robot appeared!",msgAim:"⚠ A robot is aiming at you! Destroy it before it shoots!",
+msgSafe:"Safe! The robot's shot missed!",msgHpGone:"💥 Your health is gone…",
+msgShot:"💥 You got hit! Health left: {n}",
+msgArmorStop:"🛡 You stopped its aim! {n} more hit(s) to destroy it",msgArmor:"🛡 Hit its armor! {n} more hit(s) to destroy it",
+msgDestroyStrong:"💥 Destroyed the strong robot! +{pts} pts",msgDestroy:"💥 Destroyed it! +{pts} pts",
+msgMiss:"Missed!",msgStart:"Start!"},
+zh:{title:"狙击游戏",h1:"🎯 狙击游戏",
+lead:"用瞄准镜瞄准敌方机器人，打中它们！<br>点按（或点击）你想瞄准的地方，就会射向那里。",
+labScore:"分数",labTime:"剩余秒数",labHits:"打中数量",labHp:"体力",labChamp:"冠军纪录",
+reloadReady:"子弹准备好了！",reloading:"装弹中…",zoom:"缩放",pause:"⏸ 暂停",
+champLoading:"正在读取冠军纪录…",champLine:"🏆 冠军纪录：<b>{n}分</b>",champFail:"冠军纪录连接不上",
+howto:"<b>玩法</b><br>・点按（或点击）想瞄准的地方就能射向那里，瞄准镜的圆圈也会移到那里。<br>・<b>缩放×2</b>可以看得更大，但呼吸会让瞄准有点晃，时机很重要！<br>・每发子弹都要重新装弹，等一下才能打下一发。<br>・打偏了，机器人会受惊，跑得更快。<br>・远处的小机器人<b>100分</b>，快速机器人<b>150分</b>，普通机器人<b>50分</b>。<br>・后半会出现<b>强力机器人</b>（又大又有装甲，<b>300分</b>），要打中<b>3发</b>才能破坏。每打中一次，它就会出现裂纹并冒烟。<br>・打中后，机器人会碎成零件四处飞散。<br>・机器人也会瞄准你！它变红、出现“！”和瞄准线，就是要开枪的信号。在它开枪前破坏它就安全了。<br>・被打中会减少1个<b>体力（❤）</b>，画面会变红。3个❤全部没了就立刻游戏结束。强力机器人瞄准更快，也更容易打中。<br>・一局60秒，时间越久机器人越快。",
+startP1:"用瞄准镜瞄准藏在远处城镇里的<br>敌方机器人，打中它们！",
+startP2:"打中机器人，它就会碎成零件。<br>后半出现的强力机器人要打3发才能打倒！<br>机器人也会瞄准你。它变红时，要在它开枪前破坏它！<br>体力❤全部没了就游戏结束。<br>60秒你能得多少分？",
+startBtn:"▶ 开始",endTitle:"⏰ 时间到！",endHpTitle:"💥 体力没了！",
+finalHits:"打中数量：{n}个",champNew:"🏆 <b>刷新冠军纪录！</b>（之前：{n}分）",
+champGap:"冠军纪录是{c}分，再得{n}分就能刷新！",againBtn:"↻ 再玩一次",
+pauseTitle:"⏸ 暂停中",pauseP:"休息一下。",resumeBtn:"▶ 继续",
+msgStrong:"⚠ 强力机器人出现了！",msgAim:"⚠ 机器人正在瞄准你！在它开枪前破坏它！",
+msgSafe:"安全！机器人的子弹打偏了！",msgHpGone:"💥 体力没了…",
+msgShot:"💥 被打中了！体力还剩{n}个",
+msgArmorStop:"🛡 阻止了它的瞄准！再打{n}发就能破坏",msgArmor:"🛡 打中了装甲！再打{n}发就能破坏",
+msgDestroyStrong:"💥 破坏了强力机器人！+{pts}分",msgDestroy:"💥 破坏了！+{pts}分",
+msgMiss:"打偏了！",msgStart:"开始！"},
+ko:{title:"스나이퍼 게임",h1:"🎯 스나이퍼 게임",
+lead:"스코프로 적 로봇을 겨냥해서 맞혀 보세요!<br>겨냥하고 싶은 곳을 탭(클릭)하면 그곳으로 쏠 수 있어요.",
+labScore:"점수",labTime:"남은 초",labHits:"맞힌 수",labHp:"체력",labChamp:"챔피언 기록",
+reloadReady:"총알 준비 완료!",reloading:"장전 중…",zoom:"줌",pause:"⏸ 일시정지",
+champLoading:"챔피언 기록을 불러오는 중…",champLine:"🏆 챔피언 기록: <b>{n}점</b>",champFail:"챔피언 기록에 연결하지 못했어요",
+howto:"<b>놀이 방법</b><br>・겨냥하고 싶은 곳을 탭(클릭)하면 그곳으로 발사할 수 있어요. 스코프의 원도 그곳으로 움직여요.<br>・<b>줌 ×2</b>로 하면 크게 보이지만 숨결 때문에 조준이 조금 흔들려요. 타이밍이 중요해요!<br>・총알은 한 발씩 장전해요. 조금 기다린 뒤 다음 발을 쏠 수 있어요.<br>・빗나가면 로봇이 놀라서 더 빨리 도망가요.<br>・멀고 작은 로봇은 <b>100점</b>, 빠른 로봇은 <b>150점</b>, 보통 로봇은 <b>50점</b>이에요.<br>・후반에는 <b>강한 로봇</b>(크고 장갑이 있어요, <b>300점</b>)이 나와요. 강한 로봇은 <b>3발</b>을 맞혀야 부서져요. 맞을 때마다 금이 가고 연기가 나요.<br>・맞으면 로봇은 부품이 산산조각 나며 파괴돼요.<br>・로봇도 겨냥해요! 빨갛게 빛나며 “!”가 나오고 조준선이 보이면 쏘려는 신호예요. 쏘기 전에 그 로봇을 부수면 안전해요.<br>・맞으면 <b>체력(❤)</b>이 1개 줄고 화면이 빨개져요. ❤ 3개가 모두 없어지면 그 자리에서 게임 오버예요. 강한 로봇은 겨냥이 빠르고 잘 맞혀요.<br>・한 판은 60초예요. 시간이 지날수록 로봇이 빨라져요.",
+startP1:"먼 마을에 숨어 있는 적 로봇을<br>스코프로 겨냥해서 맞혀 보세요!",
+startP2:"맞으면 로봇이 산산조각 나며 파괴돼요.<br>후반에 나오는 강한 로봇은 3발을 맞혀 쓰러뜨리세요!<br>로봇도 겨냥해요. 빨갛게 빛나면 쏘기 전에 부수세요!<br>체력 ❤가 모두 없어지면 게임 오버예요.<br>60초 동안 몇 점을 얻을 수 있을까요?",
+startBtn:"▶ 시작",endTitle:"⏰ 끝!",endHpTitle:"💥 체력이 없어졌어요!",
+finalHits:"맞힌 수: {n}대",champNew:"🏆 <b>챔피언 기록 갱신!</b> (이전: {n}점)",
+champGap:"챔피언 기록은 {c}점이에요. {n}점 더 얻으면 갱신이에요!",againBtn:"↻ 다시 하기",
+pauseTitle:"⏸ 일시정지 중",pauseP:"잠깐 쉬어요.",resumeBtn:"▶ 계속하기",
+msgStrong:"⚠ 강한 로봇 등장!",msgAim:"⚠ 로봇이 겨냥하고 있어요! 쏘기 전에 부수세요!",
+msgSafe:"안전해요! 로봇의 총알이 빗나갔어요!",msgHpGone:"💥 체력이 없어졌어요…",
+msgShot:"💥 맞았어요! 체력 {n}개 남았어요",
+msgArmorStop:"🛡 겨냥을 막았어요! {n}발 더 맞히면 부서져요",msgArmor:"🛡 장갑에 맞았어요! {n}발 더 맞히면 부서져요",
+msgDestroyStrong:"💥 강한 로봇을 파괴했어요! +{pts}점",msgDestroy:"💥 파괴했어요! +{pts}점",
+msgMiss:"빗나갔어요!",msgStart:"시작!"},
+es:{title:"Juego de francotirador",h1:"🎯 Juego de francotirador",
+lead:"¡Apunta a los robots enemigos con la mira y acierta!<br>Toca (o haz clic) donde quieras apuntar y dispararás allí.",
+labScore:"Puntos",labTime:"Segundos",labHits:"Aciertos",labHp:"Salud",labChamp:"Récord campeón",
+reloadReady:"¡Listo para disparar!",reloading:"Recargando…",zoom:"Zoom",pause:"⏸ Pausa",
+champLoading:"Cargando el récord campeón…",champLine:"🏆 Récord campeón: <b>{n} puntos</b>",champFail:"No se pudo cargar el récord campeón",
+howto:"<b>Cómo jugar</b><br>・Toca (o haz clic) donde quieras apuntar para disparar allí. El círculo de la mira también se mueve allí.<br>・Con el <b>zoom ×2</b> se ve más grande, pero la respiración hace temblar un poco la mira. ¡El momento es importante!<br>・Recargas después de cada disparo. Espera un poco para el siguiente.<br>・Si fallas, el robot se asusta y huye más rápido.<br>・Los robots lejanos y pequeños valen <b>100 puntos</b>, los rápidos <b>150 puntos</b> y los normales <b>50 puntos</b>.<br>・Más adelante aparece un <b>robot fuerte</b> (grande y con armadura, <b>300 puntos</b>). Hay que acertarle <b>3 veces</b> para destruirlo. Cada acierto lo agrieta y hace salir humo.<br>・Al acertar, el robot se rompe en piezas que salen volando.<br>・¡Los robots también te apuntan! Si uno se pone rojo con un «!» y una línea de mira, va a disparar. Destrúyelo antes para estar a salvo.<br>・Si te aciertan, pierdes una <b>salud (❤)</b> y la pantalla se pone roja. Si pierdes los 3 ❤, el juego termina enseguida. Los robots fuertes apuntan más rápido y aciertan más.<br>・Cada partida dura 60 segundos. Los robots se vuelven más rápidos con el tiempo.",
+startP1:"Apunta con la mira a los robots enemigos<br>escondidos en la ciudad lejana y acierta.",
+startP2:"Si aciertas, el robot se rompe en piezas.<br>¡El robot fuerte que aparece después necesita 3 aciertos!<br>Los robots también te apuntan. Si uno se pone rojo, destrúyelo antes de que dispare.<br>Si pierdes toda tu salud ❤, se acaba el juego.<br>¿Cuántos puntos puedes conseguir en 60 segundos?",
+startBtn:"▶ Empezar",endTitle:"⏰ ¡Se acabó el tiempo!",endHpTitle:"💥 ¡Sin salud!",
+finalHits:"Aciertos: {n}",champNew:"🏆 <b>¡Nuevo récord campeón!</b> (antes: {n} puntos)",
+champGap:"El récord campeón es {c} puntos. ¡{n} puntos más para superarlo!",againBtn:"↻ Jugar otra vez",
+pauseTitle:"⏸ En pausa",pauseP:"Un pequeño descanso.",resumeBtn:"▶ Seguir",
+msgStrong:"⚠ ¡Apareció un robot fuerte!",msgAim:"⚠ ¡Un robot te está apuntando! Destrúyelo antes de que dispare.",
+msgSafe:"¡A salvo! El disparo del robot falló.",msgHpGone:"💥 Te quedaste sin salud…",
+msgShot:"💥 ¡Te acertaron! Salud restante: {n}",
+msgArmorStop:"🛡 ¡Detuviste su mira! {n} acierto(s) más para destruirlo",msgArmor:"🛡 ¡Acertaste en su armadura! {n} acierto(s) más para destruirlo",
+msgDestroyStrong:"💥 ¡Destruiste al robot fuerte! +{pts} puntos",msgDestroy:"💥 ¡Lo destruiste! +{pts} puntos",
+msgMiss:"¡Fallaste!",msgStart:"¡A jugar!"},
+fr:{title:"Jeu de sniper",h1:"🎯 Jeu de sniper",
+lead:"Vise les robots ennemis avec ta lunette et touche-les !<br>Touche (ou clique) l'endroit que tu vises, et tu tireras là.",
+labScore:"Score",labTime:"Secondes",labHits:"Touches",labHp:"Santé",labChamp:"Record champion",
+reloadReady:"Prêt à tirer !",reloading:"Rechargement…",zoom:"Zoom",pause:"⏸ Pause",
+champLoading:"Chargement du record champion…",champLine:"🏆 Record champion : <b>{n} points</b>",champFail:"Impossible de charger le record champion",
+howto:"<b>Comment jouer</b><br>・Touche (ou clique) l'endroit que tu vises pour tirer là. Le cercle de la lunette s'y déplace aussi.<br>・Le <b>zoom ×2</b> agrandit l'image, mais ta respiration fait un peu trembler la visée. Le bon moment compte !<br>・Tu recharges après chaque tir. Attends un peu avant le suivant.<br>・Si tu rates, le robot prend peur et fuit plus vite.<br>・Les robots lointains et petits valent <b>100 points</b>, les rapides <b>150 points</b>, les normaux <b>50 points</b>.<br>・Plus tard, un <b>robot fort</b> apparaît (grand, blindé, <b>300 points</b>). Il faut le toucher <b>3 fois</b> pour le détruire. Chaque touche le fissure et fait sortir de la fumée.<br>・Touché, un robot se brise en morceaux qui volent partout.<br>・Les robots te visent aussi ! Quand l'un devient rouge avec un « ! » et une ligne de visée, il va tirer. Détruis-le avant pour être en sécurité.<br>・Si tu es touché, tu perds une <b>santé (❤)</b> et l'écran devient rouge. Si tu perds les 3 ❤, la partie se termine tout de suite. Les robots forts visent plus vite et touchent plus souvent.<br>・Une partie dure 60 secondes. Les robots deviennent plus rapides avec le temps.",
+startP1:"Vise avec ta lunette les robots ennemis<br>cachés dans la ville lointaine et touche-les !",
+startP2:"Touché, un robot se brise en morceaux.<br>Le robot fort qui apparaît plus tard demande 3 touches !<br>Les robots te visent aussi. Quand l'un devient rouge, détruis-le avant qu'il tire !<br>Si tu perds toute ta santé ❤, la partie est finie.<br>Combien de points peux-tu marquer en 60 secondes ?",
+startBtn:"▶ Commencer",endTitle:"⏰ Temps écoulé !",endHpTitle:"💥 Plus de santé !",
+finalHits:"Touches : {n}",champNew:"🏆 <b>Nouveau record champion !</b> (avant : {n} points)",
+champGap:"Le record champion est de {c} points. Encore {n} points pour le battre !",againBtn:"↻ Rejouer",
+pauseTitle:"⏸ En pause",pauseP:"Petite pause.",resumeBtn:"▶ Continuer",
+msgStrong:"⚠ Un robot fort est apparu !",msgAim:"⚠ Un robot te vise ! Détruis-le avant qu'il tire !",
+msgSafe:"Sauf ! Le tir du robot a raté !",msgHpGone:"💥 Tu n'as plus de santé…",
+msgShot:"💥 Tu es touché ! Santé restante : {n}",
+msgArmorStop:"🛡 Tu as arrêté sa visée ! Encore {n} touche(s) pour le détruire",msgArmor:"🛡 Touché sur son armure ! Encore {n} touche(s) pour le détruire",
+msgDestroyStrong:"💥 Tu as détruit le robot fort ! +{pts} points",msgDestroy:"💥 Détruit ! +{pts} points",
+msgMiss:"Raté !",msgStart:"C'est parti !"},
+pt:{title:"Jogo de atirador",h1:"🎯 Jogo de atirador",
+lead:"Mire nos robôs inimigos com a luneta e acerte!<br>Toque (ou clique) onde quer mirar e você atira lá.",
+labScore:"Pontos",labTime:"Segundos",labHits:"Acertos",labHp:"Saúde",labChamp:"Recorde campeão",
+reloadReady:"Pronto para atirar!",reloading:"Recarregando…",zoom:"Zoom",pause:"⏸ Pausa",
+champLoading:"Carregando o recorde campeão…",champLine:"🏆 Recorde campeão: <b>{n} pontos</b>",champFail:"Não foi possível carregar o recorde campeão",
+howto:"<b>Como jogar</b><br>・Toque (ou clique) onde quer mirar para atirar lá. O círculo da luneta também se move para lá.<br>・O <b>zoom ×2</b> deixa tudo maior, mas a respiração faz a mira tremer um pouco. O momento certo importa!<br>・Você recarrega depois de cada tiro. Espere um pouco para o próximo.<br>・Se errar, o robô se assusta e foge mais rápido.<br>・Robôs longe e pequenos valem <b>100 pontos</b>, os rápidos <b>150 pontos</b> e os normais <b>50 pontos</b>.<br>・Depois aparece um <b>robô forte</b> (grande, com armadura, <b>300 pontos</b>). Precisa de <b>3 acertos</b> para destruir. Cada acerto racha o robô e faz sair fumaça.<br>・Ao acertar, o robô se quebra em pedaços que voam para todo lado.<br>・Os robôs também miram em você! Quando um fica vermelho com «!» e uma linha de mira, ele vai atirar. Destrua-o antes para ficar seguro.<br>・Se for atingido, você perde uma <b>saúde (❤)</b> e a tela fica vermelha. Se perder os 3 ❤, o jogo acaba na hora. Robôs fortes miram mais rápido e acertam mais.<br>・Cada partida dura 60 segundos. Os robôs ficam mais rápidos com o tempo.",
+startP1:"Mire com a luneta nos robôs inimigos<br>escondidos na cidade distante e acerte!",
+startP2:"Ao acertar, o robô se quebra em pedaços.<br>O robô forte que aparece depois precisa de 3 acertos!<br>Os robôs também miram em você. Quando um ficar vermelho, destrua-o antes que atire!<br>Se perder toda a saúde ❤, o jogo acaba.<br>Quantos pontos você consegue em 60 segundos?",
+startBtn:"▶ Começar",endTitle:"⏰ O tempo acabou!",endHpTitle:"💥 Sem saúde!",
+finalHits:"Acertos: {n}",champNew:"🏆 <b>Novo recorde campeão!</b> (antes: {n} pontos)",
+champGap:"O recorde campeão é {c} pontos. Faltam {n} pontos para superar!",againBtn:"↻ Jogar de novo",
+pauseTitle:"⏸ Pausado",pauseP:"Um pequeno descanso.",resumeBtn:"▶ Continuar",
+msgStrong:"⚠ Um robô forte apareceu!",msgAim:"⚠ Um robô está mirando em você! Destrua-o antes que atire!",
+msgSafe:"Seguro! O tiro do robô errou!",msgHpGone:"💥 Sua saúde acabou…",
+msgShot:"💥 Você foi atingido! Saúde restante: {n}",
+msgArmorStop:"🛡 Você parou a mira dele! Mais {n} acerto(s) para destruir",msgArmor:"🛡 Acertou a armadura! Mais {n} acerto(s) para destruir",
+msgDestroyStrong:"💥 Você destruiu o robô forte! +{pts} pontos",msgDestroy:"💥 Destruiu! +{pts} pontos",
+msgMiss:"Errou!",msgStart:"Começou!"}
+};
+function T(k){ return (L[lang]&&L[lang][k])||L.ja[k]||k; }
+function fmt(k,n){ return T(k).replace('{n}',n); }
+function renderChampLine(){
+  if(champState==='ok') champLine.innerHTML=T('champLine').replace('{n}',champion);
+  else if(champState==='fail') champLine.textContent=T('champFail');
+  else champLine.textContent=T('champLoading');
+}
+function renderFinalChamp(){
+  var fc=document.getElementById('finalChamp');
+  if(!champMsg){ fc.textContent=''; return; }
+  if(champMsg.type==='new') fc.innerHTML=fmt('champNew',champMsg.prev);
+  else fc.textContent=T('champGap').replace('{c}',champMsg.c).replace('{n}',champMsg.n);
+}
+function applyLang(l){
+  lang=L[l]?l:'ja';
+  document.documentElement.lang=(lang==='zh'?'zh-CN':lang);
+  document.title=T('title');
+  document.getElementById('h1Title').textContent=T('h1');
+  document.getElementById('leadText').innerHTML=T('lead');
+  document.getElementById('labScore').textContent=T('labScore');
+  document.getElementById('labTime').textContent=T('labTime');
+  document.getElementById('labHits').textContent=T('labHits');
+  document.getElementById('labHp').textContent=T('labHp');
+  document.getElementById('labChamp').textContent=T('labChamp');
+  reloadLab.textContent=(typeof reload!=='undefined'&&reload>0)?T('reloading'):T('reloadReady');
+  document.getElementById('zoomBtn').textContent=T('zoom')+' ×'+zoom;
+  document.getElementById('pauseBtn').textContent=T('pause');
+  renderChampLine();
+  document.getElementById('howto').innerHTML=T('howto');
+  document.getElementById('startTitle').textContent=T('h1');
+  document.getElementById('startP1').innerHTML=T('startP1');
+  document.getElementById('startP2').innerHTML=T('startP2');
+  document.getElementById('startBtn').textContent=T('startBtn');
+  document.getElementById('endTitle').textContent=(endReason==='hp')?T('endHpTitle'):T('endTitle');
+  document.getElementById('scoreLabel').textContent=T('labScore');
+  document.getElementById('finalHits').textContent=fmt('finalHits',hits);
+  renderFinalChamp();
+  document.getElementById('againBtn').textContent=T('againBtn');
+  document.getElementById('pauseTitle').textContent=T('pauseTitle');
+  document.getElementById('pauseP').textContent=T('pauseP');
+  document.getElementById('resumeBtn').textContent=T('resumeBtn');
+  var btns=document.querySelectorAll('#langBar button');
+  for(var i=0;i<btns.length;i++){
+    var on=btns[i].getAttribute('data-lang')===lang;
+    btns[i].classList.toggle('active',on);
+    btns[i].setAttribute('aria-pressed',on?'true':'false');
+  }
+}
+document.getElementById('langBar').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button[data-lang]'):null;
+  if(b) applyLang(b.getAttribute('data-lang'));
+});
+
+
 function fetchChamp(){
   fetch(API+'get/'+CHAMP_KEY).then(function(r){return r.json();}).then(function(d){
-    if(d && typeof d.value==='number'){ champion=d.value; champNum.textContent=champion; champLine.innerHTML='🏆 チャンピオン記録：<b>'+champion+'点</b>'; }
-    else { champion=0; champNum.textContent=0; champLine.innerHTML='🏆 チャンピオン記録：<b>0点</b>'; }
-  }).catch(function(){ champNum.textContent='―'; champLine.textContent='チャンピオン記録は つながらなかったよ'; });
+    if(d && typeof d.value==='number'){ champion=d.value; }
+    else { champion=0; }
+    champState='ok'; champNum.textContent=champion; renderChampLine();
+  }).catch(function(){ champState='fail'; champNum.textContent='―'; renderChampLine(); });
 }
 fetchChamp();
 
@@ -229,7 +426,7 @@ function spawnRobot(){
       scale:1.5, pts:300, kind:'strong', hp:3, maxHp:3,
       wob:Math.random()*Math.PI*2, dead:0, flee:0, shake:0, smokeT:0, aim:0, aimDur:0, zone:gz.type
     });
-    showMsg('⚠ 強いロボット あらわる！');
+    showMsg(T('msgStrong'));
     return;
   }
   var z=zones[Math.floor(Math.random()*zones.length)];
@@ -520,7 +717,7 @@ function loop(ts){
     if(reload>0){ reload-=dt; }
     var frac=Math.max(0,1-reload/RELOAD_TIME);
     reloadFill.style.width=(frac*100)+'%';
-    reloadLab.textContent = reload>0 ? 'リロード中…' : 'たまの じゅんび OK！';
+    reloadLab.textContent = reload>0 ? T('reloading') : T('reloadReady');
     spawnT-=dt;
     if(spawnT<=0 && robots.filter(function(r){return r.dead===0;}).length<5){
       spawnRobot(); spawnT=Math.max(0.55, 1.25-elapsed*0.012);
@@ -552,7 +749,7 @@ function loop(ts){
         var cand=robots[Math.floor(Math.random()*robots.length)];
         cand.aim=0.001;
         cand.aimDur = cand.kind==='strong' ? 0.85 : 1.2; // strong robots aim faster
-        sndWarn(); showMsg('⚠ ロボットが 狙っている！ 撃たれる前に 壊そう！');
+        sndWarn(); showMsg(T('msgAim'));
         attackT = cand.aimDur + 4.2 + Math.random()*3.2;
       }
     }
@@ -592,10 +789,10 @@ function enemyShoot(r){
     var w=document.getElementById('stageWrap');
     w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake');
     sndDamage();
-    if(hp<=0){ showMsg('💥 たいりょくが なくなった…'); endGame('hp'); }
-    else showMsg('💥 撃たれた！ たいりょく あと'+hp+'つ');
+    if(hp<=0){ showMsg(T('msgHpGone')); endGame('hp'); }
+    else showMsg(fmt('msgShot',hp));
   } else {
-    showMsg('セーフ！ ロボットの たまは はずれた！');
+    showMsg(T('msgSafe'));
   }
 }
 
@@ -618,8 +815,8 @@ function shoot(px,py){
       // strong robot survives: armor clank, sparks, smoke, shake
       hitR.shake=1;
       sndClank();
-      if(hitR.aim>0){ hitR.aim=0; showMsg('🛡 ねらいを 止めた！ あと'+hitR.hp+'発で 壊れるよ'); }
-      else showMsg('🛡 装甲に当たった！ あと'+hitR.hp+'発で 壊れるよ');
+      if(hitR.aim>0){ hitR.aim=0; showMsg(fmt('msgArmorStop',hitR.hp)); }
+      else showMsg(fmt('msgArmor',hitR.hp));
       for(var i=0;i<6;i++) particles.push({x:ap.x,y:ap.y,vx:(Math.random()-0.5)*220,vy:-Math.random()*160,rot:Math.random()*3,life:0.5,spark:true});
       smokes.push({x:hitR.x,y:hitR.baseY-80*hitR.scale,vx:0,vy:-30,r:10,life:0.9});
     } else {
@@ -629,11 +826,11 @@ function shoot(px,py){
       scoreNum.textContent=score; hitNum.textContent=hits;
       destroyRobot(hitR,big);
       sndBoom(big); if(!big) sndHit();
-      showMsg(big ? '💥 強いロボットを 破壊した！ +'+hitR.pts+'点' : '💥 破壊した！ +'+hitR.pts+'点');
+      showMsg(T(big?'msgDestroyStrong':'msgDestroy').replace('{pts}',hitR.pts));
       floaters.push({x:hitR.x,y:hitR.baseY-110*hitR.scale,text:'+'+hitR.pts,life:1});
     }
   } else {
-    sndMiss(); showMsg('はずれた！');
+    sndMiss(); showMsg(T('msgMiss'));
     robots.forEach(function(r){ if(r.dead===0 && Math.hypot(ap.x-r.x,ap.y-r.baseY)<170){ r.flee=1.2; r.vx=(r.vx<0?-1:1)*Math.abs(r.vx); } });
   }
 }
@@ -656,7 +853,7 @@ wrap.addEventListener('pointermove',function(e){ if(!dragging)return; var p=toWo
 wrap.addEventListener('pointerup',function(){ dragging=false; });
 wrap.addEventListener('pointercancel',function(){ dragging=false; });
 document.getElementById('zoomBtn').addEventListener('click',function(){
-  zoom = zoom===1?2:1; this.textContent='ズーム ×'+zoom; ac();
+  zoom = zoom===1?2:1; this.textContent=T('zoom')+' ×'+zoom; ac();
 });
 document.getElementById('pauseBtn').addEventListener('click',function(){
   if(!running)return; paused=true; document.getElementById('pauseOverlay').classList.remove('hidden');
@@ -671,26 +868,26 @@ function startGame(){
   reset(); running=true; paused=false;
   document.getElementById('startOverlay').classList.add('hidden');
   document.getElementById('endOverlay').classList.add('hidden');
-  showMsg('スタート！');
+  showMsg(T('msgStart'));
 }
 function endGame(reason){
-  running=false;
-  document.querySelector('#endOverlay h2').textContent = reason==='hp' ? '💥 たいりょくが なくなった！' : '⏰ おわり！';
+  running=false; endReason=reason||null;
+  document.getElementById('endTitle').textContent = reason==='hp' ? T('endHpTitle') : T('endTitle');
   document.getElementById('finalScore').textContent=score;
-  document.getElementById('finalHits').textContent='当てた数：'+hits+' たい';
-  var fc=document.getElementById('finalChamp');
+  document.getElementById('finalHits').textContent=fmt('finalHits',hits);
   if(champion!==null && score>champion){
-    fc.innerHTML='🏆 <b>チャンピオン記録 更新！</b>（前：'+champion+'点）';
+    champMsg={type:'new',prev:champion};
     fetch(API+'set/'+CHAMP_KEY+'?value='+score).catch(function(){});
-    champion=score; champNum.textContent=score;
-    champLine.innerHTML='🏆 チャンピオン記録：<b>'+score+'点</b>';
+    champion=score; champNum.textContent=score; champState='ok'; renderChampLine();
   } else if(champion!==null){
-    fc.textContent='チャンピオン記録は '+champion+'点。あと '+(champion-score+1)+'点で 更新だよ！';
-  } else { fc.textContent=''; }
+    champMsg={type:'gap',c:champion,n:champion-score+1};
+  } else { champMsg=null; }
+  renderFinalChamp();
   document.getElementById('endOverlay').classList.remove('hidden');
 }
 document.getElementById('startBtn').addEventListener('click',startGame);
 document.getElementById('againBtn').addEventListener('click',startGame);
+applyLang('ja');
 })();
 </script>
 </body>

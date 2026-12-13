@@ -51,7 +51,7 @@
       body {
         background: var(--bg);
         color: var(--ink);
-        font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
+        font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Noto Sans SC", "Noto Sans KR", sans-serif;
         line-height: 1.6;
       }
       .wrap { max-width: 880px; margin: 0 auto; padding: 14px 14px 40px; }
@@ -61,6 +61,17 @@
       }
       .lead { color: var(--ink-soft); margin: 0 0 12px; font-size: 0.98rem; }
       ruby rt { font-size: 0.55em; }
+
+      /* ---------- Language buttons ---------- */
+      .lang-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+      .lang-btn {
+        appearance: none; cursor: pointer; font: inherit; font-weight: 700; font-size: 0.92rem;
+        border: 2px solid var(--panel-edge); background: var(--panel); color: var(--ink);
+        border-radius: 999px; padding: 6px 14px; min-height: 40px;
+      }
+      .lang-btn[aria-pressed="true"] {
+        border-color: var(--accent); background: var(--accent); color: var(--accent-ink);
+      }
 
       /* ---------- HUD ---------- */
       .hud {
@@ -234,14 +245,24 @@
   </head>
   <body>
     <main class="wrap">
-      <h1>森の<ruby>狩<rt>か</rt></ruby>りゲーム</h1>
-      <p class="lead">森に出てくる動物をタップしてつかまえよう。集めた<ruby>素材<rt>そざい</rt></ruby>とコインで、自分の家を大きくしていくゲームだよ。当てても血は出ない、やさしい狩りだよ。動物は速くて、急に走ったり向きを変えたりするよ。森の木の後ろに隠れた動物は、矢が木に当たって取れないよ。</p>
+      <div class="lang-bar" role="group" aria-label="Language">
+        <button class="lang-btn" type="button" data-lang="ja" aria-pressed="true">日本語</button>
+        <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">English</button>
+        <button class="lang-btn" type="button" data-lang="zh" aria-pressed="false">中文</button>
+        <button class="lang-btn" type="button" data-lang="ko" aria-pressed="false">한국어</button>
+        <button class="lang-btn" type="button" data-lang="es" aria-pressed="false">Español</button>
+        <button class="lang-btn" type="button" data-lang="fr" aria-pressed="false">Français</button>
+        <button class="lang-btn" type="button" data-lang="pt" aria-pressed="false">Português</button>
+      </div>
 
-      <div class="hud" aria-label="いまの状態">
-        <span class="chip">スコア <b id="hudScore">0</b></span>
-        <span class="chip coin">コイン <b id="hudCoins">0</b></span>
-        <span class="chip time" id="timeChip">のこり <b id="hudTime">60</b><small>秒</small></span>
-        <span class="chip"><small>つかまえた数</small> <b id="hudCaught">0</b></span>
+      <h1 id="titleH">森の<ruby>狩<rt>か</rt></ruby>りゲーム</h1>
+      <p class="lead" id="leadText">森に出てくる動物をタップしてつかまえよう。集めた<ruby>素材<rt>そざい</rt></ruby>とコインで、自分の家を大きくしていくゲームだよ。当てても血は出ない、やさしい狩りだよ。動物は速くて、急に走ったり向きを変えたりするよ。森の木の後ろに隠れた動物は、矢が木に当たって取れないよ。</p>
+
+      <div class="hud" id="hudBar" aria-label="いまの状態">
+        <span class="chip"><span id="hudScoreLabel">スコア</span> <b id="hudScore">0</b></span>
+        <span class="chip coin"><span id="hudCoinsLabel">コイン</span> <b id="hudCoins">0</b></span>
+        <span class="chip time" id="timeChip"><span id="hudTimeLabel">のこり</span> <b id="hudTime">60</b><small id="hudTimeUnit">秒</small></span>
+        <span class="chip"><small id="hudCaughtLabel">つかまえた数</small> <b id="hudCaught">0</b></span>
       </div>
 
       <div class="stage-frame">
@@ -268,19 +289,19 @@
           </div>
 
           <div class="stage-overlay" id="startOverlay">
-            <h2>森へ出発！</h2>
-            <p>動物が左右から出てくるよ。タップで当てるとつかまえられるよ。1回の狩りは60秒。クマはレアで100点！動物は速くなって、急にダッシュしたり向きを変えたりするよ。木の後ろに隠れた動物をねらうと、矢が木に当たって取れないよ。木の手前にいる動物をねらおう。</p>
+            <h2 id="startH">森へ出発！</h2>
+            <p id="startText">動物が左右から出てくるよ。タップで当てるとつかまえられるよ。1回の狩りは60秒。クマはレアで100点！動物は速くなって、急にダッシュしたり向きを変えたりするよ。木の後ろに隠れた動物をねらうと、矢が木に当たって取れないよ。木の手前にいる動物をねらおう。</p>
             <button class="btn big" id="startBtn" type="button">狩りスタート</button>
           </div>
 
           <div class="stage-overlay hidden" id="pauseOverlay">
-            <h2>一時停止中</h2>
-            <p>休けい中だよ。つづけるボタンを押してね。</p>
+            <h2 id="pauseH">一時停止中</h2>
+            <p id="pauseText">休けい中だよ。つづけるボタンを押してね。</p>
             <button class="btn big" id="resumeBtn" type="button">つづける</button>
           </div>
 
           <div class="stage-overlay hidden" id="resultOverlay">
-            <h2>狩りおわり！</h2>
+            <h2 id="resultH">狩りおわり！</h2>
             <div class="result-lines" id="resultLines"></div>
             <div class="row" style="justify-content:center">
               <button class="btn big" id="againBtn" type="button">もう一度狩り</button>
@@ -298,14 +319,14 @@
         <section class="panel" aria-labelledby="matH">
           <h2 id="matH">てもちの素材</h2>
           <div class="mat-grid">
-            <div class="mat"><span class="dot" style="background:#d9a05a"></span><div><b id="matHide">0</b><span>皮（かわ）</span></div></div>
-            <div class="mat"><span class="dot" style="background:#efe9dc;border:1px solid #c9c2b2"></span><div><b id="matBone">0</b><span>骨（ほね）</span></div></div>
-            <div class="mat"><span class="dot" style="background:#9a6a38"></span><div><b id="matWood">0</b><span>木材（もくざい）</span></div></div>
-            <div class="mat"><span class="dot" style="background:#e8bc4a"></span><div><b id="matCoins">0</b><span>コイン（肉は自動でコインになる）</span></div></div>
+            <div class="mat"><span class="dot" style="background:#d9a05a"></span><div><b id="matHide">0</b><span id="matHideLabel">皮（かわ）</span></div></div>
+            <div class="mat"><span class="dot" style="background:#efe9dc;border:1px solid #c9c2b2"></span><div><b id="matBone">0</b><span id="matBoneLabel">骨（ほね）</span></div></div>
+            <div class="mat"><span class="dot" style="background:#9a6a38"></span><div><b id="matWood">0</b><span id="matWoodLabel">木材（もくざい）</span></div></div>
+            <div class="mat"><span class="dot" style="background:#e8bc4a"></span><div><b id="matCoins">0</b><span id="matCoinsLabel">コイン（肉は自動でコインになる）</span></div></div>
           </div>
-          <p class="muted">肉1つ = 5コイン。動物をつかまえると、自動でコインに変わるよ。</p>
-          <h2 style="margin-top:14px">木材を買う</h2>
-          <p class="cost">木材1本 = 10コイン</p>
+          <p class="muted" id="meatNote">肉1つ = 5コイン。動物をつかまえると、自動でコインに変わるよ。</p>
+          <h2 style="margin-top:14px" id="buyWoodH">木材を買う</h2>
+          <p class="cost" id="woodPrice">木材1本 = 10コイン</p>
           <div class="row">
             <button class="btn sub" id="buyWood1" type="button">木材 +1（10コイン）</button>
             <button class="btn sub" id="buyWood10" type="button">木材 +10（100コイン）</button>
@@ -315,9 +336,9 @@
 
         <section class="panel" aria-labelledby="bowH">
           <h2 id="bowH"><ruby>弓矢<rt>ゆみや</rt></ruby>のお店</h2>
-          <p>いまの弓矢：<b id="bowName">木の弓矢</b></p>
-          <p class="muted">弓矢（弓と矢のセット）を買うと、当たり判定がぐんと大きくなって当てやすくなるよ。動物が速くなったので、弓矢があると助かるよ。</p>
-          <p class="cost">いまのコイン：<span id="bowCoins">0</span>コイン</p>
+          <p><span id="bowCurrentLabel">いまの弓矢：</span><b id="bowName">木の弓矢</b></p>
+          <p class="muted" id="bowDesc">弓矢（弓と矢のセット）を買うと、当たり判定がぐんと大きくなって当てやすくなるよ。動物が速くなったので、弓矢があると助かるよ。</p>
+          <p class="cost"><span id="bowCoinsLabel">いまのコイン：</span><span id="bowCoins">0</span><span id="bowCoinsUnit">コイン</span></p>
           <div class="row">
             <button class="btn sub" id="buyBow1" type="button">強い弓矢を買う（150コイン）</button>
             <span class="bow-status" id="bow1Status"></span>
@@ -328,8 +349,8 @@
           </div>
           <p class="muted" id="bowMsg" role="status"></p>
 
-          <h2 style="margin-top:16px">動物の点数</h2>
-          <table class="points">
+          <h2 style="margin-top:16px" id="pointsH">動物の点数</h2>
+          <table class="points" id="pointsTable">
             <tr><th>動物</th><th class="num">点数</th><th>もらえる素材</th></tr>
             <tr><td>ウサギ（小さくて速い）</td><td class="num">10</td><td>肉1</td></tr>
             <tr><td>鳥（空を飛ぶ）</td><td class="num">20</td><td>肉1</td></tr>
@@ -341,17 +362,17 @@
 
         <section class="panel wide" aria-labelledby="houseH">
           <h2 id="houseH">家づくり</h2>
-          <p class="muted">建てる前に、屋根の形と壁の色を自分で選べるよ。選ぶと下の家の絵が変わるよ。</p>
-          <p style="margin-bottom:4px"><b>屋根の形</b></p>
-          <div class="choices" role="group" aria-label="屋根の形">
+          <p class="muted" id="houseDesc">建てる前に、屋根の形と壁の色を自分で選べるよ。選ぶと下の家の絵が変わるよ。</p>
+          <p style="margin-bottom:4px"><b id="roofLabel">屋根の形</b></p>
+          <div class="choices" role="group" id="roofGroup" aria-label="屋根の形">
             <button class="choice" id="roofTri" type="button" aria-pressed="true">三角の屋根</button>
             <button class="choice" id="roofFlat" type="button" aria-pressed="false">平らな屋根</button>
           </div>
-          <p style="margin:12px 0 4px"><b>壁の色</b></p>
-          <div class="choices" role="group" aria-label="壁の色">
-            <button class="choice wall-choice" data-wall="#c98d54" type="button" aria-pressed="true"><span class="swatch" style="background:#c98d54"></span>木の色</button>
-            <button class="choice wall-choice" data-wall="#f4efe6" type="button" aria-pressed="false"><span class="swatch" style="background:#f4efe6"></span>白</button>
-            <button class="choice wall-choice" data-wall="#c05b4a" type="button" aria-pressed="false"><span class="swatch" style="background:#c05b4a"></span>赤</button>
+          <p style="margin:12px 0 4px"><b id="wallLabel">壁の色</b></p>
+          <div class="choices" role="group" id="wallGroup" aria-label="壁の色">
+            <button class="choice wall-choice" data-wall="#c98d54" type="button" aria-pressed="true"><span class="swatch" style="background:#c98d54"></span><span class="wall-name">木の色</span></button>
+            <button class="choice wall-choice" data-wall="#f4efe6" type="button" aria-pressed="false"><span class="swatch" style="background:#f4efe6"></span><span class="wall-name">白</span></button>
+            <button class="choice wall-choice" data-wall="#c05b4a" type="button" aria-pressed="false"><span class="swatch" style="background:#c05b4a"></span><span class="wall-name">赤</span></button>
           </div>
 
           <div class="yard" id="yard" style="margin-top:14px"></div>
@@ -362,16 +383,494 @@
             <button class="btn" id="buildBtn" type="button">建てる</button>
           </div>
           <p class="muted" id="buildMsg" role="status"></p>
-          <p class="muted">家の段階：テント → 小屋 → 家 → 大きな家</p>
+          <p class="muted" id="houseStagesLine">家の段階：テント → 小屋 → 家 → 大きな家</p>
         </section>
       </div>
 
-      <div class="champion">みんなのチャンピオン記録：<b id="championScore">…</b> 点</div>
+      <div class="champion"><span id="championLabel">みんなのチャンピオン記録：</span><b id="championScore">…</b> <span id="championUnit">点</span></div>
     </main>
 
     <script>
       (function () {
         "use strict";
+
+        /* ---------------- Languages ---------------- */
+        var I18N = {
+          ja: {
+            htmlLang: "ja", title: "森の狩りゲーム",
+            titleH: "森の<ruby>狩<rt>か</rt></ruby>りゲーム",
+            lead: "森に出てくる動物をタップしてつかまえよう。集めた<ruby>素材<rt>そざい</rt></ruby>とコインで、自分の家を大きくしていくゲームだよ。当てても血は出ない、やさしい狩りだよ。動物は速くて、急に走ったり向きを変えたりするよ。森の木の後ろに隠れた動物は、矢が木に当たって取れないよ。",
+            score: "スコア", coins: "コイン", timeLeft: "のこり", secUnit: "秒", caught: "つかまえた数",
+            hudAria: "いまの状態", stageAria: "狩りの森。動物をタップしてつかまえる",
+            startH: "森へ出発！",
+            startText: "動物が左右から出てくるよ。タップで当てるとつかまえられるよ。1回の狩りは60秒。クマはレアで100点！動物は速くなって、急にダッシュしたり向きを変えたりするよ。木の後ろに隠れた動物をねらうと、矢が木に当たって取れないよ。木の手前にいる動物をねらおう。",
+            startBtn: "狩りスタート", pauseH: "一時停止中", pauseText: "休けい中だよ。つづけるボタンを押してね。",
+            resume: "つづける", resultH: "狩りおわり！", again: "もう一度狩り", pause: "ポーズ",
+            soundOn: "音：オン", soundOff: "音：オフ",
+            materials: "てもちの素材", hide: "皮（かわ）", bone: "骨（ほね）", wood: "木材（もくざい）",
+            coinsMeatNote: "コイン（肉は自動でコインになる）",
+            meatNote: "肉1つ = 5コイン。動物をつかまえると、自動でコインに変わるよ。",
+            buyWoodH: "木材を買う", woodPrice: "木材1本 = 10コイン",
+            buyWood1: "木材 +1（10コイン）", buyWood10: "木材 +10（100コイン）",
+            bowShop: "<ruby>弓矢<rt>ゆみや</rt></ruby>のお店", currentBow: "いまの弓矢：",
+            bowDesc: "弓矢（弓と矢のセット）を買うと、当たり判定がぐんと大きくなって当てやすくなるよ。動物が速くなったので、弓矢があると助かるよ。",
+            currentCoins: "いまのコイン：", coinUnit: "コイン",
+            bowNames: ["木の弓矢", "強い弓矢", "名人の弓矢"],
+            buyBow: "{name}を買う（{cost}コイン）", boughtBtn: "{name}（買ったよ）", boughtStatus: "✓ 買ったよ",
+            buyStrongFirst: "先に「強い弓矢」を買ってね", canBuy: "買えるよ！",
+            coinShort: "コイン不足（あと{n}コイン）",
+            pointsH: "動物の点数", thAnimal: "動物", thScore: "点数", thLoot: "もらえる素材",
+            animalNames: { rabbit: "ウサギ", bird: "鳥", deer: "シカ", boar: "イノシシ", bear: "クマ" },
+            animalRows: { rabbit: "ウサギ（小さくて速い）", bird: "鳥（空を飛ぶ）", deer: "シカ", boar: "イノシシ（速い）", bear: "クマ（レアで大きい）" },
+            meat: "肉", lootSep: "・",
+            houseH: "家づくり", houseDesc: "建てる前に、屋根の形と壁の色を自分で選べるよ。選ぶと下の家の絵が変わるよ。",
+            roofShape: "屋根の形", roofTri: "三角の屋根", roofFlat: "平らな屋根",
+            wallColor: "壁の色", wallWood: "木の色", wallWhite: "白", wallRed: "赤",
+            currentHouse: "いまの家：{name}",
+            houseStages: ["まだ家はないよ", "テント", "小屋", "家", "大きな家"],
+            nextHouse: "次は「{name}」：ひつような素材は {cost}",
+            biggestHouse: "一番大きな家ができたよ！すごい！",
+            buildBtn: "「{name}」を建てる", completeBtn: "完成！",
+            stagesLine: "家の段階：テント → 小屋 → 家 → 大きな家", emptyYard: "まだ何もないよ",
+            costLabels: { wood: "木材", hide: "皮", bone: "骨" }, costJoin: " ＋ ",
+            championLabel: "みんなのチャンピオン記録：", championUnit: "点",
+            msgNoCoinsWood: "コインが足りないよ。狩りで肉を集めよう。",
+            msgBoughtWood: "木材を{n}本買ったよ。",
+            msgBuyStrongFirst: "先に「強い弓矢」を買ってね。",
+            msgNoCoinsBow: "コインが足りないよ。あと{n}コイン必要だよ。狩りで肉を集めよう。",
+            msgBoughtBow: "「{name}」を買ったよ！当たり判定が大きくなって、当てやすくなったよ。",
+            msgNoMaterials: "素材が足りないよ。狩りと買い物で集めよう。",
+            msgBuilt: "「{name}」ができたよ！",
+            floatTree: "木に当たった！", floatScore: "+{n}点",
+            floatMeat: "肉{n}→{coins}コイン", floatHide: "皮+{n}", floatBone: "骨+{n}",
+            resultScore: "スコア ＋{hunt}点（合計 {total}点）",
+            resultCaught: "つかまえた動物：{n}匹",
+            resultCoins: "肉がコインに変わった：{n}コイン",
+            resultRecord: "チャンピオン記録をぬりかえた！"
+          },
+          en: {
+            htmlLang: "en", title: "Forest Hunting Game",
+            titleH: "Forest Hunting Game",
+            lead: "Tap the animals that appear in the forest to catch them. Use the materials and coins you collect to build your house bigger and bigger. It is a gentle hunt — no blood even when you hit an animal. The animals are fast and may suddenly dash or change direction. If an animal hides behind a tree, your arrow will hit the tree and you cannot catch it.",
+            score: "Score", coins: "Coins", timeLeft: "Time left", secUnit: "sec", caught: "Caught",
+            hudAria: "Current status", stageAria: "Hunting forest. Tap animals to catch them.",
+            startH: "Off to the forest!",
+            startText: "Animals come out from the left and right. Tap them to catch them. One hunt lasts 60 seconds. Bears are rare and worth 100 points! Animals move fast and may suddenly dash or change direction. If you aim at an animal hiding behind a tree, your arrow will hit the tree. Aim for animals in front of the trees.",
+            startBtn: "Start hunting", pauseH: "Paused", pauseText: "You are taking a break. Press the continue button.",
+            resume: "Continue", resultH: "Hunt over!", again: "Hunt again", pause: "Pause",
+            soundOn: "Sound: On", soundOff: "Sound: Off",
+            materials: "Your materials", hide: "Hide", bone: "Bone", wood: "Wood",
+            coinsMeatNote: "Coins (meat turns into coins automatically)",
+            meatNote: "1 meat = 5 coins. When you catch an animal, its meat automatically turns into coins.",
+            buyWoodH: "Buy wood", woodPrice: "1 piece of wood = 10 coins",
+            buyWood1: "Wood +1 (10 coins)", buyWood10: "Wood +10 (100 coins)",
+            bowShop: "Bow and Arrow Shop", currentBow: "Your bow and arrows: ",
+            bowDesc: "Buying a bow and arrow set makes your hit area much bigger, so animals are easier to hit. The animals are fast now, so a good bow really helps.",
+            currentCoins: "Coins now: ", coinUnit: " coins",
+            bowNames: ["Wooden bow and arrows", "Strong bow and arrows", "Master's bow and arrows"],
+            buyBow: "Buy {name} ({cost} coins)", boughtBtn: "{name} (bought)", boughtStatus: "✓ Bought",
+            buyStrongFirst: "Buy the “Strong bow and arrows” first", canBuy: "You can buy it!",
+            coinShort: "Not enough coins ({n} more needed)",
+            pointsH: "Animal points", thAnimal: "Animal", thScore: "Points", thLoot: "Materials you get",
+            animalNames: { rabbit: "Rabbit", bird: "Bird", deer: "Deer", boar: "Wild boar", bear: "Bear" },
+            animalRows: { rabbit: "Rabbit (small and fast)", bird: "Bird (flies in the sky)", deer: "Deer", boar: "Wild boar (fast)", bear: "Bear (rare and big)" },
+            meat: "Meat", lootSep: ", ",
+            houseH: "Build your house", houseDesc: "Before you build, you can choose the roof shape and wall color yourself. The picture of the house below changes when you choose.",
+            roofShape: "Roof shape", roofTri: "Triangle roof", roofFlat: "Flat roof",
+            wallColor: "Wall color", wallWood: "Wood color", wallWhite: "White", wallRed: "Red",
+            currentHouse: "Your house now: {name}",
+            houseStages: ["No house yet", "Tent", "Hut", "House", "Big house"],
+            nextHouse: "Next is “{name}”: materials needed are {cost}",
+            biggestHouse: "You built the biggest house! Amazing!",
+            buildBtn: "Build “{name}”", completeBtn: "Done!",
+            stagesLine: "House stages: Tent → Hut → House → Big house", emptyYard: "Nothing here yet",
+            costLabels: { wood: "Wood", hide: "Hide", bone: "Bone" }, costJoin: " + ",
+            championLabel: "Everyone's champion record: ", championUnit: "points",
+            msgNoCoinsWood: "Not enough coins. Collect meat by hunting.",
+            msgBoughtWood: "You bought {n} wood.",
+            msgBuyStrongFirst: "Buy the “Strong bow and arrows” first.",
+            msgNoCoinsBow: "Not enough coins. You need {n} more coins. Collect meat by hunting.",
+            msgBoughtBow: "You bought “{name}”! Your hit area is bigger now, so animals are easier to hit.",
+            msgNoMaterials: "Not enough materials. Collect them by hunting and shopping.",
+            msgBuilt: "“{name}” is built!",
+            floatTree: "Hit the tree!", floatScore: "+{n} pts",
+            floatMeat: "Meat {n} → {coins} coins", floatHide: "Hide +{n}", floatBone: "Bone +{n}",
+            resultScore: "Score +{hunt} points (total {total} points)",
+            resultCaught: "Animals caught: {n}",
+            resultCoins: "Meat turned into coins: {n} coins",
+            resultRecord: "You broke the champion record!"
+          },
+          zh: {
+            htmlLang: "zh-CN", title: "森林狩猎游戏",
+            titleH: "森林狩猎游戏",
+            lead: "点击森林里出现的动物，把它们抓住。用收集到的材料和金币，把自己的房子越建越大。打中也不会流血，是温柔的狩猎。动物跑得很快，会突然加速或改变方向。躲在树后面的动物，箭会打在树上，抓不到哦。",
+            score: "分数", coins: "金币", timeLeft: "剩余时间", secUnit: "秒", caught: "抓住的数量",
+            hudAria: "当前状态", stageAria: "狩猎的森林。点击动物把它们抓住。",
+            startH: "出发去森林！",
+            startText: "动物会从左右两边出来。点击就能抓住。一次狩猎是60秒。熊很少见，有100分！动物跑得很快，会突然加速或改变方向。如果瞄准躲在树后面的动物，箭会打在树上。要瞄准树前面的动物哦。",
+            startBtn: "开始狩猎", pauseH: "暂停中", pauseText: "正在休息。按下继续按钮吧。",
+            resume: "继续", resultH: "狩猎结束！", again: "再狩猎一次", pause: "暂停",
+            soundOn: "声音：开", soundOff: "声音：关",
+            materials: "你的材料", hide: "皮", bone: "骨头", wood: "木材",
+            coinsMeatNote: "金币（肉会自动变成金币）",
+            meatNote: "1块肉 = 5金币。抓住动物后，肉会自动变成金币。",
+            buyWoodH: "买木材", woodPrice: "1根木材 = 10金币",
+            buyWood1: "木材 +1（10金币）", buyWood10: "木材 +10（100金币）",
+            bowShop: "弓箭店", currentBow: "现在的弓箭：",
+            bowDesc: "买了弓箭套装后，命中的范围会变大很多，更容易打中。动物现在跑得很快，有好弓箭会很有帮助。",
+            currentCoins: "现在的金币：", coinUnit: "金币",
+            bowNames: ["木弓箭", "强力弓箭", "名人弓箭"],
+            buyBow: "购买{name}（{cost}金币）", boughtBtn: "{name}（已购买）", boughtStatus: "✓ 已购买",
+            buyStrongFirst: "先买「强力弓箭」吧", canBuy: "可以买啦！",
+            coinShort: "金币不够（还差{n}金币）",
+            pointsH: "动物的分数", thAnimal: "动物", thScore: "分数", thLoot: "得到的材料",
+            animalNames: { rabbit: "兔子", bird: "鸟", deer: "鹿", boar: "野猪", bear: "熊" },
+            animalRows: { rabbit: "兔子（小而快）", bird: "鸟（在天上飞）", deer: "鹿", boar: "野猪（跑得快）", bear: "熊（稀有而且大）" },
+            meat: "肉", lootSep: "、",
+            houseH: "建房子", houseDesc: "建之前，可以自己选择屋顶的形状和墙的颜色。选了之后，下面的房子图会变哦。",
+            roofShape: "屋顶的形状", roofTri: "三角形屋顶", roofFlat: "平屋顶",
+            wallColor: "墙的颜色", wallWood: "木头的颜色", wallWhite: "白色", wallRed: "红色",
+            currentHouse: "现在的房子：{name}",
+            houseStages: ["还没有房子", "帐篷", "小屋", "房子", "大房子"],
+            nextHouse: "下一个是「{name}」：需要的材料是 {cost}",
+            biggestHouse: "最大的房子建好啦！太厉害了！",
+            buildBtn: "建「{name}」", completeBtn: "完成！",
+            stagesLine: "房子的阶段：帐篷 → 小屋 → 房子 → 大房子", emptyYard: "这里还什么都没有",
+            costLabels: { wood: "木材", hide: "皮", bone: "骨头" }, costJoin: " ＋ ",
+            championLabel: "大家的冠军纪录：", championUnit: "分",
+            msgNoCoinsWood: "金币不够。去狩猎收集肉吧。",
+            msgBoughtWood: "买了{n}根木材。",
+            msgBuyStrongFirst: "先买「强力弓箭」吧。",
+            msgNoCoinsBow: "金币不够。还需要{n}金币。去狩猎收集肉吧。",
+            msgBoughtBow: "买了「{name}」！命中范围变大了，更容易打中啦。",
+            msgNoMaterials: "材料不够。通过狩猎和购物来收集吧。",
+            msgBuilt: "「{name}」建好啦！",
+            floatTree: "打在树上了！", floatScore: "+{n}分",
+            floatMeat: "肉{n}→{coins}金币", floatHide: "皮+{n}", floatBone: "骨头+{n}",
+            resultScore: "分数 +{hunt}分（合计 {total}分）",
+            resultCaught: "抓住的动物：{n}只",
+            resultCoins: "肉变成了金币：{n}金币",
+            resultRecord: "打破了冠军纪录！"
+          },
+          ko: {
+            htmlLang: "ko", title: "숲속 사냥 게임",
+            titleH: "숲속 사냥 게임",
+            lead: "숲에 나오는 동물을 눌러서 잡아 보세요. 모은 재료와 코인으로 내 집을 점점 크게 만들어 가는 게임이에요. 맞아도 피가 나지 않는 착한 사냥이에요. 동물은 빠르고, 갑자기 달려가거나 방향을 바꿔요. 나무 뒤에 숨은 동물은 화살이 나무에 맞아서 잡을 수 없어요.",
+            score: "점수", coins: "코인", timeLeft: "남은 시간", secUnit: "초", caught: "잡은 수",
+            hudAria: "지금 상태", stageAria: "사냥하는 숲. 동물을 눌러서 잡아요.",
+            startH: "숲으로 출발!",
+            startText: "동물이 왼쪽과 오른쪽에서 나와요. 눌러서 맞히면 잡을 수 있어요. 사냥은 한 번에 60초예요. 곰은 드물고 100점이에요! 동물은 빠르고, 갑자기 달려가거나 방향을 바꿔요. 나무 뒤에 숨은 동물을 노리면 화살이 나무에 맞아요. 나무 앞에 있는 동물을 노려 보세요.",
+            startBtn: "사냥 시작", pauseH: "일시 정지 중", pauseText: "쉬는 중이에요. 계속하기 버튼을 눌러 주세요.",
+            resume: "계속하기", resultH: "사냥 끝!", again: "다시 사냥하기", pause: "일시 정지",
+            soundOn: "소리: 켜짐", soundOff: "소리: 꺼짐",
+            materials: "가지고 있는 재료", hide: "가죽", bone: "뼈", wood: "나무",
+            coinsMeatNote: "코인 (고기는 자동으로 코인이 돼요)",
+            meatNote: "고기 1개 = 코인 5개. 동물을 잡으면 고기가 자동으로 코인이 돼요.",
+            buyWoodH: "나무 사기", woodPrice: "나무 1개 = 코인 10개",
+            buyWood1: "나무 +1 (코인 10개)", buyWood10: "나무 +10 (코인 100개)",
+            bowShop: "활과 화살 가게", currentBow: "지금 활과 화살: ",
+            bowDesc: "활과 화살 세트를 사면 맞히는 범위가 훨씬 커져서 맞히기 쉬워져요. 동물이 빨라졌으니 좋은 활이 있으면 도움이 돼요.",
+            currentCoins: "지금 코인: ", coinUnit: "코인",
+            bowNames: ["나무 활과 화살", "강한 활과 화살", "명인의 활과 화살"],
+            buyBow: "{name} 사기 ({cost}코인)", boughtBtn: "{name} (샀어요)", boughtStatus: "✓ 샀어요",
+            buyStrongFirst: "먼저 “강한 활과 화살”을 사 주세요", canBuy: "살 수 있어요!",
+            coinShort: "코인 부족 ({n}코인 더 필요해요)",
+            pointsH: "동물 점수", thAnimal: "동물", thScore: "점수", thLoot: "받는 재료",
+            animalNames: { rabbit: "토끼", bird: "새", deer: "사슴", boar: "멧돼지", bear: "곰" },
+            animalRows: { rabbit: "토끼 (작고 빨라요)", bird: "새 (하늘을 날아요)", deer: "사슴", boar: "멧돼지 (빨라요)", bear: "곰 (드물고 커요)" },
+            meat: "고기", lootSep: ", ",
+            houseH: "집 짓기", houseDesc: "짓기 전에 지붕 모양과 벽 색깔을 직접 고를 수 있어요. 고르면 아래 집 그림이 바뀌어요.",
+            roofShape: "지붕 모양", roofTri: "세모 지붕", roofFlat: "평평한 지붕",
+            wallColor: "벽 색깔", wallWood: "나무 색", wallWhite: "하얀색", wallRed: "빨간색",
+            currentHouse: "지금 집: {name}",
+            houseStages: ["아직 집이 없어요", "텐트", "오두막", "집", "큰 집"],
+            nextHouse: "다음은 “{name}”: 필요한 재료는 {cost}",
+            biggestHouse: "가장 큰 집이 완성됐어요! 대단해요!",
+            buildBtn: "“{name}” 짓기", completeBtn: "완성!",
+            stagesLine: "집 단계: 텐트 → 오두막 → 집 → 큰 집", emptyYard: "아직 아무것도 없어요",
+            costLabels: { wood: "나무", hide: "가죽", bone: "뼈" }, costJoin: " + ",
+            championLabel: "모두의 챔피언 기록: ", championUnit: "점",
+            msgNoCoinsWood: "코인이 부족해요. 사냥해서 고기를 모아 보세요.",
+            msgBoughtWood: "나무를 {n}개 샀어요.",
+            msgBuyStrongFirst: "먼저 “강한 활과 화살”을 사 주세요.",
+            msgNoCoinsBow: "코인이 부족해요. {n}코인이 더 필요해요. 사냥해서 고기를 모아 보세요.",
+            msgBoughtBow: "“{name}”을(를) 샀어요! 맞히는 범위가 커져서 맞히기 쉬워졌어요.",
+            msgNoMaterials: "재료가 부족해요. 사냥과 쇼핑으로 모아 보세요.",
+            msgBuilt: "“{name}”이(가) 완성됐어요!",
+            floatTree: "나무에 맞았어요!", floatScore: "+{n}점",
+            floatMeat: "고기 {n} → {coins}코인", floatHide: "가죽 +{n}", floatBone: "뼈 +{n}",
+            resultScore: "점수 +{hunt}점 (합계 {total}점)",
+            resultCaught: "잡은 동물: {n}마리",
+            resultCoins: "고기가 코인이 됐어요: {n}코인",
+            resultRecord: "챔피언 기록을 깼어요!"
+          },
+          es: {
+            htmlLang: "es", title: "Juego de caza en el bosque",
+            titleH: "Juego de caza en el bosque",
+            lead: "Toca los animales que aparecen en el bosque para atraparlos. Con los materiales y las monedas que juntes, haz tu casa cada vez más grande. Es una caza amable: no sale sangre aunque aciertes. Los animales son rápidos y de repente pueden correr más rápido o cambiar de dirección. Si un animal se esconde detrás de un árbol, la flecha dará en el árbol y no podrás atraparlo.",
+            score: "Puntos", coins: "Monedas", timeLeft: "Quedan", secUnit: "segundos", caught: "Atrapados",
+            hudAria: "Estado actual", stageAria: "Bosque de caza. Toca los animales para atraparlos.",
+            startH: "¡Vamos al bosque!",
+            startText: "Los animales salen por la izquierda y por la derecha. Tócalos para atraparlos. Cada caza dura 60 segundos. ¡El oso es raro y vale 100 puntos! Los animales son rápidos y de repente pueden correr más rápido o cambiar de dirección. Si apuntas a un animal escondido detrás de un árbol, la flecha dará en el árbol. Apunta a los animales que estén delante de los árboles.",
+            startBtn: "Empezar la caza", pauseH: "Pausa", pauseText: "Estás descansando. Pulsa el botón de continuar.",
+            resume: "Continuar", resultH: "¡Fin de la caza!", again: "Cazar otra vez", pause: "Pausa",
+            soundOn: "Sonido: sí", soundOff: "Sonido: no",
+            materials: "Tus materiales", hide: "Piel", bone: "Hueso", wood: "Madera",
+            coinsMeatNote: "Monedas (la carne se convierte en monedas automáticamente)",
+            meatNote: "1 de carne = 5 monedas. Cuando atrapas un animal, su carne se convierte en monedas automáticamente.",
+            buyWoodH: "Comprar madera", woodPrice: "1 madera = 10 monedas",
+            buyWood1: "Madera +1 (10 monedas)", buyWood10: "Madera +10 (100 monedas)",
+            bowShop: "Tienda de arco y flechas", currentBow: "Tu arco y flechas: ",
+            bowDesc: "Si compras un juego de arco y flechas, el área para acertar se hace mucho más grande y es más fácil dar en el blanco. Los animales ahora son rápidos, así que un buen arco ayuda mucho.",
+            currentCoins: "Monedas ahora: ", coinUnit: " monedas",
+            bowNames: ["Arco y flechas de madera", "Arco y flechas fuertes", "Arco y flechas de experto"],
+            buyBow: "Comprar {name} ({cost} monedas)", boughtBtn: "{name} (comprado)", boughtStatus: "✓ Comprado",
+            buyStrongFirst: "Compra primero el “Arco y flechas fuertes”", canBuy: "¡Puedes comprarlo!",
+            coinShort: "Faltan monedas (faltan {n})",
+            pointsH: "Puntos de los animales", thAnimal: "Animal", thScore: "Puntos", thLoot: "Materiales",
+            animalNames: { rabbit: "Conejo", bird: "Pájaro", deer: "Ciervo", boar: "Jabalí", bear: "Oso" },
+            animalRows: { rabbit: "Conejo (pequeño y rápido)", bird: "Pájaro (vuela por el cielo)", deer: "Ciervo", boar: "Jabalí (rápido)", bear: "Oso (raro y grande)" },
+            meat: "Carne", lootSep: ", ",
+            houseH: "Construye tu casa", houseDesc: "Antes de construir, puedes elegir tú la forma del techo y el color de las paredes. Al elegir, el dibujo de la casa de abajo cambia.",
+            roofShape: "Forma del techo", roofTri: "Techo triangular", roofFlat: "Techo plano",
+            wallColor: "Color de las paredes", wallWood: "Color madera", wallWhite: "Blanco", wallRed: "Rojo",
+            currentHouse: "Tu casa ahora: {name}",
+            houseStages: ["Todavía no hay casa", "Tienda de campaña", "Cabaña", "Casa", "Casa grande"],
+            nextHouse: "Sigue “{name}”: los materiales necesarios son {cost}",
+            biggestHouse: "¡Construiste la casa más grande! ¡Increíble!",
+            buildBtn: "Construir “{name}”", completeBtn: "¡Listo!",
+            stagesLine: "Etapas de la casa: Tienda de campaña → Cabaña → Casa → Casa grande", emptyYard: "Todavía no hay nada",
+            costLabels: { wood: "Madera", hide: "Piel", bone: "Hueso" }, costJoin: " + ",
+            championLabel: "Récord de campeón de todos: ", championUnit: "puntos",
+            msgNoCoinsWood: "No tienes monedas suficientes. Junta carne cazando.",
+            msgBoughtWood: "Compraste {n} de madera.",
+            msgBuyStrongFirst: "Compra primero el “Arco y flechas fuertes”.",
+            msgNoCoinsBow: "No tienes monedas suficientes. Te faltan {n} monedas. Junta carne cazando.",
+            msgBoughtBow: "¡Compraste “{name}”! El área para acertar es más grande y ahora es más fácil dar en el blanco.",
+            msgNoMaterials: "Faltan materiales. Júntalos cazando y comprando.",
+            msgBuilt: "¡Se construyó “{name}”!",
+            floatTree: "¡Dio en el árbol!", floatScore: "+{n} puntos",
+            floatMeat: "Carne {n} → {coins} monedas", floatHide: "Piel +{n}", floatBone: "Hueso +{n}",
+            resultScore: "Puntos +{hunt} (total {total} puntos)",
+            resultCaught: "Animales atrapados: {n}",
+            resultCoins: "La carne se convirtió en monedas: {n} monedas",
+            resultRecord: "¡Rompiste el récord de campeón!"
+          },
+          fr: {
+            htmlLang: "fr", title: "Jeu de chasse en forêt",
+            titleH: "Jeu de chasse en forêt",
+            lead: "Touche les animaux qui apparaissent dans la forêt pour les attraper. Avec les matériaux et les pièces que tu ramasses, agrandis ta maison petit à petit. C'est une chasse douce : même quand tu touches un animal, il n'y a pas de sang. Les animaux sont rapides et peuvent soudain courir plus vite ou changer de direction. Si un animal se cache derrière un arbre, la flèche touchera l'arbre et tu ne pourras pas l'attraper.",
+            score: "Points", coins: "Pièces", timeLeft: "Il reste", secUnit: "secondes", caught: "Attrapés",
+            hudAria: "État actuel", stageAria: "Forêt de chasse. Touche les animaux pour les attraper.",
+            startH: "En route pour la forêt !",
+            startText: "Les animaux arrivent par la gauche et par la droite. Touche-les pour les attraper. Une chasse dure 60 secondes. L'ours est rare et vaut 100 points ! Les animaux sont rapides et peuvent soudain courir plus vite ou changer de direction. Si tu vises un animal caché derrière un arbre, la flèche touchera l'arbre. Vise les animaux devant les arbres.",
+            startBtn: "Commencer la chasse", pauseH: "Pause", pauseText: "Tu te reposes. Appuie sur le bouton pour continuer.",
+            resume: "Continuer", resultH: "Chasse terminée !", again: "Chasser encore", pause: "Pause",
+            soundOn: "Son : oui", soundOff: "Son : non",
+            materials: "Tes matériaux", hide: "Peau", bone: "Os", wood: "Bois",
+            coinsMeatNote: "Pièces (la viande devient automatiquement des pièces)",
+            meatNote: "1 viande = 5 pièces. Quand tu attrapes un animal, sa viande devient automatiquement des pièces.",
+            buyWoodH: "Acheter du bois", woodPrice: "1 bois = 10 pièces",
+            buyWood1: "Bois +1 (10 pièces)", buyWood10: "Bois +10 (100 pièces)",
+            bowShop: "Boutique d'arc et de flèches", currentBow: "Ton arc et tes flèches : ",
+            bowDesc: "Si tu achètes un ensemble arc et flèches, la zone pour toucher devient beaucoup plus grande et c'est plus facile de toucher les animaux. Les animaux sont rapides maintenant, alors un bon arc aide beaucoup.",
+            currentCoins: "Pièces maintenant : ", coinUnit: " pièces",
+            bowNames: ["Arc et flèches en bois", "Arc et flèches forts", "Arc et flèches d'expert"],
+            buyBow: "Acheter {name} ({cost} pièces)", boughtBtn: "{name} (acheté)", boughtStatus: "✓ Acheté",
+            buyStrongFirst: "Achète d'abord l'« Arc et flèches forts »", canBuy: "Tu peux l'acheter !",
+            coinShort: "Pas assez de pièces (il en manque {n})",
+            pointsH: "Points des animaux", thAnimal: "Animal", thScore: "Points", thLoot: "Matériaux reçus",
+            animalNames: { rabbit: "Lapin", bird: "Oiseau", deer: "Cerf", boar: "Sanglier", bear: "Ours" },
+            animalRows: { rabbit: "Lapin (petit et rapide)", bird: "Oiseau (vole dans le ciel)", deer: "Cerf", boar: "Sanglier (rapide)", bear: "Ours (rare et grand)" },
+            meat: "Viande", lootSep: ", ",
+            houseH: "Construis ta maison", houseDesc: "Avant de construire, tu peux choisir toi-même la forme du toit et la couleur des murs. Quand tu choisis, le dessin de la maison en dessous change.",
+            roofShape: "Forme du toit", roofTri: "Toit triangulaire", roofFlat: "Toit plat",
+            wallColor: "Couleur des murs", wallWood: "Couleur bois", wallWhite: "Blanc", wallRed: "Rouge",
+            currentHouse: "Ta maison maintenant : {name}",
+            houseStages: ["Pas encore de maison", "Tente", "Cabane", "Maison", "Grande maison"],
+            nextHouse: "Ensuite « {name} » : les matériaux nécessaires sont {cost}",
+            biggestHouse: "Tu as construit la plus grande maison ! Bravo !",
+            buildBtn: "Construire « {name} »", completeBtn: "Terminé !",
+            stagesLine: "Étapes de la maison : Tente → Cabane → Maison → Grande maison", emptyYard: "Il n'y a encore rien",
+            costLabels: { wood: "Bois", hide: "Peau", bone: "Os" }, costJoin: " + ",
+            championLabel: "Record de champion de tout le monde : ", championUnit: "points",
+            msgNoCoinsWood: "Pas assez de pièces. Ramasse de la viande en chassant.",
+            msgBoughtWood: "Tu as acheté {n} bois.",
+            msgBuyStrongFirst: "Achète d'abord l'« Arc et flèches forts ».",
+            msgNoCoinsBow: "Pas assez de pièces. Il te manque {n} pièces. Ramasse de la viande en chassant.",
+            msgBoughtBow: "Tu as acheté « {name} » ! La zone pour toucher est plus grande, c'est plus facile maintenant.",
+            msgNoMaterials: "Il manque des matériaux. Ramasse-les en chassant et en achetant.",
+            msgBuilt: "Tu as construit « {name} » !",
+            floatTree: "Touché l'arbre !", floatScore: "+{n} points",
+            floatMeat: "Viande {n} → {coins} pièces", floatHide: "Peau +{n}", floatBone: "Os +{n}",
+            resultScore: "Points +{hunt} (total {total} points)",
+            resultCaught: "Animaux attrapés : {n}",
+            resultCoins: "La viande est devenue des pièces : {n} pièces",
+            resultRecord: "Tu as battu le record de champion !"
+          },
+          pt: {
+            htmlLang: "pt", title: "Jogo de caça na floresta",
+            titleH: "Jogo de caça na floresta",
+            lead: "Toque nos animais que aparecem na floresta para pegá-los. Com os materiais e as moedas que juntar, deixe sua casa cada vez maior. É uma caça gentil: mesmo acertando, não sai sangue. Os animais são rápidos e de repente podem correr mais rápido ou mudar de direção. Se um animal se esconder atrás de uma árvore, a flecha acerta a árvore e você não consegue pegá-lo.",
+            score: "Pontos", coins: "Moedas", timeLeft: "Faltam", secUnit: "segundos", caught: "Pegos",
+            hudAria: "Estado atual", stageAria: "Floresta de caça. Toque nos animais para pegá-los.",
+            startH: "Vamos para a floresta!",
+            startText: "Os animais saem pela esquerda e pela direita. Toque neles para pegá-los. Cada caça dura 60 segundos. O urso é raro e vale 100 pontos! Os animais são rápidos e de repente podem correr mais rápido ou mudar de direção. Se mirar em um animal escondido atrás de uma árvore, a flecha acerta a árvore. Mire nos animais na frente das árvores.",
+            startBtn: "Começar a caça", pauseH: "Pausado", pauseText: "Você está descansando. Aperte o botão de continuar.",
+            resume: "Continuar", resultH: "Fim da caça!", again: "Caçar de novo", pause: "Pausar",
+            soundOn: "Som: ligado", soundOff: "Som: desligado",
+            materials: "Seus materiais", hide: "Pele", bone: "Osso", wood: "Madeira",
+            coinsMeatNote: "Moedas (a carne vira moedas automaticamente)",
+            meatNote: "1 carne = 5 moedas. Quando você pega um animal, a carne vira moedas automaticamente.",
+            buyWoodH: "Comprar madeira", woodPrice: "1 madeira = 10 moedas",
+            buyWood1: "Madeira +1 (10 moedas)", buyWood10: "Madeira +10 (100 moedas)",
+            bowShop: "Loja de arco e flechas", currentBow: "Seu arco e flechas: ",
+            bowDesc: "Comprando um conjunto de arco e flechas, a área para acertar fica bem maior e fica mais fácil acertar os animais. Os animais agora são rápidos, então um bom arco ajuda muito.",
+            currentCoins: "Moedas agora: ", coinUnit: " moedas",
+            bowNames: ["Arco e flechas de madeira", "Arco e flechas fortes", "Arco e flechas de especialista"],
+            buyBow: "Comprar {name} ({cost} moedas)", boughtBtn: "{name} (comprado)", boughtStatus: "✓ Comprado",
+            buyStrongFirst: "Compre primeiro o “Arco e flechas fortes”", canBuy: "Você pode comprar!",
+            coinShort: "Moedas insuficientes (faltam {n})",
+            pointsH: "Pontos dos animais", thAnimal: "Animal", thScore: "Pontos", thLoot: "Materiais recebidos",
+            animalNames: { rabbit: "Coelho", bird: "Pássaro", deer: "Cervo", boar: "Javali", bear: "Urso" },
+            animalRows: { rabbit: "Coelho (pequeno e rápido)", bird: "Pássaro (voa no céu)", deer: "Cervo", boar: "Javali (rápido)", bear: "Urso (raro e grande)" },
+            meat: "Carne", lootSep: ", ",
+            houseH: "Construa sua casa", houseDesc: "Antes de construir, você pode escolher o formato do telhado e a cor das paredes. Ao escolher, o desenho da casa abaixo muda.",
+            roofShape: "Formato do telhado", roofTri: "Telhado triangular", roofFlat: "Telhado plano",
+            wallColor: "Cor das paredes", wallWood: "Cor de madeira", wallWhite: "Branco", wallRed: "Vermelho",
+            currentHouse: "Sua casa agora: {name}",
+            houseStages: ["Ainda não tem casa", "Barraca", "Cabana", "Casa", "Casa grande"],
+            nextHouse: "O próximo é “{name}”: os materiais necessários são {cost}",
+            biggestHouse: "Você construiu a maior casa! Incrível!",
+            buildBtn: "Construir “{name}”", completeBtn: "Pronto!",
+            stagesLine: "Etapas da casa: Barraca → Cabana → Casa → Casa grande", emptyYard: "Ainda não tem nada aqui",
+            costLabels: { wood: "Madeira", hide: "Pele", bone: "Osso" }, costJoin: " + ",
+            championLabel: "Recorde de campeão de todos: ", championUnit: "pontos",
+            msgNoCoinsWood: "Moedas insuficientes. Junte carne caçando.",
+            msgBoughtWood: "Você comprou {n} de madeira.",
+            msgBuyStrongFirst: "Compre primeiro o “Arco e flechas fortes”.",
+            msgNoCoinsBow: "Moedas insuficientes. Faltam {n} moedas. Junte carne caçando.",
+            msgBoughtBow: "Você comprou “{name}”! A área para acertar ficou maior e agora é mais fácil acertar.",
+            msgNoMaterials: "Faltam materiais. Junte caçando e comprando.",
+            msgBuilt: "Você construiu “{name}”!",
+            floatTree: "Acertou a árvore!", floatScore: "+{n} pontos",
+            floatMeat: "Carne {n} → {coins} moedas", floatHide: "Pele +{n}", floatBone: "Osso +{n}",
+            resultScore: "Pontos +{hunt} (total {total} pontos)",
+            resultCaught: "Animais pegos: {n}",
+            resultCoins: "A carne virou moedas: {n} moedas",
+            resultRecord: "Você quebrou o recorde de campeão!"
+          }
+        };
+        function t() { return I18N[state.lang] || I18N.ja; }
+        function fmt(str, params) {
+          return String(str).replace(/\{(\w+)\}/g, function (m, k) {
+            return params && params[k] !== undefined ? params[k] : m;
+          });
+        }
+        var msgState = {};
+        function resolveParams(params) {
+          var out = {};
+          if (!params) return out;
+          Object.keys(params).forEach(function (k) { out[k] = params[k]; });
+          if (params.nameBow !== undefined) { out.name = t().bowNames[params.nameBow]; }
+          if (params.nameHouse !== undefined) { out.name = t().houseStages[params.nameHouse]; }
+          return out;
+        }
+        function setMsg(el, key, params) {
+          msgState[el.id] = { key: key, params: params || null };
+          el.textContent = fmt(t()[key], resolveParams(params));
+        }
+        function renderResult() {
+          var r = state.lastResult;
+          if (!r) return;
+          var L = t();
+          resultLines.innerHTML =
+            fmt(L.resultScore, { hunt: r.huntScore, total: r.totalScore }) + "<br>"
+            + fmt(L.resultCaught, { n: r.huntCaught }) + "<br>"
+            + fmt(L.resultCoins, { n: r.huntCoins })
+            + (r.newRecord ? "<br>" + L.resultRecord : "");
+        }
+        function renderPointsTable() {
+          var L = t();
+          var order = ["rabbit", "bird", "deer", "boar", "bear"];
+          var html = "<tr><th>" + L.thAnimal + "</th><th class=\"num\">" + L.thScore + "</th><th>" + L.thLoot + "</th></tr>";
+          order.forEach(function (key) {
+            var def = ANIMALS[key];
+            var loot = [];
+            var sp = (state.lang === "ja" || state.lang === "zh") ? "" : " ";
+            if (def.meat) loot.push(L.meat + sp + def.meat);
+            if (def.hide) loot.push(L.costLabels.hide + sp + def.hide);
+            if (def.bone) loot.push(L.costLabels.bone + sp + def.bone);
+            html += "<tr><td>" + L.animalRows[key] + "</td><td class=\"num\">" + def.score + "</td><td>" + loot.join(L.lootSep) + "</td></tr>";
+          });
+          document.getElementById("pointsTable").innerHTML = html;
+        }
+        function setText(id, txt) { document.getElementById(id).textContent = txt; }
+        function applyLang(lang) {
+          state.lang = I18N[lang] ? lang : "ja";
+          var L = t();
+          document.documentElement.lang = L.htmlLang;
+          document.title = L.title;
+          langBtns.forEach(function (btn) {
+            btn.setAttribute("aria-pressed", btn.getAttribute("data-lang") === state.lang ? "true" : "false");
+          });
+          document.getElementById("titleH").innerHTML = L.titleH;
+          document.getElementById("leadText").innerHTML = L.lead;
+          setText("hudScoreLabel", L.score);
+          setText("hudCoinsLabel", L.coins);
+          setText("hudTimeLabel", L.timeLeft);
+          setText("hudTimeUnit", L.secUnit);
+          setText("hudCaughtLabel", L.caught);
+          document.getElementById("hudBar").setAttribute("aria-label", L.hudAria);
+          stage.setAttribute("aria-label", L.stageAria);
+          setText("startH", L.startH);
+          setText("startText", L.startText);
+          setText("startBtn", L.startBtn);
+          setText("pauseH", L.pauseH);
+          setText("pauseText", L.pauseText);
+          setText("resumeBtn", L.resume);
+          setText("resultH", L.resultH);
+          setText("againBtn", L.again);
+          setText("matH", L.materials);
+          setText("matHideLabel", L.hide);
+          setText("matBoneLabel", L.bone);
+          setText("matWoodLabel", L.wood);
+          setText("matCoinsLabel", L.coinsMeatNote);
+          setText("meatNote", L.meatNote);
+          setText("buyWoodH", L.buyWoodH);
+          setText("woodPrice", L.woodPrice);
+          setText("buyWood1", L.buyWood1);
+          setText("buyWood10", L.buyWood10);
+          document.getElementById("bowH").innerHTML = L.bowShop;
+          setText("bowCurrentLabel", L.currentBow);
+          setText("bowDesc", L.bowDesc);
+          setText("bowCoinsLabel", L.currentCoins);
+          setText("bowCoinsUnit", L.coinUnit);
+          setText("pointsH", L.pointsH);
+          setText("houseH", L.houseH);
+          setText("houseDesc", L.houseDesc);
+          setText("roofLabel", L.roofShape);
+          document.getElementById("roofGroup").setAttribute("aria-label", L.roofShape);
+          setText("roofTri", L.roofTri);
+          setText("roofFlat", L.roofFlat);
+          setText("wallLabel", L.wallColor);
+          document.getElementById("wallGroup").setAttribute("aria-label", L.wallColor);
+          var wallNames = document.querySelectorAll(".wall-name");
+          var wallTexts = [L.wallWood, L.wallWhite, L.wallRed];
+          wallNames.forEach(function (el, i) { el.textContent = wallTexts[i]; });
+          setText("houseStagesLine", L.stagesLine);
+          setText("championLabel", L.championLabel);
+          setText("championUnit", L.championUnit);
+          renderPointsTable();
+          Object.keys(msgState).forEach(function (id) {
+            var m = msgState[id];
+            document.getElementById(id).textContent = fmt(L[m.key], resolveParams(m.params));
+          });
+          renderResult();
+          els.pauseBtn.textContent = state.paused ? L.resume : L.pause;
+          soundBtn.textContent = state.sound ? L.soundOn : L.soundOff;
+          renderHUD();
+        }
 
         var COUNT_BASE = "https://countapi.mileshilliard.com/api/v1";
         var CHAMPION_KEY = "shuryou-hunter-champion-2026";
@@ -403,7 +902,7 @@
         var COST_LABEL = { wood: "木材", hide: "皮", bone: "骨" };
 
         var state = {
-          playing: false, paused: false, sound: true,
+          playing: false, paused: false, sound: true, lang: "ja", lastResult: null,
           timeLeft: 60, spawnTimer: 0, lastTs: 0, raf: 0,
           animals: [], score: 0, coins: 0, hide: 0, bone: 0, wood: 0,
           totalCaught: 0, bow: 0, house: 0,
@@ -537,7 +1036,7 @@
               + '<ellipse cx="60" cy="168" rx="34" ry="8" fill="#4c8a3d"/>'
               + '<ellipse cx="205" cy="172" rx="40" ry="9" fill="#4c8a3d"/>'
               + '<circle cx="130" cy="160" r="5" fill="#e8e4de"/><circle cx="146" cy="166" r="4" fill="#d8d2c8"/>'
-              + '<text x="130" y="100" text-anchor="middle" font-size="15" fill="#ffffff" font-weight="bold">まだ何もないよ</text></svg>';
+              + '<text x="130" y="100" text-anchor="middle" font-size="15" fill="#ffffff" font-weight="bold">' + t().emptyYard + '</text></svg>';
           }
           if (state.house === 1) {
             return '<svg viewBox="0 0 260 190" width="260" aria-hidden="true">'
@@ -581,23 +1080,24 @@
         /* ---------------- Rendering ---------------- */
         function updateBowButton(btn, statusEl, level) {
           var def = BOWS[level];
+          var L = t();
           if (state.bow >= level) {
             btn.disabled = true;
-            btn.textContent = def.name + "（買ったよ）";
-            statusEl.textContent = "✓ 買ったよ";
+            btn.textContent = fmt(L.boughtBtn, { name: L.bowNames[level] });
+            statusEl.textContent = L.boughtStatus;
             statusEl.className = "bow-status done";
             return;
           }
           btn.disabled = false;
-          btn.textContent = def.name + "を買う（" + def.cost + "コイン）";
+          btn.textContent = fmt(L.buyBow, { name: L.bowNames[level], cost: def.cost });
           if (level === 2 && state.bow < 1) {
-            statusEl.textContent = "先に「強い弓矢」を買ってね";
+            statusEl.textContent = L.buyStrongFirst;
             statusEl.className = "bow-status lack";
           } else if (state.coins >= def.cost) {
-            statusEl.textContent = "買えるよ！";
+            statusEl.textContent = L.canBuy;
             statusEl.className = "bow-status ok";
           } else {
-            statusEl.textContent = "コイン不足（あと" + (def.cost - state.coins) + "コイン）";
+            statusEl.textContent = fmt(L.coinShort, { n: def.cost - state.coins });
             statusEl.className = "bow-status lack";
           }
         }
@@ -611,7 +1111,7 @@
           els.wood.textContent = state.wood;
           els.time.textContent = Math.max(0, Math.ceil(state.timeLeft));
           els.timeChip.classList.toggle("low", state.playing && state.timeLeft <= 10);
-          els.bowName.textContent = BOWS[state.bow].name;
+          els.bowName.textContent = t().bowNames[state.bow];
           els.bowCoins.textContent = state.coins;
           updateBowButton(els.buyBow1, els.bow1Status, 1);
           updateBowButton(els.buyBow2, els.bow2Status, 2);
@@ -622,24 +1122,25 @@
         }
         function costText(cost) {
           if (!cost) return "";
-          return Object.keys(cost).map(function (k) { return COST_LABEL[k] + " " + cost[k]; }).join(" ＋ ");
+          return Object.keys(cost).map(function (k) { return t().costLabels[k] + " " + cost[k]; }).join(t().costJoin);
         }
         function canAfford(cost) {
           if (!cost) return false;
           return Object.keys(cost).every(function (k) { return state[k] >= cost[k]; });
         }
         function renderHousePanel() {
+          var L = t();
           els.yard.innerHTML = houseSVG();
-          els.houseStageName.textContent = "いまの家：" + HOUSE_STAGES[state.house].name;
+          els.houseStageName.textContent = fmt(L.currentHouse, { name: L.houseStages[state.house] });
           if (state.house >= HOUSE_STAGES.length - 1) {
-            els.nextCost.textContent = "一番大きな家ができたよ！すごい！";
+            els.nextCost.textContent = L.biggestHouse;
             els.buildBtn.disabled = true;
-            els.buildBtn.textContent = "完成！";
+            els.buildBtn.textContent = L.completeBtn;
           } else {
             var next = HOUSE_STAGES[state.house + 1];
-            els.nextCost.innerHTML = "次は「" + next.name + "」：ひつような素材は " + costText(next.cost);
+            els.nextCost.textContent = fmt(L.nextHouse, { name: L.houseStages[state.house + 1], cost: costText(next.cost) });
             els.buildBtn.disabled = !canAfford(next.cost);
-            els.buildBtn.textContent = "「" + next.name + "」を建てる";
+            els.buildBtn.textContent = fmt(L.buildBtn, { name: L.houseStages[state.house + 1] });
           }
         }
 
@@ -812,7 +1313,7 @@
           resultOverlay.classList.add("hidden");
           pauseOverlay.classList.add("hidden");
           els.pauseBtn.disabled = false;
-          els.pauseBtn.textContent = "ポーズ";
+          els.pauseBtn.textContent = t().pause;
           // 遊んだ回数カウンター（画面には表示しない）
           try { fetch(COUNT_BASE + "/hit/" + PLAYS_KEY).catch(function () {}); } catch (e) {}
           cancelAnimationFrame(state.raf);
@@ -826,11 +1327,12 @@
           clearAnimals();
           els.pauseBtn.disabled = true;
           var newRecord = state.champion !== null && state.score > state.champion;
-          resultLines.innerHTML =
-            "スコア ＋" + state.huntScore + "点（合計 " + state.score + "点）<br>"
-            + "つかまえた動物：" + state.huntCaught + "匹<br>"
-            + "肉がコインに変わった：" + state.huntCoins + "コイン"
-            + (newRecord ? "<br>チャンピオン記録をぬりかえた！" : "");
+          state.lastResult = {
+            huntScore: state.huntScore, totalScore: state.score,
+            huntCaught: state.huntCaught, huntCoins: state.huntCoins,
+            newRecord: newRecord
+          };
+          renderResult();
           resultOverlay.classList.remove("hidden");
           sndFanfare();
           updateChampion();
@@ -841,7 +1343,7 @@
           if (!state.playing) return;
           state.paused = p;
           pauseOverlay.classList.toggle("hidden", !p);
-          els.pauseBtn.textContent = p ? "つづける" : "ポーズ";
+          els.pauseBtn.textContent = p ? t().resume : t().pause;
           if (!p) { state.lastTs = 0; }
         }
 
@@ -893,7 +1395,7 @@
           var blockedByTree = tree && (!hit || (hit.behind && animalOverlapsTree(hit, tree)));
           if (blockedByTree) {
             shakeTree(tree);
-            showFloat(pt.x, Math.max(28, pt.y - 14), "木に当たった！");
+            showFloat(pt.x, Math.max(28, pt.y - 14), t().floatTree);
             sndTree();
             return;
           }
@@ -910,12 +1412,13 @@
             state.huntCoins += coinsGet;
             state.hide += def.hide;
             state.bone += def.bone;
-            var parts = ["+" + def.score + "点"];
-            if (def.meat) parts.push("肉" + def.meat + "→" + coinsGet + "コイン");
-            if (def.hide) parts.push("皮+" + def.hide);
-            if (def.bone) parts.push("骨+" + def.bone);
+            var L = t();
+            var parts = [fmt(L.floatScore, { n: def.score })];
+            if (def.meat) parts.push(fmt(L.floatMeat, { n: def.meat, coins: coinsGet }));
+            if (def.hide) parts.push(fmt(L.floatHide, { n: def.hide }));
+            if (def.bone) parts.push(fmt(L.floatBone, { n: def.bone }));
             showPoof(cx2, cy2);
-            showFloat(cx2, cy2, def.name + "！ " + parts.join(" "));
+            showFloat(cx2, cy2, L.animalNames[hit.type] + "！ " + parts.join(" "));
             sndHit();
             setTimeout(sndCoin, 70);
             renderHUD();
@@ -957,7 +1460,7 @@
         var soundBtn = document.getElementById("soundBtn");
         soundBtn.addEventListener("click", function () {
           state.sound = !state.sound;
-          soundBtn.textContent = state.sound ? "音：オン" : "音：オフ";
+          soundBtn.textContent = state.sound ? t().soundOn : t().soundOff;
           soundBtn.setAttribute("aria-pressed", state.sound ? "true" : "false");
           if (state.sound) { sndBuy(); }
         });
@@ -965,12 +1468,12 @@
         function buyWood(n) {
           var cost = n * 10;
           if (state.coins < cost) {
-            els.shopMsg.textContent = "コインが足りないよ。狩りで肉を集めよう。";
+            setMsg(els.shopMsg, "msgNoCoinsWood");
             sndMiss();
             return;
           }
           state.coins -= cost; state.wood += n;
-          els.shopMsg.textContent = "木材を" + n + "本買ったよ。";
+          setMsg(els.shopMsg, "msgBoughtWood", { n: n });
           sndBuy();
           renderHUD();
         }
@@ -980,17 +1483,17 @@
         function buyBow(level) {
           if (state.bow >= level) return;
           if (level === 2 && state.bow < 1) {
-            els.bowMsg.textContent = "先に「強い弓矢」を買ってね。";
+            setMsg(els.bowMsg, "msgBuyStrongFirst");
             return;
           }
           var cost = BOWS[level].cost;
           if (state.coins < cost) {
-            els.bowMsg.textContent = "コインが足りないよ。あと" + (cost - state.coins) + "コイン必要だよ。狩りで肉を集めよう。";
+            setMsg(els.bowMsg, "msgNoCoinsBow", { n: cost - state.coins });
             sndMiss();
             return;
           }
           state.coins -= cost; state.bow = level;
-          els.bowMsg.textContent = "「" + BOWS[level].name + "」を買ったよ！当たり判定が大きくなって、当てやすくなったよ。";
+          setMsg(els.bowMsg, "msgBoughtBow", { nameBow: level });
           sndBuy();
           renderHUD();
         }
@@ -1022,13 +1525,13 @@
           var next = HOUSE_STAGES[state.house + 1];
           if (!next || !next.cost) return;
           if (!canAfford(next.cost)) {
-            els.buildMsg.textContent = "素材が足りないよ。狩りと買い物で集めよう。";
+            setMsg(els.buildMsg, "msgNoMaterials");
             sndMiss();
             return;
           }
           Object.keys(next.cost).forEach(function (k) { state[k] -= next.cost[k]; });
           state.house += 1;
-          els.buildMsg.textContent = "「" + next.name + "」ができたよ！";
+          setMsg(els.buildMsg, "msgBuilt", { nameHouse: state.house });
           sndFanfare();
           renderHUD();
         });
@@ -1037,8 +1540,13 @@
           if (document.hidden && state.playing && !state.paused) { setPaused(true); }
         });
 
+        var langBtns = document.querySelectorAll(".lang-btn");
+        langBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () { applyLang(btn.getAttribute("data-lang")); });
+        });
+
         buildTrees();
-        renderHUD();
+        applyLang("ja");
         renderChampion();
         loadChampion();
       })();

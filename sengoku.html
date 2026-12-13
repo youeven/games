@@ -39,7 +39,7 @@
       body{
         background:var(--bg);
         color:var(--ink);
-        font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",sans-serif;
+        font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","PingFang SC","Microsoft YaHei","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK SC","Noto Sans KR",sans-serif;
         -webkit-text-size-adjust:100%;
       }
       .wrap{ max-width:1020px; margin:0 auto; padding:10px 10px 26px; }
@@ -83,7 +83,7 @@
       .banner{
         position:absolute; top:10px; left:50%; transform:translateX(-50%);
         background:rgba(20,32,18,.85); color:#fff; padding:8px 18px; border-radius:999px;
-        font-size:1.15rem; font-weight:700; pointer-events:none; white-space:nowrap;
+        font-size:1.15rem; font-weight:700; pointer-events:none; max-width:92%; text-align:center;
       }
 
       .hint{
@@ -143,26 +143,42 @@
         background:var(--accent); color:var(--accent-ink); border:none; border-radius:12px; cursor:pointer;
       }
       ruby rt{ font-size:.55em; }
+      .langbar{ display:flex; flex-wrap:wrap; gap:6px; margin:2px 2px 8px; }
+      .langbar button{
+        font-family:inherit; font-size:.92rem; padding:6px 12px; min-height:36px;
+        border-radius:999px; border:2px solid var(--line); background:var(--panel);
+        color:var(--ink); cursor:pointer;
+      }
+      .langbar button.on{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; }
     </style>
   </head>
   <body>
     <div class="wrap">
-      <h1>ブロック<ruby>戦国<rt>せんごく</rt></ruby>バトル</h1>
-      <p class="lead">はじめは<ruby>素手<rt>すで</rt></ruby>で何も持っていないよ。木をほって<ruby>素材<rt>そざい</rt></ruby>を集め、<ruby>剣<rt>けん</rt></ruby>を作って強くなり、<ruby>城<rt>しろ</rt></ruby>を守ろう！</p>
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" data-lang="ja" class="on" aria-pressed="true">日本語</button>
+        <button type="button" data-lang="en" aria-pressed="false">English</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文（简体）</button>
+        <button type="button" data-lang="ko" aria-pressed="false">한국어</button>
+        <button type="button" data-lang="es" aria-pressed="false">Español</button>
+        <button type="button" data-lang="fr" aria-pressed="false">Français</button>
+        <button type="button" data-lang="pt" aria-pressed="false">Português</button>
+      </div>
+      <h1 id="titleH">ブロック<ruby>戦国<rt>せんごく</rt></ruby>バトル</h1>
+      <p class="lead" id="leadP">はじめは<ruby>素手<rt>すで</rt></ruby>で何も持っていないよ。木をほって<ruby>素材<rt>そざい</rt></ruby>を集め、<ruby>剣<rt>けん</rt></ruby>を作って強くなり、<ruby>城<rt>しろ</rt></ruby>を守ろう！</p>
 
       <div class="hud">
-        <div class="box">体力 <span class="hearts" id="hearts"></span></div>
-        <div class="box"><ruby>城<rt>しろ</rt></ruby> <span class="castlebar"><i id="castleFill"></i></span> <b id="castleHp"></b></div>
-        <div class="box">ウェーブ <b id="waveNum">-</b></div>
-        <div class="box">たおした<ruby>敵<rt>てき</rt></ruby> <b id="scoreNum">0</b></div>
+        <div class="box"><span id="hudHp">体力</span> <span class="hearts" id="hearts"></span></div>
+        <div class="box"><span id="hudCastle"><ruby>城<rt>しろ</rt></ruby></span> <span class="castlebar"><i id="castleFill"></i></span> <b id="castleHp"></b></div>
+        <div class="box"><span id="hudWave">ウェーブ</span> <b id="waveNum">-</b></div>
+        <div class="box"><span id="hudKills">たおした<ruby>敵<rt>てき</rt></ruby></span> <b id="scoreNum">0</b></div>
       </div>
 
       <div class="stage" id="stage">
         <canvas id="cv" width="960" height="600"></canvas>
         <div class="banner hidden" id="banner"></div>
         <div class="overlay" id="startOverlay">
-          <h2>ブロック戦国バトル</h2>
-          <p>① まずは近くの<strong>木</strong>をタップしよう。歩いて行って、ほってくれるよ。<br>
+          <h2 id="startTitle">ブロック戦国バトル</h2>
+          <p id="startText">① まずは近くの<strong>木</strong>をタップしよう。歩いて行って、ほってくれるよ。<br>
              ② 木が3つ集まったら<strong>木の剣</strong>を作ろう。<br>
              ③ 石 → 鉄 → ダイヤの順に剣を強くしていけるよ。<br>
              ④ 右から来る敵から<strong>お城</strong>を守ろう。大将をたおせば勝ち！<br>
@@ -179,20 +195,20 @@
       <div class="hint" id="hint">スタートボタンを押してね。</div>
 
       <div class="panel">
-        <h2><ruby>素材<rt>そざい</rt></ruby>と クラフト（剣を作る）</h2>
+        <h2 id="panelTitle"><ruby>素材<rt>そざい</rt></ruby>と クラフト（剣を作る）</h2>
         <div class="mats">
-          <span class="mat"><span class="chip wood"></span>木 <b id="mWood">0</b></span>
-          <span class="mat"><span class="chip stone"></span>石 <b id="mStone">0</b></span>
-          <span class="mat"><span class="chip iron"></span>鉄 <b id="mIron">0</b></span>
-          <span class="mat"><span class="chip diamond"></span>ダイヤ <b id="mDiamond">0</b></span>
+          <span class="mat"><span class="chip wood"></span><span id="matWood">木</span> <b id="mWood">0</b></span>
+          <span class="mat"><span class="chip stone"></span><span id="matStone">石</span> <b id="mStone">0</b></span>
+          <span class="mat"><span class="chip iron"></span><span id="matIron">鉄</span> <b id="mIron">0</b></span>
+          <span class="mat"><span class="chip diamond"></span><span id="matDiamond">ダイヤ</span> <b id="mDiamond">0</b></span>
         </div>
         <div class="crafts">
-          <button class="craft" id="cWood">木の剣を作る<span class="cost">木 ×3 が必要</span></button>
-          <button class="craft" id="cStone">石の剣を作る<span class="cost">石 ×3（木の剣のあと）</span></button>
-          <button class="craft" id="cIron">鉄の剣を作る<span class="cost">鉄 ×3（石の剣のあと）</span></button>
-          <button class="craft" id="cDiamond">ダイヤの剣を作る<span class="cost">ダイヤ ×3（鉄の剣のあと）</span></button>
+          <button class="craft" id="cWood"><span class="cname">木の剣を作る</span> <span class="cost">木 ×3 が必要</span></button>
+          <button class="craft" id="cStone"><span class="cname">石の剣を作る</span> <span class="cost">石 ×3（木の剣のあと）</span></button>
+          <button class="craft" id="cIron"><span class="cname">鉄の剣を作る</span> <span class="cost">鉄 ×3（石の剣のあと）</span></button>
+          <button class="craft" id="cDiamond"><span class="cname">ダイヤの剣を作る</span> <span class="cost">ダイヤ ×3（鉄の剣のあと）</span></button>
         </div>
-        <div class="weapon-line">今の武器：<b id="weaponName">素手</b>（こうげき力 <b id="weaponDmg">1</b>）</div>
+        <div class="weapon-line" id="weaponLine">今の武器：<b>素手</b>（こうげき力 <b>1</b>）</div>
       </div>
 
       <div class="controls">
@@ -204,7 +220,7 @@
         </div>
         <button class="atk-btn" id="atkBtn">たたかう<br>／ほる</button>
       </div>
-      <p class="keys-note">画面をタップすると、タップした場所へ歩くよ。木や敵をタップすると、近づいて たたかったり ほったり してくれるよ。パソコンでは 矢印キー／WASD で移動、スペースキーでも「たたかう／ほる」ができるよ。</p>
+      <p class="keys-note" id="keysNote">画面をタップすると、タップした場所へ歩くよ。木や敵をタップすると、近づいて たたかったり ほったり してくれるよ。パソコンでは 矢印キー／WASD で移動、スペースキーでも「たたかう／ほる」ができるよ。</p>
     </div>
 
 <script>
@@ -251,6 +267,310 @@ var touchDir = { up:false, down:false, left:false, right:false };
 var atkHeld = false;
 var tapTarget = null; // { x, y, obj } — walk to the tapped spot / object
 
+/* ---------- languages ---------- */
+var lang = 'ja';
+var LANGS = {
+ja: {
+  title:'ブロック戦国バトル',
+  titleH:'ブロック<ruby>戦国<rt>せんごく</rt></ruby>バトル',
+  lead:'はじめは<ruby>素手<rt>すで</rt></ruby>で何も持っていないよ。木をほって<ruby>素材<rt>そざい</rt></ruby>を集め、<ruby>剣<rt>けん</rt></ruby>を作って強くなり、<ruby>城<rt>しろ</rt></ruby>を守ろう！',
+  hp:'体力', castle:'<ruby>城<rt>しろ</rt></ruby>', wave:'ウェーブ', kills:'たおした<ruby>敵<rt>てき</rt></ruby>',
+  startText:'① まずは近くの<strong>木</strong>をタップしよう。歩いて行って、ほってくれるよ。<br>② 木が3つ集まったら<strong>木の剣</strong>を作ろう。<br>③ 石 → 鉄 → ダイヤの順に剣を強くしていけるよ。<br>④ 右から来る敵から<strong>お城</strong>を守ろう。大将をたおせば勝ち！<br>⑤ 画面をタップするだけで、歩く・たたかう・ほるが全部できるよ。',
+  startBtn:'ゲームスタート', retryBtn:'もう一度あそぶ',
+  hintFirst:'まずは近くの <b>木</b> をタップしよう。歩いて行って、ほってくれるよ。',
+  panelTitle:'<ruby>素材<rt>そざい</rt></ruby>と クラフト（剣を作る）',
+  mats:{ wood:'木', stone:'石', iron:'鉄', diamond:'ダイヤ' },
+  craft:[null,'木の剣を作る','石の剣を作る','鉄の剣を作る','ダイヤの剣を作る'],
+  cost:[null,'木 ×3 が必要','石 ×3（木の剣のあと）','鉄 ×3（石の剣のあと）','ダイヤ ×3（鉄の剣のあと）'],
+  owned:'持っている', atk:'たたかう<br>／ほる',
+  keysNote:'画面をタップすると、タップした場所へ歩くよ。木や敵をタップすると、近づいて たたかったり ほったり してくれるよ。パソコンでは 矢印キー／WASD で移動、スペースキーでも「たたかう／ほる」ができるよ。',
+  ariaUp:'上へ', ariaDown:'下へ', ariaLeft:'左へ', ariaRight:'右へ',
+  weapons:['素手','木の剣','石の剣','鉄の剣','ダイヤの剣'],
+  blocks:{ tree:'木', stone:'石', iron:'鉄鉱石', diamond:'ダイヤ鉱石' },
+  enemies:{ ashigaru:'足軽', samurai:'侍', boss:'大将' },
+  weaponLine:function(n,d){ return '今の武器：<b>'+n+'</b>（こうげき力 <b>'+d+'</b>）'; },
+  hintCollectWood:function(n){ return 'まずは <b>木</b> をほって、木を3つ集めよう。（今 '+n+' / 3）'; },
+  hintCanWood:'<b>木の剣</b> が作れるよ！下のボタンを押してね。',
+  hintCollectStone:function(n){ return '次は <b>石</b> をほって3つ集めよう。（今 '+n+' / 3）石の剣が作れるよ。'; },
+  hintCanStone:'<b>石の剣</b> が作れるよ！石の剣があれば鉄もほれるよ。',
+  hintCollectIron:function(n){ return '灰色に茶色のもようの <b>鉄鉱石</b> をほって、鉄を3つ集めよう。（今 '+n+' / 3）'; },
+  hintCanIron:'<b>鉄の剣</b> が作れるよ！鉄の剣があればダイヤもほれるよ。',
+  hintCollectDiamond:function(n){ return '水色のもようの <b>ダイヤ鉱石</b> をほって、ダイヤを3つ集めよう。（今 '+n+' / 3）'; },
+  hintCanDiamond:'<b>ダイヤの剣</b> が作れるよ！一番強い剣だよ。',
+  hintHasDiamond:'ダイヤの剣を持っているよ。大将をたおして城を守り切ろう！',
+  hintCrafted:function(n,d){ return '<b>'+n+'</b> を作ったよ！こうげき力が '+d+' になったよ。'; },
+  hintNeed:function(b,w){ return '<b>'+b+'</b> は '+w+' がないと ほれないよ！'; },
+  bannerWave:function(n){ return 'ウェーブ '+n; },
+  bannerFinal:'最終ウェーブ！大将が来た！',
+  bannerClear:function(n){ return 'ウェーブ '+n+' クリア！次の敵が来る前に素材を集めよう'; },
+  floaterCrafted:function(n){ return n+' を作った！'; },
+  floaterGet:function(l){ return l+' ゲット！'; },
+  floaterKilled:function(l){ return l+'をたおした！'; },
+  endWinTitle:'勝った！城を守り切ったよ！',
+  endWinText:function(k,w){ return '大将をたおしたよ。たおした敵は <b>'+k+'</b> 人。<br>最後の武器は <b>'+w+'</b> だったよ。すごい！'; },
+  endCastleTitle:'城がやられてしまった…',
+  endCastleText:function(wv,k){ return 'ウェーブ '+wv+' で城が落ちてしまったよ。たおした敵は <b>'+k+'</b> 人。<br>もっと早く剣を強くすると守りやすいよ。'; },
+  endPlayerTitle:'やられてしまった…',
+  endPlayerText:function(wv,k){ return 'ウェーブ '+wv+' で力つきたよ。たおした敵は <b>'+k+'</b> 人。<br>剣を強くしてから戦うと長持ちするよ。'; }
+},
+en: {
+  title:'Block Sengoku Battle', titleH:'Block Sengoku Battle',
+  lead:'You start with bare hands and nothing. Dig trees to gather materials, craft swords to get stronger, and protect the castle!',
+  hp:'Health', castle:'Castle', wave:'Wave', kills:'Enemies beaten',
+  startText:'① First, tap a nearby <strong>tree</strong>. You will walk over and dig it.<br>② When you have 3 wood, craft a <strong>wooden sword</strong>.<br>③ Make your sword stronger in order: stone → iron → diamond.<br>④ Protect the <strong>castle</strong> from enemies coming from the right. Beat the general to win!<br>⑤ Just tap the screen to walk, fight, and dig.',
+  startBtn:'Start game', retryBtn:'Play again',
+  hintFirst:'First, tap a nearby <b>tree</b>. You will walk over and dig it.',
+  panelTitle:'Materials and Crafting (make swords)',
+  mats:{ wood:'Wood', stone:'Stone', iron:'Iron', diamond:'Diamond' },
+  craft:[null,'Make a wooden sword','Make a stone sword','Make an iron sword','Make a diamond sword'],
+  cost:[null,'Need Wood ×3','Stone ×3 (after the wooden sword)','Iron ×3 (after the stone sword)','Diamond ×3 (after the iron sword)'],
+  owned:'you have it', atk:'Fight<br>/ Dig',
+  keysNote:'Tap the screen to walk to that spot. Tap a tree or an enemy and you will go up to it and fight or dig. On a computer, move with the arrow keys / WASD, and use the space key to fight / dig.',
+  ariaUp:'Up', ariaDown:'Down', ariaLeft:'Left', ariaRight:'Right',
+  weapons:['Bare hands','Wooden sword','Stone sword','Iron sword','Diamond sword'],
+  blocks:{ tree:'Wood', stone:'Stone', iron:'Iron ore', diamond:'Diamond ore' },
+  enemies:{ ashigaru:'Foot soldier', samurai:'Samurai', boss:'General' },
+  weaponLine:function(n,d){ return 'Your weapon: <b>'+n+'</b> (attack power <b>'+d+'</b>)'; },
+  hintCollectWood:function(n){ return 'First, dig <b>trees</b> and collect 3 wood. (now '+n+' / 3)'; },
+  hintCanWood:'You can make a <b>wooden sword</b>! Press the button below.',
+  hintCollectStone:function(n){ return 'Next, dig <b>stone</b> and collect 3. (now '+n+' / 3) Then you can make a stone sword.'; },
+  hintCanStone:'You can make a <b>stone sword</b>! With it, you can dig iron too.',
+  hintCollectIron:function(n){ return 'Dig the gray <b>iron ore</b> with brown spots and collect 3 iron. (now '+n+' / 3)'; },
+  hintCanIron:'You can make an <b>iron sword</b>! With it, you can dig diamonds too.',
+  hintCollectDiamond:function(n){ return 'Dig the <b>diamond ore</b> with light-blue spots and collect 3 diamonds. (now '+n+' / 3)'; },
+  hintCanDiamond:'You can make a <b>diamond sword</b>! It is the strongest sword.',
+  hintHasDiamond:'You have the diamond sword. Beat the general and protect the castle!',
+  hintCrafted:function(n,d){ return 'You made the <b>'+n+'</b>! Attack power is now '+d+'.'; },
+  hintNeed:function(b,w){ return 'You need the '+w+' to dig <b>'+b+'</b>!'; },
+  bannerWave:function(n){ return 'Wave '+n; },
+  bannerFinal:'Final wave! The general is here!',
+  bannerClear:function(n){ return 'Wave '+n+' clear! Gather materials before the next enemies come'; },
+  floaterCrafted:function(n){ return 'Made the '+n+'!'; },
+  floaterGet:function(l){ return 'Got '+l+'!'; },
+  floaterKilled:function(l){ return 'Beat the '+l+'!'; },
+  endWinTitle:'You won! You protected the castle!',
+  endWinText:function(k,w){ return 'You beat the general. Enemies beaten: <b>'+k+'</b>.<br>Your final weapon was the <b>'+w+'</b>. Amazing!'; },
+  endCastleTitle:'The castle was taken…',
+  endCastleText:function(wv,k){ return 'The castle fell in wave '+wv+'. Enemies beaten: <b>'+k+'</b>.<br>Making your sword stronger sooner makes it easier to defend.'; },
+  endPlayerTitle:'You were beaten…',
+  endPlayerText:function(wv,k){ return 'You ran out of strength in wave '+wv+'. Enemies beaten: <b>'+k+'</b>.<br>Make your sword stronger before fighting to last longer.'; }
+},
+zh: {
+  title:'方块战国大作战', titleH:'方块战国大作战',
+  lead:'一开始你两手空空，什么都没有。挖树收集材料，做剑变强，保护城堡吧！',
+  hp:'体力', castle:'城堡', wave:'波次', kills:'打败的敌人',
+  startText:'① 先点一下附近的<strong>树</strong>，你会走过去挖它。<br>② 收集到3个木头后，做一把<strong>木剑</strong>。<br>③ 按石 → 铁 → 钻石的顺序把剑变强。<br>④ 保护<strong>城堡</strong>，挡住从右边来的敌人。打败大将就赢了！<br>⑤ 只要点屏幕，就能走路、战斗和挖掘。',
+  startBtn:'开始游戏', retryBtn:'再玩一次',
+  hintFirst:'先点一下附近的<b>树</b>，你会走过去挖它。',
+  panelTitle:'材料和制作（做剑）',
+  mats:{ wood:'木头', stone:'石头', iron:'铁', diamond:'钻石' },
+  craft:[null,'做木剑','做石剑','做铁剑','做钻石剑'],
+  cost:[null,'需要木头 ×3','石头 ×3（做完木剑后）','铁 ×3（做完石剑后）','钻石 ×3（做完铁剑后）'],
+  owned:'已经有了', atk:'战斗<br>／挖掘',
+  keysNote:'点屏幕就会走到那个位置。点树或敌人，就会走过去战斗或挖掘。用电脑时，可以用方向键／WASD移动，用空格键战斗／挖掘。',
+  ariaUp:'向上', ariaDown:'向下', ariaLeft:'向左', ariaRight:'向右',
+  weapons:['空手','木剑','石剑','铁剑','钻石剑'],
+  blocks:{ tree:'木头', stone:'石头', iron:'铁矿石', diamond:'钻石矿石' },
+  enemies:{ ashigaru:'足轻', samurai:'武士', boss:'大将' },
+  weaponLine:function(n,d){ return '现在的武器：<b>'+n+'</b>（攻击力 <b>'+d+'</b>）'; },
+  hintCollectWood:function(n){ return '先挖<b>树</b>，收集3个木头。（现在 '+n+' / 3）'; },
+  hintCanWood:'可以做<b>木剑</b>了！按下面的按钮吧。',
+  hintCollectStone:function(n){ return '接下来挖<b>石头</b>，收集3个。（现在 '+n+' / 3）可以做石剑了。'; },
+  hintCanStone:'可以做<b>石剑</b>了！有了石剑就能挖铁了。',
+  hintCollectIron:function(n){ return '挖灰色带棕色斑点的<b>铁矿石</b>，收集3个铁。（现在 '+n+' / 3）'; },
+  hintCanIron:'可以做<b>铁剑</b>了！有了铁剑就能挖钻石了。',
+  hintCollectDiamond:function(n){ return '挖带浅蓝色斑点的<b>钻石矿石</b>，收集3个钻石。（现在 '+n+' / 3）'; },
+  hintCanDiamond:'可以做<b>钻石剑</b>了！这是最强的剑。',
+  hintHasDiamond:'你已经有钻石剑了。打败大将，守住城堡吧！',
+  hintCrafted:function(n,d){ return '做好了<b>'+n+'</b>！攻击力变成 '+d+' 了。'; },
+  hintNeed:function(b,w){ return '没有'+w+'就挖不了<b>'+b+'</b>！'; },
+  bannerWave:function(n){ return '第 '+n+' 波'; },
+  bannerFinal:'最后一波！大将来啦！',
+  bannerClear:function(n){ return '第 '+n+' 波通过！在下一批敌人来之前收集材料吧'; },
+  floaterCrafted:function(n){ return '做好了'+n+'！'; },
+  floaterGet:function(l){ return '得到'+l+'！'; },
+  floaterKilled:function(l){ return '打败了'+l+'！'; },
+  endWinTitle:'赢啦！守住城堡了！',
+  endWinText:function(k,w){ return '你打败了大将。打败的敌人：<b>'+k+'</b> 个。<br>最后的武器是<b>'+w+'</b>。太厉害了！'; },
+  endCastleTitle:'城堡被攻破了…',
+  endCastleText:function(wv,k){ return '城堡在第 '+wv+' 波被攻破了。打败的敌人：<b>'+k+'</b> 个。<br>早点把剑变强会更容易守住。'; },
+  endPlayerTitle:'你被打败了…',
+  endPlayerText:function(wv,k){ return '你在第 '+wv+' 波没力气了。打败的敌人：<b>'+k+'</b> 个。<br>先把剑变强再战斗，能坚持更久。'; }
+},
+ko: {
+  title:'블록 전국 배틀', titleH:'블록 전국 배틀',
+  lead:'처음에는 맨손으로 아무것도 없어요. 나무를 캐서 재료를 모으고, 검을 만들어 강해져서 성을 지켜요!',
+  hp:'체력', castle:'성', wave:'웨이브', kills:'쓰러뜨린 적',
+  startText:'① 먼저 가까운 <strong>나무</strong>를 눌러 보세요. 걸어가서 캐 줄 거예요.<br>② 나무가 3개 모이면 <strong>나무 검</strong>을 만들어요.<br>③ 돌 → 철 → 다이아몬드 순서로 검을 강하게 만들 수 있어요.<br>④ 오른쪽에서 오는 적으로부터 <strong>성</strong>을 지켜요. 장군을 쓰러뜨리면 승리!<br>⑤ 화면을 누르기만 하면 걷기, 싸우기, 캐기가 전부 돼요.',
+  startBtn:'게임 시작', retryBtn:'다시 놀기',
+  hintFirst:'먼저 가까운 <b>나무</b>를 눌러 보세요. 걸어가서 캐 줄 거예요.',
+  panelTitle:'재료와 만들기 (검 만들기)',
+  mats:{ wood:'나무', stone:'돌', iron:'철', diamond:'다이아몬드' },
+  craft:[null,'나무 검 만들기','돌 검 만들기','철 검 만들기','다이아몬드 검 만들기'],
+  cost:[null,'나무 ×3 필요','돌 ×3 (나무 검 다음)','철 ×3 (돌 검 다음)','다이아몬드 ×3 (철 검 다음)'],
+  owned:'가지고 있어요', atk:'싸우기<br>／캐기',
+  keysNote:'화면을 누르면 그곳으로 걸어가요. 나무나 적을 누르면 다가가서 싸우거나 캐요. 컴퓨터에서는 방향키/WASD로 움직이고, 스페이스바로 싸우기/캐기를 할 수 있어요.',
+  ariaUp:'위로', ariaDown:'아래로', ariaLeft:'왼쪽으로', ariaRight:'오른쪽으로',
+  weapons:['맨손','나무 검','돌 검','철 검','다이아몬드 검'],
+  blocks:{ tree:'나무', stone:'돌', iron:'철광석', diamond:'다이아몬드 광석' },
+  enemies:{ ashigaru:'아시가루', samurai:'사무라이', boss:'장군' },
+  weaponLine:function(n,d){ return '지금 무기: <b>'+n+'</b> (공격력 <b>'+d+'</b>)'; },
+  hintCollectWood:function(n){ return '먼저 <b>나무</b>를 캐서 3개 모아요. (지금 '+n+' / 3)'; },
+  hintCanWood:'<b>나무 검</b>을 만들 수 있어요! 아래 버튼을 눌러요.',
+  hintCollectStone:function(n){ return '다음은 <b>돌</b>을 캐서 3개 모아요. (지금 '+n+' / 3) 돌 검을 만들 수 있어요.'; },
+  hintCanStone:'<b>돌 검</b>을 만들 수 있어요! 돌 검이 있으면 철도 캘 수 있어요.',
+  hintCollectIron:function(n){ return '회색에 갈색 무늬가 있는 <b>철광석</b>을 캐서 철을 3개 모아요. (지금 '+n+' / 3)'; },
+  hintCanIron:'<b>철 검</b>을 만들 수 있어요! 철 검이 있으면 다이아몬드도 캘 수 있어요.',
+  hintCollectDiamond:function(n){ return '하늘색 무늬가 있는 <b>다이아몬드 광석</b>을 캐서 다이아몬드를 3개 모아요. (지금 '+n+' / 3)'; },
+  hintCanDiamond:'<b>다이아몬드 검</b>을 만들 수 있어요! 가장 강한 검이에요.',
+  hintHasDiamond:'다이아몬드 검을 가지고 있어요. 장군을 쓰러뜨리고 성을 끝까지 지켜요!',
+  hintCrafted:function(n,d){ return '<b>'+n+'</b>을 만들었어요! 공격력이 '+d+'이 되었어요.'; },
+  hintNeed:function(b,w){ return '<b>'+b+'</b>은(는) '+w+'이 없으면 캘 수 없어요!'; },
+  bannerWave:function(n){ return '웨이브 '+n; },
+  bannerFinal:'마지막 웨이브! 장군이 왔어요!',
+  bannerClear:function(n){ return '웨이브 '+n+' 클리어! 다음 적이 오기 전에 재료를 모아요'; },
+  floaterCrafted:function(n){ return n+'을 만들었어요!'; },
+  floaterGet:function(l){ return l+' 획득!'; },
+  floaterKilled:function(l){ return l+'을 쓰러뜨렸어요!'; },
+  endWinTitle:'이겼어요! 성을 끝까지 지켰어요!',
+  endWinText:function(k,w){ return '장군을 쓰러뜨렸어요. 쓰러뜨린 적: <b>'+k+'</b>명.<br>마지막 무기는 <b>'+w+'</b>이었어요. 대단해요!'; },
+  endCastleTitle:'성이 무너졌어요…',
+  endCastleText:function(wv,k){ return '웨이브 '+wv+'에서 성이 무너졌어요. 쓰러뜨린 적: <b>'+k+'</b>명.<br>검을 빨리 강하게 만들면 지키기 쉬워요.'; },
+  endPlayerTitle:'쓰러졌어요…',
+  endPlayerText:function(wv,k){ return '웨이브 '+wv+'에서 힘이 다했어요. 쓰러뜨린 적: <b>'+k+'</b>명.<br>검을 강하게 만든 뒤에 싸우면 오래 버틸 수 있어요.'; }
+},
+es: {
+  title:'Batalla Sengoku de Bloques', titleH:'Batalla Sengoku de Bloques',
+  lead:'Empiezas con las manos vacías, sin nada. Cava árboles para juntar materiales, crea espadas para hacerte más fuerte y protege el castillo.',
+  hp:'Salud', castle:'Castillo', wave:'Oleada', kills:'Enemigos vencidos',
+  startText:'① Primero toca un <strong>árbol</strong> cercano. Irás caminando y lo cavarás.<br>② Cuando tengas 3 de madera, crea una <strong>espada de madera</strong>.<br>③ Haz tu espada más fuerte en orden: piedra → hierro → diamante.<br>④ Protege el <strong>castillo</strong> de los enemigos que vienen de la derecha. ¡Vence al general para ganar!<br>⑤ Solo toca la pantalla para caminar, luchar y cavar.',
+  startBtn:'Empezar el juego', retryBtn:'Jugar otra vez',
+  hintFirst:'Primero toca un <b>árbol</b> cercano. Irás caminando y lo cavarás.',
+  panelTitle:'Materiales y creación (hacer espadas)',
+  mats:{ wood:'Madera', stone:'Piedra', iron:'Hierro', diamond:'Diamante' },
+  craft:[null,'Crear espada de madera','Crear espada de piedra','Crear espada de hierro','Crear espada de diamante'],
+  cost:[null,'Necesitas Madera ×3','Piedra ×3 (después de la espada de madera)','Hierro ×3 (después de la espada de piedra)','Diamante ×3 (después de la espada de hierro)'],
+  owned:'ya la tienes', atk:'Luchar<br>/ Cavar',
+  keysNote:'Toca la pantalla para caminar hasta ese lugar. Toca un árbol o un enemigo y te acercarás para luchar o cavar. En la computadora, muévete con las flechas / WASD y usa la barra espaciadora para luchar / cavar.',
+  ariaUp:'Arriba', ariaDown:'Abajo', ariaLeft:'Izquierda', ariaRight:'Derecha',
+  weapons:['Manos vacías','Espada de madera','Espada de piedra','Espada de hierro','Espada de diamante'],
+  blocks:{ tree:'Madera', stone:'Piedra', iron:'Mineral de hierro', diamond:'Mineral de diamante' },
+  enemies:{ ashigaru:'Soldado de a pie', samurai:'Samurái', boss:'General' },
+  weaponLine:function(n,d){ return 'Tu arma: <b>'+n+'</b> (poder de ataque <b>'+d+'</b>)'; },
+  hintCollectWood:function(n){ return 'Primero cava <b>árboles</b> y junta 3 de madera. (ahora '+n+' / 3)'; },
+  hintCanWood:'¡Puedes crear una <b>espada de madera</b>! Pulsa el botón de abajo.',
+  hintCollectStone:function(n){ return 'Luego cava <b>piedra</b> y junta 3. (ahora '+n+' / 3) Así podrás crear la espada de piedra.'; },
+  hintCanStone:'¡Puedes crear una <b>espada de piedra</b>! Con ella también podrás cavar hierro.',
+  hintCollectIron:function(n){ return 'Cava el <b>mineral de hierro</b> gris con manchas marrones y junta 3 de hierro. (ahora '+n+' / 3)'; },
+  hintCanIron:'¡Puedes crear una <b>espada de hierro</b>! Con ella también podrás cavar diamantes.',
+  hintCollectDiamond:function(n){ return 'Cava el <b>mineral de diamante</b> con manchas celestes y junta 3 diamantes. (ahora '+n+' / 3)'; },
+  hintCanDiamond:'¡Puedes crear una <b>espada de diamante</b>! Es la espada más fuerte.',
+  hintHasDiamond:'Tienes la espada de diamante. ¡Vence al general y protege el castillo!',
+  hintCrafted:function(n,d){ return '¡Creaste la <b>'+n+'</b>! Tu poder de ataque ahora es '+d+'.'; },
+  hintNeed:function(b,w){ return '¡Necesitas la '+w+' para cavar <b>'+b+'</b>!'; },
+  bannerWave:function(n){ return 'Oleada '+n; },
+  bannerFinal:'¡Oleada final! ¡Llegó el general!',
+  bannerClear:function(n){ return '¡Oleada '+n+' superada! Junta materiales antes de que vengan los próximos enemigos'; },
+  floaterCrafted:function(n){ return '¡Creaste la '+n+'!'; },
+  floaterGet:function(l){ return '¡Conseguiste '+l+'!'; },
+  floaterKilled:function(l){ return '¡Venciste al '+l+'!'; },
+  endWinTitle:'¡Ganaste! ¡Protegiste el castillo!',
+  endWinText:function(k,w){ return 'Venciste al general. Enemigos vencidos: <b>'+k+'</b>.<br>Tu arma final fue la <b>'+w+'</b>. ¡Increíble!'; },
+  endCastleTitle:'El castillo cayó…',
+  endCastleText:function(wv,k){ return 'El castillo cayó en la oleada '+wv+'. Enemigos vencidos: <b>'+k+'</b>.<br>Si haces tu espada más fuerte antes, es más fácil defenderlo.'; },
+  endPlayerTitle:'Te vencieron…',
+  endPlayerText:function(wv,k){ return 'Te quedaste sin fuerzas en la oleada '+wv+'. Enemigos vencidos: <b>'+k+'</b>.<br>Haz tu espada más fuerte antes de luchar para durar más.'; }
+},
+fr: {
+  title:'Bataille Sengoku en Blocs', titleH:'Bataille Sengoku en Blocs',
+  lead:'Tu commences les mains vides, sans rien. Creuse les arbres pour ramasser des matériaux, fabrique des épées pour devenir plus fort et protège le château !',
+  hp:'Santé', castle:'Château', wave:'Vague', kills:'Ennemis battus',
+  startText:'① D’abord, touche un <strong>arbre</strong> proche. Tu iras à pied le creuser.<br>② Quand tu auras 3 bois, fabrique une <strong>épée en bois</strong>.<br>③ Rends ton épée plus forte dans l’ordre : pierre → fer → diamant.<br>④ Protège le <strong>château</strong> contre les ennemis qui viennent de la droite. Bats le général pour gagner !<br>⑤ Touche simplement l’écran pour marcher, combattre et creuser.',
+  startBtn:'Commencer le jeu', retryBtn:'Rejouer',
+  hintFirst:'D’abord, touche un <b>arbre</b> proche. Tu iras à pied le creuser.',
+  panelTitle:'Matériaux et fabrication (faire des épées)',
+  mats:{ wood:'Bois', stone:'Pierre', iron:'Fer', diamond:'Diamant' },
+  craft:[null,'Fabriquer une épée en bois','Fabriquer une épée en pierre','Fabriquer une épée en fer','Fabriquer une épée en diamant'],
+  cost:[null,'Il faut Bois ×3','Pierre ×3 (après l’épée en bois)','Fer ×3 (après l’épée en pierre)','Diamant ×3 (après l’épée en fer)'],
+  owned:'tu l’as déjà', atk:'Combattre<br>/ Creuser',
+  keysNote:'Touche l’écran pour marcher jusqu’à cet endroit. Touche un arbre ou un ennemi et tu t’approcheras pour combattre ou creuser. Sur un ordinateur, déplace-toi avec les flèches / WASD et utilise la barre espace pour combattre / creuser.',
+  ariaUp:'Haut', ariaDown:'Bas', ariaLeft:'Gauche', ariaRight:'Droite',
+  weapons:['Mains vides','Épée en bois','Épée en pierre','Épée en fer','Épée en diamant'],
+  blocks:{ tree:'Bois', stone:'Pierre', iron:'Minerai de fer', diamond:'Minerai de diamant' },
+  enemies:{ ashigaru:'Fantassin', samurai:'Samouraï', boss:'Général' },
+  weaponLine:function(n,d){ return 'Ton arme : <b>'+n+'</b> (puissance d’attaque <b>'+d+'</b>)'; },
+  hintCollectWood:function(n){ return 'D’abord, creuse des <b>arbres</b> et ramasse 3 bois. (maintenant '+n+' / 3)'; },
+  hintCanWood:'Tu peux fabriquer une <b>épée en bois</b> ! Appuie sur le bouton ci-dessous.',
+  hintCollectStone:function(n){ return 'Ensuite, creuse de la <b>pierre</b> et ramasses-en 3. (maintenant '+n+' / 3) Tu pourras faire une épée en pierre.'; },
+  hintCanStone:'Tu peux fabriquer une <b>épée en pierre</b> ! Avec elle, tu pourras aussi creuser le fer.',
+  hintCollectIron:function(n){ return 'Creuse le <b>minerai de fer</b> gris à taches brunes et ramasse 3 fers. (maintenant '+n+' / 3)'; },
+  hintCanIron:'Tu peux fabriquer une <b>épée en fer</b> ! Avec elle, tu pourras aussi creuser les diamants.',
+  hintCollectDiamond:function(n){ return 'Creuse le <b>minerai de diamant</b> à taches bleu clair et ramasse 3 diamants. (maintenant '+n+' / 3)'; },
+  hintCanDiamond:'Tu peux fabriquer une <b>épée en diamant</b> ! C’est l’épée la plus forte.',
+  hintHasDiamond:'Tu as l’épée en diamant. Bats le général et protège le château jusqu’au bout !',
+  hintCrafted:function(n,d){ return 'Tu as fabriqué l’<b>'+n+'</b> ! Ta puissance d’attaque est maintenant de '+d+'.'; },
+  hintNeed:function(b,w){ return 'Il te faut l’'+w+' pour creuser <b>'+b+'</b> !'; },
+  bannerWave:function(n){ return 'Vague '+n; },
+  bannerFinal:'Vague finale ! Le général est là !',
+  bannerClear:function(n){ return 'Vague '+n+' terminée ! Ramasse des matériaux avant l’arrivée des prochains ennemis'; },
+  floaterCrafted:function(n){ return n+' fabriquée !'; },
+  floaterGet:function(l){ return l+' obtenu !'; },
+  floaterKilled:function(l){ return l+' battu !'; },
+  endWinTitle:'Tu as gagné ! Tu as protégé le château !',
+  endWinText:function(k,w){ return 'Tu as battu le général. Ennemis battus : <b>'+k+'</b>.<br>Ton arme finale était l’<b>'+w+'</b>. Incroyable !'; },
+  endCastleTitle:'Le château est tombé…',
+  endCastleText:function(wv,k){ return 'Le château est tombé à la vague '+wv+'. Ennemis battus : <b>'+k+'</b>.<br>Si tu rends ton épée plus forte plus tôt, c’est plus facile à défendre.'; },
+  endPlayerTitle:'Tu as été battu…',
+  endPlayerText:function(wv,k){ return 'Tu n’avais plus de force à la vague '+wv+'. Ennemis battus : <b>'+k+'</b>.<br>Rends ton épée plus forte avant de combattre pour tenir plus longtemps.'; }
+},
+pt: {
+  title:'Batalha Sengoku de Blocos', titleH:'Batalha Sengoku de Blocos',
+  lead:'Você começa de mãos vazias, sem nada. Cave árvores para juntar materiais, crie espadas para ficar mais forte e proteja o castelo!',
+  hp:'Saúde', castle:'Castelo', wave:'Onda', kills:'Inimigos derrotados',
+  startText:'① Primeiro, toque em uma <strong>árvore</strong> perto de você. Você vai andar até lá e cavar.<br>② Quando tiver 3 madeiras, crie uma <strong>espada de madeira</strong>.<br>③ Deixe sua espada mais forte nesta ordem: pedra → ferro → diamante.<br>④ Proteja o <strong>castelo</strong> dos inimigos que vêm da direita. Derrote o general para vencer!<br>⑤ É só tocar na tela para andar, lutar e cavar.',
+  startBtn:'Começar o jogo', retryBtn:'Jogar de novo',
+  hintFirst:'Primeiro, toque em uma <b>árvore</b> perto de você. Você vai andar até lá e cavar.',
+  panelTitle:'Materiais e criação (fazer espadas)',
+  mats:{ wood:'Madeira', stone:'Pedra', iron:'Ferro', diamond:'Diamante' },
+  craft:[null,'Criar espada de madeira','Criar espada de pedra','Criar espada de ferro','Criar espada de diamante'],
+  cost:[null,'Precisa de Madeira ×3','Pedra ×3 (depois da espada de madeira)','Ferro ×3 (depois da espada de pedra)','Diamante ×3 (depois da espada de ferro)'],
+  owned:'você já tem', atk:'Lutar<br>/ Cavar',
+  keysNote:'Toque na tela para andar até aquele lugar. Toque em uma árvore ou em um inimigo e você vai se aproximar para lutar ou cavar. No computador, mova-se com as setas / WASD e use a barra de espaço para lutar / cavar.',
+  ariaUp:'Para cima', ariaDown:'Para baixo', ariaLeft:'Para a esquerda', ariaRight:'Para a direita',
+  weapons:['Mãos vazias','Espada de madeira','Espada de pedra','Espada de ferro','Espada de diamante'],
+  blocks:{ tree:'Madeira', stone:'Pedra', iron:'Minério de ferro', diamond:'Minério de diamante' },
+  enemies:{ ashigaru:'Soldado de infantaria', samurai:'Samurai', boss:'General' },
+  weaponLine:function(n,d){ return 'Sua arma: <b>'+n+'</b> (poder de ataque <b>'+d+'</b>)'; },
+  hintCollectWood:function(n){ return 'Primeiro cave <b>árvores</b> e junte 3 madeiras. (agora '+n+' / 3)'; },
+  hintCanWood:'Você pode criar uma <b>espada de madeira</b>! Aperte o botão abaixo.',
+  hintCollectStone:function(n){ return 'Depois cave <b>pedra</b> e junte 3. (agora '+n+' / 3) Assim você poderá criar a espada de pedra.'; },
+  hintCanStone:'Você pode criar uma <b>espada de pedra</b>! Com ela, você também poderá cavar ferro.',
+  hintCollectIron:function(n){ return 'Cave o <b>minério de ferro</b> cinza com manchas marrons e junte 3 ferros. (agora '+n+' / 3)'; },
+  hintCanIron:'Você pode criar uma <b>espada de ferro</b>! Com ela, você também poderá cavar diamantes.',
+  hintCollectDiamond:function(n){ return 'Cave o <b>minério de diamante</b> com manchas azul-claras e junte 3 diamantes. (agora '+n+' / 3)'; },
+  hintCanDiamond:'Você pode criar uma <b>espada de diamante</b>! É a espada mais forte.',
+  hintHasDiamond:'Você tem a espada de diamante. Derrote o general e proteja o castelo até o fim!',
+  hintCrafted:function(n,d){ return 'Você criou a <b>'+n+'</b>! Seu poder de ataque agora é '+d+'.'; },
+  hintNeed:function(b,w){ return 'Você precisa da '+w+' para cavar <b>'+b+'</b>!'; },
+  bannerWave:function(n){ return 'Onda '+n; },
+  bannerFinal:'Onda final! O general chegou!',
+  bannerClear:function(n){ return 'Onda '+n+' completa! Junte materiais antes que os próximos inimigos cheguem'; },
+  floaterCrafted:function(n){ return 'Criou a '+n+'!'; },
+  floaterGet:function(l){ return 'Pegou '+l+'!'; },
+  floaterKilled:function(l){ return 'Derrotou o '+l+'!'; },
+  endWinTitle:'Você venceu! Protegeu o castelo!',
+  endWinText:function(k,w){ return 'Você derrotou o general. Inimigos derrotados: <b>'+k+'</b>.<br>Sua arma final foi a <b>'+w+'</b>. Incrível!'; },
+  endCastleTitle:'O castelo caiu…',
+  endCastleText:function(wv,k){ return 'O castelo caiu na onda '+wv+'. Inimigos derrotados: <b>'+k+'</b>.<br>Se deixar sua espada mais forte antes, fica mais fácil defender.'; },
+  endPlayerTitle:'Você foi derrotado…',
+  endPlayerText:function(wv,k){ return 'Você ficou sem forças na onda '+wv+'. Inimigos derrotados: <b>'+k+'</b>.<br>Deixe sua espada mais forte antes de lutar para durar mais.'; }
+}
+};
+function T(){ return LANGS[lang]; }
+var lastEnd = null;
+var bannerFn = null;
+
+
 function reset(){
   player = { x: 210, y: 330, w: 40, h: 56, hp: 20, maxhp: 20, face: 1, atkCd: 0, swing: 0, hurt: 0 };
   inv = { wood:0, stone:0, iron:0, diamond:0 };
@@ -263,7 +583,7 @@ function reset(){
   for (var i=0;i<7;i++) spawnBlock('tree');
   for (var i=0;i<5;i++) spawnBlock('stone');
   updateHUD(); updateCraft();
-  setHint('まずは近くの <b>木</b> をタップしよう。歩いて行って、ほってくれるよ。');
+  setHint(T().hintFirst);
 }
 
 function rand(a,b){ return a + Math.random()*(b-a); }
@@ -315,8 +635,7 @@ function updateHUD(){
   el('mStone').textContent = inv.stone;
   el('mIron').textContent = inv.iron;
   el('mDiamond').textContent = inv.diamond;
-  el('weaponName').textContent = WEAPONS[weaponIdx].name;
-  el('weaponDmg').textContent = WEAPONS[weaponIdx].dmg;
+  el('weaponLine').innerHTML = T().weaponLine(T().weapons[weaponIdx], WEAPONS[weaponIdx].dmg);
 }
 var hintLock = 0;
 function setHint(html, hold){
@@ -325,15 +644,16 @@ function setHint(html, hold){
 }
 function autoHint(){
   if (hintLock > 0) return;
-  if (weaponIdx === 0 && inv.wood < 3) setHint('まずは <b>木</b> をほって、木を3つ集めよう。（今 ' + inv.wood + ' / 3）');
-  else if (weaponIdx === 0) setHint('<b>木の剣</b> が作れるよ！下のボタンを押してね。');
-  else if (weaponIdx === 1 && inv.stone < 3) setHint('次は <b>石</b> をほって3つ集めよう。（今 ' + inv.stone + ' / 3）石の剣が作れるよ。');
-  else if (weaponIdx === 1) setHint('<b>石の剣</b> が作れるよ！石の剣があれば鉄もほれるよ。');
-  else if (weaponIdx === 2 && inv.iron < 3) setHint('灰色に茶色のもようの <b>鉄鉱石</b> をほって、鉄を3つ集めよう。（今 ' + inv.iron + ' / 3）');
-  else if (weaponIdx === 2) setHint('<b>鉄の剣</b> が作れるよ！鉄の剣があればダイヤもほれるよ。');
-  else if (weaponIdx === 3 && inv.diamond < 3) setHint('水色のもようの <b>ダイヤ鉱石</b> をほって、ダイヤを3つ集めよう。（今 ' + inv.diamond + ' / 3）');
-  else if (weaponIdx === 3) setHint('<b>ダイヤの剣</b> が作れるよ！一番強い剣だよ。');
-  else setHint('ダイヤの剣を持っているよ。大将をたおして城を守り切ろう！');
+  var d = T();
+  if (weaponIdx === 0 && inv.wood < 3) setHint(d.hintCollectWood(inv.wood));
+  else if (weaponIdx === 0) setHint(d.hintCanWood);
+  else if (weaponIdx === 1 && inv.stone < 3) setHint(d.hintCollectStone(inv.stone));
+  else if (weaponIdx === 1) setHint(d.hintCanStone);
+  else if (weaponIdx === 2 && inv.iron < 3) setHint(d.hintCollectIron(inv.iron));
+  else if (weaponIdx === 2) setHint(d.hintCanIron);
+  else if (weaponIdx === 3 && inv.diamond < 3) setHint(d.hintCollectDiamond(inv.diamond));
+  else if (weaponIdx === 3) setHint(d.hintCanDiamond);
+  else setHint(d.hintHasDiamond);
 }
 
 /* ---------- crafting ---------- */
@@ -350,7 +670,8 @@ function updateCraft(){
     b.disabled = !canCraft(i);
     b.classList.toggle('owned', weaponIdx >= i);
     b.classList.toggle('now', weaponIdx === i-1 && canCraft(i));
-    if (weaponIdx >= i) b.firstChild.textContent = WEAPONS[i].name + ' ✓ 持っている';
+    b.querySelector('.cname').textContent = weaponIdx >= i ? T().weapons[i] + ' ✓ ' + T().owned : T().craft[i];
+    b.querySelector('.cost').textContent = T().cost[i];
   }
 }
 function craft(i){
@@ -359,8 +680,8 @@ function craft(i){
   for (var k in c) inv[k] -= c[k];
   weaponIdx = i;
   beep(660, .12, 'triangle'); setTimeout(function(){ beep(880,.15,'triangle'); }, 90);
-  floater(player.x, player.y-70, WEAPONS[i].name + ' を作った！', '#ffd54f');
-  setHint('<b>' + WEAPONS[i].name + '</b> を作ったよ！こうげき力が ' + WEAPONS[i].dmg + ' になったよ。', true);
+  floater(player.x, player.y-70, T().floaterCrafted(T().weapons[i]), '#ffd54f');
+  setHint(T().hintCrafted(T().weapons[i], WEAPONS[i].dmg), true);
   updateHUD(); updateCraft();
 }
 craftBtns[1].addEventListener('click', function(){ craft(1); });
@@ -389,7 +710,7 @@ function startWave(){
   }
   spawnTimer = 800;
   waveState = 'spawning';
-  showBanner(wave >= 5 ? '最終ウェーブ！大将が来た！' : 'ウェーブ ' + wave);
+  showBanner(function(){ return wave >= 5 ? T().bannerFinal : T().bannerWave(wave); });
   updateHUD();
 }
 function spawnEnemy(type){
@@ -401,9 +722,10 @@ function spawnEnemy(type){
     atkCd: rand(300,700), hurt:0, walkPhase: Math.random()*6
   });
 }
-function showBanner(text){
+function showBanner(fn){
+  bannerFn = fn;
   var b = el('banner');
-  b.textContent = text; b.classList.remove('hidden');
+  b.textContent = fn(); b.classList.remove('hidden');
   bannerTimer = 2200;
 }
 
@@ -444,7 +766,7 @@ function doAttack(){
     player.face = b.x >= player.x ? 1 : -1;
     var t = BLOCK_TYPES[b.type];
     if (weaponIdx < t.need){
-      setHint('<b>' + t.label + '</b> は ' + WEAPONS[t.need].name + ' がないと ほれないよ！', true);
+      setHint(T().hintNeed(T().blocks[b.type], T().weapons[t.need]), true);
       beep(120, .1, 'sawtooth');
       return;
     }
@@ -453,7 +775,7 @@ function doAttack(){
     beep(b.type==='tree' ? 240 : 200, .06, 'square');
     if (b.hp <= 0){
       inv[t.drop] += 1;
-      floater(b.x, b.y-46, t.label + ' ゲット！', '#c5e1a5');
+      floater(b.x, b.y-46, T().floaterGet(T().blocks[b.type]), '#c5e1a5');
       beep(520, .09, 'triangle');
       blocks.splice(blocks.indexOf(b), 1);
       // keep the field stocked
@@ -473,7 +795,7 @@ function killEnemy(e){
   enemies.splice(enemies.indexOf(e), 1);
   kills++;
   burst(e.x, e.y-24, e.color, 14);
-  floater(e.x, e.y-60, e.label + 'をたおした！', '#ffe082');
+  floater(e.x, e.y-60, T().floaterKilled(T().enemies[e.type]), '#ffe082');
   beep(90, .18, 'sawtooth');
   if (e.type === 'boss'){
     bossAlive = false;
@@ -491,21 +813,28 @@ function hurtPlayer(dmg){
 }
 
 /* ---------- game flow ---------- */
+function renderEnd(){
+  if (!lastEnd) return;
+  var d = T(), t = el('endTitle'), p = el('endText');
+  if (lastEnd.won){
+    t.textContent = d.endWinTitle;
+    p.innerHTML = d.endWinText(kills, d.weapons[weaponIdx]);
+  } else if (lastEnd.why === 'castle'){
+    t.textContent = d.endCastleTitle;
+    p.innerHTML = d.endCastleText(wave, kills);
+  } else {
+    t.textContent = d.endPlayerTitle;
+    p.innerHTML = d.endPlayerText(wave, kills);
+  }
+}
 function gameOver(won, why){
   if (state !== 'playing') return;
   state = 'over';
-  var t = el('endTitle'), p = el('endText');
+  lastEnd = { won: won, why: why };
+  renderEnd();
   if (won){
-    t.textContent = '勝った！城を守り切ったよ！';
-    p.innerHTML = '大将をたおしたよ。たおした敵は <b>' + kills + '</b> 人。<br>最後の武器は <b>' + WEAPONS[weaponIdx].name + '</b> だったよ。すごい！';
     beep(523,.15,'triangle'); setTimeout(function(){beep(659,.15,'triangle');},140);
     setTimeout(function(){beep(784,.25,'triangle');},280);
-  } else if (why === 'castle'){
-    t.textContent = '城がやられてしまった…';
-    p.innerHTML = 'ウェーブ ' + wave + ' で城が落ちてしまったよ。たおした敵は <b>' + kills + '</b> 人。<br>もっと早く剣を強くすると守りやすいよ。';
-  } else {
-    t.textContent = 'やられてしまった…';
-    p.innerHTML = 'ウェーブ ' + wave + ' で力つきたよ。たおした敵は <b>' + kills + '</b> 人。<br>剣を強くしてから戦うと長持ちするよ。';
   }
   el('endOverlay').classList.remove('hidden');
 }
@@ -524,6 +853,49 @@ function startGame(){
 }
 el('startBtn').addEventListener('click', startGame);
 el('retryBtn').addEventListener('click', startGame);
+
+/* ---------- language switching ---------- */
+function applyLang(l){
+  lang = l;
+  var d = T();
+  document.documentElement.lang = (l === 'zh') ? 'zh-CN' : l;
+  document.title = d.title;
+  el('titleH').innerHTML = d.titleH;
+  el('leadP').innerHTML = d.lead;
+  el('hudHp').textContent = d.hp;
+  el('hudCastle').innerHTML = d.castle;
+  el('hudWave').textContent = d.wave;
+  el('hudKills').innerHTML = d.kills;
+  el('startTitle').textContent = d.title;
+  el('startText').innerHTML = d.startText;
+  el('startBtn').textContent = d.startBtn;
+  el('retryBtn').textContent = d.retryBtn;
+  el('panelTitle').innerHTML = d.panelTitle;
+  el('matWood').textContent = d.mats.wood;
+  el('matStone').textContent = d.mats.stone;
+  el('matIron').textContent = d.mats.iron;
+  el('matDiamond').textContent = d.mats.diamond;
+  el('atkBtn').innerHTML = d.atk;
+  el('keysNote').textContent = d.keysNote;
+  document.querySelector('.dpad .up').setAttribute('aria-label', d.ariaUp);
+  document.querySelector('.dpad .down').setAttribute('aria-label', d.ariaDown);
+  document.querySelector('.dpad .left').setAttribute('aria-label', d.ariaLeft);
+  document.querySelector('.dpad .right').setAttribute('aria-label', d.ariaRight);
+  var btns = document.querySelectorAll('.langbar button');
+  btns.forEach(function(b){
+    var on = b.getAttribute('data-lang') === l;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  updateHUD(); updateCraft();
+  if (bannerFn && !el('banner').classList.contains('hidden')) el('banner').textContent = bannerFn();
+  if (state === 'ready') setHint(d.hintFirst);
+  else if (state === 'over') renderEnd();
+  else { hintLock = 0; autoHint(); }
+}
+document.querySelectorAll('.langbar button').forEach(function(b){
+  b.addEventListener('click', function(){ applyLang(b.getAttribute('data-lang')); });
+});
 
 /* ---------- input ---------- */
 document.addEventListener('keydown', function(ev){
@@ -599,7 +971,7 @@ cv.addEventListener('pointerdown', function(ev){
 /* ---------- update ---------- */
 function update(dt){
   var ms = dt * 1000;
-  if (bannerTimer > 0){ bannerTimer -= ms; if (bannerTimer <= 0) el('banner').classList.add('hidden'); }
+  if (bannerTimer > 0){ bannerTimer -= ms; if (bannerTimer <= 0){ el('banner').classList.add('hidden'); bannerFn = null; } }
   if (hintLock > 0) hintLock -= ms;
 
   // movement
@@ -657,7 +1029,7 @@ function update(dt){
   } else if (waveState === 'fighting'){
     if (!enemies.length && state === 'playing'){
       waveState = 'between'; spawnTimer = 3500;
-      if (wave >= 1 && wave < 5) showBanner('ウェーブ ' + wave + ' クリア！次の敵が来る前に素材を集めよう');
+      if (wave >= 1 && wave < 5){ var clearedWave = wave; showBanner(function(){ return T().bannerClear(clearedWave); }); }
       // bonus: a heart back between waves (up to full)
       if (player.hp < player.maxhp){ player.hp = Math.min(player.maxhp, player.hp + 2); updateHUD(); }
       autoHint();
@@ -894,6 +1266,7 @@ function loop(now){
 
 // draw one static frame behind the start overlay
 reset();
+applyLang('ja');
 draw();
 })();
 </script>

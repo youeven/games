@@ -60,6 +60,32 @@
       }
       ruby rt { font-size: 0.55em; }
 
+      /* 言語ボタン（一番上） */
+      .lang-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .lang-btn {
+        border: 2px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+        border-radius: 999px;
+        font: inherit;
+        font-weight: 700;
+        font-size: 0.85rem;
+        padding: 5px 12px;
+        min-height: 36px;
+        cursor: pointer;
+      }
+      .lang-btn:active { transform: translateY(1px); }
+      .lang-btn.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+      }
+
       /* スコア表示 */
       .hud {
         display: flex;
@@ -294,35 +320,44 @@
   </head>
   <body>
     <div class="wrap">
-      <h1><ruby>桜島<rt>さくらじま</rt></ruby>の<ruby>灰<rt>はい</rt></ruby>をよけるゲーム</h1>
-      <p class="sub">空からふってくる火山灰をよけて、長く生きのびよう。たまに落ちてくる桜島こみかんは、取るとボーナスだよ。</p>
+      <div class="lang-bar" id="langBar" role="group" aria-label="Language">
+        <button class="lang-btn active" type="button" data-lang="ja" lang="ja">日本語</button>
+        <button class="lang-btn" type="button" data-lang="en" lang="en">English</button>
+        <button class="lang-btn" type="button" data-lang="zh" lang="zh-Hans">中文</button>
+        <button class="lang-btn" type="button" data-lang="ko" lang="ko">한국어</button>
+        <button class="lang-btn" type="button" data-lang="es" lang="es">Español</button>
+        <button class="lang-btn" type="button" data-lang="fr" lang="fr">Français</button>
+        <button class="lang-btn" type="button" data-lang="pt" lang="pt">Português</button>
+      </div>
+      <h1 id="titleText"><ruby>桜島<rt>さくらじま</rt></ruby>の<ruby>灰<rt>はい</rt></ruby>をよけるゲーム</h1>
+      <p class="sub" id="subText">空からふってくる火山灰をよけて、長く生きのびよう。たまに落ちてくる桜島こみかんは、取るとボーナスだよ。</p>
 
       <div class="hud" aria-live="polite">
-        <div class="box"><span class="label">スコア</span><span class="num" id="score">0</span></div>
-        <div class="box"><span class="label">ベスト</span><span class="num" id="best">0</span></div>
-        <div class="box"><span class="label">たいりょく</span><span class="hearts" id="hearts">♥♥♥</span></div>
+        <div class="box"><span class="label" id="scoreLabel">スコア</span><span class="num" id="score">0</span></div>
+        <div class="box"><span class="label" id="bestLabel">ベスト</span><span class="num" id="best">0</span></div>
+        <div class="box"><span class="label" id="livesLabel">たいりょく</span><span class="hearts" id="hearts">♥♥♥</span></div>
         <div class="spacer"></div>
         <button class="tool-btn" id="pauseBtn" type="button">とめる</button>
         <button class="tool-btn" id="soundBtn" type="button">音：オン</button>
       </div>
 
-      <div class="champion-bar" aria-live="polite">🏆 チャンピオン記録 <span class="champion-value" id="championScore">－</span>点</div>
+      <div class="champion-bar" aria-live="polite"><span class="champion-label">🏆 チャンピオン記録</span> <span class="champion-value" id="championScore">－</span><span class="champion-suffix">点</span></div>
 
       <div class="stage" id="stage">
         <canvas id="game" width="840" height="1120" aria-label="桜島の灰をよけるゲーム画面"></canvas>
         <div class="wind-banner" id="windBanner">つよい かぜ！</div>
 
         <div class="overlay" id="startOverlay">
-          <h2>灰がふってきた！</h2>
-          <div class="champion-line">🏆 チャンピオン記録 <span class="champion-value">－</span>点</div>
-          <p>左右にうごいて、灰をよけよう。<br />灰に3回当たるとおわりだよ。</p>
+          <h2 id="startTitle">灰がふってきた！</h2>
+          <div class="champion-line"><span class="champion-label">🏆 チャンピオン記録</span> <span class="champion-value">－</span><span class="champion-suffix">点</span></div>
+          <p id="startText">左右にうごいて、灰をよけよう。<br />灰に3回当たるとおわりだよ。</p>
           <button class="big-btn" id="startBtn" type="button">▶ スタート</button>
         </div>
 
         <div class="overlay" id="overOverlay" hidden>
-          <h2>灰まみれ…！</h2>
-          <div class="final-score"><span id="finalScore">0</span>点</div>
-          <div class="champion-line">🏆 チャンピオン記録 <span class="champion-value">－</span>点</div>
+          <h2 id="overTitle">灰まみれ…！</h2>
+          <div class="final-score"><span id="finalScore">0</span><span class="points-suffix">点</span></div>
+          <div class="champion-line"><span class="champion-label">🏆 チャンピオン記録</span> <span class="champion-value">－</span><span class="champion-suffix">点</span></div>
           <div class="champion-msg" id="championMsg"></div>
           <div class="record" id="recordMsg"></div>
           <p id="overComment">よくがんばったね。</p>
@@ -330,8 +365,8 @@
         </div>
 
         <div class="overlay" id="pauseOverlay" hidden>
-          <h2>ちょっと休けい</h2>
-          <p>つづけるには、下のボタンを押してね。</p>
+          <h2 id="pauseTitle">ちょっと休けい</h2>
+          <p id="pauseText">つづけるには、下のボタンを押してね。</p>
           <button class="big-btn" id="resumeBtn" type="button">つづける</button>
         </div>
       </div>
@@ -342,8 +377,8 @@
       </div>
 
       <section class="howto">
-        <h2>あそび方</h2>
-        <ul>
+        <h2 id="howtoTitle">あそび方</h2>
+        <ul id="howtoList">
           <li>パソコン：<kbd>←</kbd> <kbd>→</kbd> キー（または <kbd>A</kbd> <kbd>D</kbd>）でうごく</li>
           <li>スマホ・タブレット：画面を指でなぞるか、下の ◀ ▶ ボタンを長押し</li>
           <li><span class="dot ash"></span>灰をよけると <strong>10点</strong>。当たると たいりょくが1つへるよ</li>
@@ -353,7 +388,7 @@
         </ul>
       </section>
 
-      <p class="fact">ほんものの桜島は、今もよく噴火して灰をふらせている活火山だよ。鹿児島の人たちは、灰がふる日は傘をさしたり、洗たく物を部屋にほしたりして工夫しているんだって。</p>
+      <p class="fact" id="factText">ほんものの桜島は、今もよく噴火して灰をふらせている活火山だよ。鹿児島の人たちは、灰がふる日は傘をさしたり、洗たく物を部屋にほしたりして工夫しているんだって。</p>
     </div>
 
     <script>
@@ -377,6 +412,281 @@
         var recordMsgEl = document.getElementById("recordMsg");
         var overCommentEl = document.getElementById("overComment");
         var championMsgEl = document.getElementById("championMsg");
+
+        // ===== 言語（画面の一番上のボタンで切り替え） =====
+        var STRINGS = {
+          ja: {
+            htmlLang: "ja", title: "桜島の灰をよけるゲーム",
+            h1: "<ruby>桜島<rt>さくらじま</rt></ruby>の<ruby>灰<rt>はい</rt></ruby>をよけるゲーム",
+            sub: "空からふってくる火山灰をよけて、長く生きのびよう。たまに落ちてくる桜島こみかんは、取るとボーナスだよ。",
+            score: "スコア", best: "ベスト", lives: "たいりょく", pause: "とめる",
+            soundOn: "音：オン", soundOff: "音：オフ",
+            champion: "🏆 チャンピオン記録", championSuffix: "点", pointsSuffix: "点",
+            wind: "つよい かぜ！",
+            startTitle: "灰がふってきた！",
+            startText: "左右にうごいて、灰をよけよう。<br>灰に3回当たるとおわりだよ。",
+            startBtn: "▶ スタート",
+            overTitle: "灰まみれ…！", retryBtn: "もう一度あそぶ",
+            pauseTitle: "ちょっと休けい", pauseText: "つづけるには、下のボタンを押してね。", resumeBtn: "つづける",
+            leftLabel: "左へうごく", rightLabel: "右へうごく", canvasLabel: "桜島の灰をよけるゲーム画面",
+            howtoTitle: "あそび方",
+            howto: [
+              "パソコン：<kbd>←</kbd> <kbd>→</kbd> キー（または <kbd>A</kbd> <kbd>D</kbd>）でうごく",
+              "スマホ・タブレット：画面を指でなぞるか、下の ◀ ▶ ボタンを長押し",
+              "<span class='dot ash'></span>灰をよけると <strong>10点</strong>。当たると たいりょくが1つへるよ",
+              "<span class='dot mikan'></span>桜島こみかんを取ると <strong>30点</strong>ボーナス",
+              "時間がたつほど、灰は速く・多くなるよ。かぜで横にながされることもあるよ",
+              "🏆 チャンピオン記録より高い点を取ると、君が新しいチャンピオンになるよ。記録はみんなで同じものが見えるよ"
+            ],
+            fact: "ほんものの桜島は、今もよく噴火して灰をふらせている活火山だよ。鹿児島の人たちは、灰がふる日は傘をさしたり、洗たく物を部屋にほしたりして工夫しているんだって。",
+            record: "★ 新記録だよ！ ★", championNew: "🏆 新記録！君がチャンピオンだよ",
+            over500: "すごい！灰よけ名人だね。",
+            over250: "よくがんばったね。あと少しで名人だよ。",
+            over100: "いい調子！かぜの向きを見ると、もっとよけられるよ。",
+            over0: "灰は横にも流れるよ。よく見て動いてみよう。"
+          },
+          en: {
+            htmlLang: "en", title: "Dodge the Sakurajima Ash Game",
+            h1: "Dodge the Sakurajima Ash",
+            sub: "Dodge the volcanic ash falling from the sky and survive as long as you can. Catch a Sakurajima mini mandarin when one falls for a bonus!",
+            score: "Score", best: "Best", lives: "Health", pause: "Pause",
+            soundOn: "Sound: On", soundOff: "Sound: Off",
+            champion: "🏆 Champion record", championSuffix: " pts", pointsSuffix: " pts",
+            wind: "Strong wind!",
+            startTitle: "Ash is falling!",
+            startText: "Move left and right to dodge the ash.<br>Get hit 3 times and it's over.",
+            startBtn: "▶ Start",
+            overTitle: "Covered in ash…!", retryBtn: "Play again",
+            pauseTitle: "Taking a break", pauseText: "Press the button below to keep going.", resumeBtn: "Keep going",
+            leftLabel: "Move left", rightLabel: "Move right", canvasLabel: "Dodge the Sakurajima Ash game screen",
+            howtoTitle: "How to play",
+            howto: [
+              "Computer: move with the <kbd>←</kbd> <kbd>→</kbd> keys (or <kbd>A</kbd> <kbd>D</kbd>)",
+              "Phone or tablet: drag your finger on the screen, or hold the ◀ ▶ buttons below",
+              "<span class='dot ash'></span>Dodge ash for <strong>10 points</strong>. Getting hit costs 1 health",
+              "<span class='dot mikan'></span>Catch a Sakurajima mini mandarin for a <strong>30-point</strong> bonus",
+              "The longer you play, the faster and thicker the ash falls. Wind can blow it sideways, too",
+              "🏆 Beat the champion record and you become the new champion. Everyone sees the same record"
+            ],
+            fact: "Real Sakurajima is an active volcano that still erupts often and drops ash. People in Kagoshima carry umbrellas on ashy days and dry their laundry indoors.",
+            record: "★ New record! ★", championNew: "🏆 New record! You are the champion",
+            over500: "Amazing! You are a master at dodging ash.",
+            over250: "Well done. Just a little more and you will be a master.",
+            over100: "Good going! Watch the wind direction to dodge even better.",
+            over0: "Ash drifts sideways, too. Watch closely and keep moving."
+          },
+          zh: {
+            htmlLang: "zh-Hans", title: "避开樱岛火山灰游戏",
+            h1: "避开樱岛火山灰",
+            sub: "躲开从天上掉下来的火山灰，尽量活得久一点。偶尔掉下来的樱岛小橘子，接到就有奖励哦。",
+            score: "分数", best: "最高分", lives: "体力", pause: "暂停",
+            soundOn: "声音：开", soundOff: "声音：关",
+            champion: "🏆 冠军纪录", championSuffix: "分", pointsSuffix: "分",
+            wind: "强风来了！",
+            startTitle: "火山灰掉下来了！",
+            startText: "左右移动，躲开火山灰。<br>被砸中3次就结束了。",
+            startBtn: "▶ 开始",
+            overTitle: "满身都是灰…！", retryBtn: "再玩一次",
+            pauseTitle: "休息一下", pauseText: "按下面的按钮继续。", resumeBtn: "继续",
+            leftLabel: "向左移动", rightLabel: "向右移动", canvasLabel: "避开樱岛火山灰游戏画面",
+            howtoTitle: "玩法",
+            howto: [
+              "电脑：用 <kbd>←</kbd> <kbd>→</kbd> 键（或 <kbd>A</kbd> <kbd>D</kbd>）移动",
+              "手机/平板：用手指在屏幕上滑动，或长按下面的 ◀ ▶ 按钮",
+              "<span class='dot ash'></span>躲开火山灰得 <strong>10分</strong>。被砸中体力减1",
+              "<span class='dot mikan'></span>接到樱岛小橘子得 <strong>30分</strong>奖励",
+              "时间越久，火山灰掉得越快、越多。风还会把灰吹向旁边",
+              "🏆 超过冠军纪录，你就是新冠军。大家看到的纪录都一样"
+            ],
+            fact: "真正的樱岛现在也经常喷发、掉火山灰，是一座活火山。听说鹿儿岛的人在下灰的日子会打伞，还会把洗好的衣服晾在屋里。",
+            record: "★ 新纪录！ ★", championNew: "🏆 新纪录！你就是冠军",
+            over500: "太厉害了！你是躲灰高手。",
+            over250: "做得很好。再差一点就是高手了。",
+            over100: "状态不错！看好风向，能躲得更好。",
+            over0: "火山灰也会横着飘。仔细看，动起来试试吧。"
+          },
+          ko: {
+            htmlLang: "ko", title: "사쿠라지마 재 피하기 게임",
+            h1: "사쿠라지마 재 피하기",
+            sub: "하늘에서 떨어지는 화산재를 피해서 오래 살아남아 봐. 가끔 떨어지는 사쿠라지마 작은 귤을 받으면 보너스야.",
+            score: "점수", best: "최고", lives: "체력", pause: "멈추기",
+            soundOn: "소리: 켜짐", soundOff: "소리: 꺼짐",
+            champion: "🏆 챔피언 기록", championSuffix: "점", pointsSuffix: "점",
+            wind: "강한 바람!",
+            startTitle: "재가 떨어진다!",
+            startText: "좌우로 움직여서 재를 피해 봐.<br>3번 맞으면 끝이야.",
+            startBtn: "▶ 시작",
+            overTitle: "재투성이…!", retryBtn: "다시 놀기",
+            pauseTitle: "잠깐 쉬는 중", pauseText: "계속하려면 아래 버튼을 눌러 줘.", resumeBtn: "계속하기",
+            leftLabel: "왼쪽으로 움직이기", rightLabel: "오른쪽으로 움직이기", canvasLabel: "사쿠라지마 재 피하기 게임 화면",
+            howtoTitle: "노는 방법",
+            howto: [
+              "컴퓨터: <kbd>←</kbd> <kbd>→</kbd> 키(또는 <kbd>A</kbd> <kbd>D</kbd>)로 움직여",
+              "스마트폰·태블릿: 화면을 손가락으로 쓸거나, 아래 ◀ ▶ 버튼을 길게 눌러",
+              "<span class='dot ash'></span>재를 피하면 <strong>10점</strong>. 맞으면 체력이 1 줄어",
+              "<span class='dot mikan'></span>사쿠라지마 작은 귤을 받으면 <strong>30점</strong> 보너스",
+              "시간이 지날수록 재는 더 빠르고 많아져. 바람에 옆으로 날릴 때도 있어",
+              "🏆 챔피언 기록보다 높은 점수를 받으면 네가 새 챔피언이야. 기록은 모두 같은 걸 봐"
+            ],
+            fact: "진짜 사쿠라지마는 지금도 자주 분화해서 재를 떨어뜨리는 활화산이야. 가고시마 사람들은 재가 떨어지는 날에는 우산을 쓰거나, 빨래를 방 안에 널어 말린대.",
+            record: "★ 신기록이야! ★", championNew: "🏆 신기록! 네가 챔피언이야",
+            over500: "대단해! 재 피하기 명인이네.",
+            over250: "잘했어. 조금만 더 하면 명인이야.",
+            over100: "좋은 흐름이야! 바람 방향을 보면 더 잘 피할 수 있어.",
+            over0: "재는 옆으로도 흘러. 잘 보고 움직여 봐."
+          },
+          es: {
+            htmlLang: "es", title: "Juego de esquivar la ceniza del Sakurajima",
+            h1: "Esquiva la ceniza del Sakurajima",
+            sub: "Esquiva la ceniza volcánica que cae del cielo y sobrevive todo lo que puedas. Si atrapas una mandarina pequeña de Sakurajima, ¡tienes un bonus!",
+            score: "Puntos", best: "Récord", lives: "Vida", pause: "Pausa",
+            soundOn: "Sonido: sí", soundOff: "Sonido: no",
+            champion: "🏆 Récord del campeón", championSuffix: " puntos", pointsSuffix: " puntos",
+            wind: "¡Viento fuerte!",
+            startTitle: "¡Está cayendo ceniza!",
+            startText: "Muévete a izquierda y derecha para esquivar la ceniza.<br>Si te da 3 veces, se acaba.",
+            startBtn: "▶ Empezar",
+            overTitle: "¡Cubierto de ceniza…!", retryBtn: "Jugar otra vez",
+            pauseTitle: "Un descansito", pauseText: "Pulsa el botón de abajo para seguir.", resumeBtn: "Seguir",
+            leftLabel: "Moverse a la izquierda", rightLabel: "Moverse a la derecha", canvasLabel: "Pantalla del juego de esquivar la ceniza del Sakurajima",
+            howtoTitle: "Cómo jugar",
+            howto: [
+              "Ordenador: muévete con las teclas <kbd>←</kbd> <kbd>→</kbd> (o <kbd>A</kbd> <kbd>D</kbd>)",
+              "Móvil o tableta: desliza el dedo por la pantalla o mantén pulsados los botones ◀ ▶ de abajo",
+              "<span class='dot ash'></span>Esquivar la ceniza da <strong>10 puntos</strong>. Si te da, pierdes 1 de vida",
+              "<span class='dot mikan'></span>Atrapar una mandarina pequeña de Sakurajima da <strong>30 puntos</strong> de bonus",
+              "Cuanto más tiempo pasa, la ceniza cae más rápido y en mayor cantidad. El viento también puede empujarla de lado",
+              "🏆 Si superas el récord del campeón, serás el nuevo campeón. Todos ven el mismo récord"
+            ],
+            fact: "El Sakurajima de verdad es un volcán activo que todavía entra en erupción a menudo y suelta ceniza. En Kagoshima, cuando cae ceniza, la gente usa paraguas y tiende la ropa dentro de casa.",
+            record: "★ ¡Nuevo récord! ★", championNew: "🏆 ¡Nuevo récord! Eres el campeón",
+            over500: "¡Increíble! Eres un experto esquivando ceniza.",
+            over250: "¡Muy bien! Te falta poco para ser un experto.",
+            over100: "¡Vas bien! Si miras la dirección del viento, esquivarás mejor.",
+            over0: "La ceniza también se mueve de lado. Mira bien e inténtalo otra vez."
+          },
+          fr: {
+            htmlLang: "fr", title: "Jeu : évite les cendres du Sakurajima",
+            h1: "Évite les cendres du Sakurajima",
+            sub: "Évite les cendres volcaniques qui tombent du ciel et survis le plus longtemps possible. Attrape une petite mandarine de Sakurajima quand il en tombe une : c'est un bonus !",
+            score: "Score", best: "Record", lives: "Vie", pause: "Pause",
+            soundOn: "Son : oui", soundOff: "Son : non",
+            champion: "🏆 Record du champion", championSuffix: " points", pointsSuffix: " points",
+            wind: "Vent fort !",
+            startTitle: "Les cendres tombent !",
+            startText: "Bouge à gauche et à droite pour éviter les cendres.<br>Si tu es touché 3 fois, c'est fini.",
+            startBtn: "▶ Commencer",
+            overTitle: "Plein de cendres… !", retryBtn: "Rejouer",
+            pauseTitle: "Petite pause", pauseText: "Appuie sur le bouton ci-dessous pour continuer.", resumeBtn: "Continuer",
+            leftLabel: "Aller à gauche", rightLabel: "Aller à droite", canvasLabel: "Écran du jeu : évite les cendres du Sakurajima",
+            howtoTitle: "Comment jouer",
+            howto: [
+              "Ordinateur : bouge avec les touches <kbd>←</kbd> <kbd>→</kbd> (ou <kbd>A</kbd> <kbd>D</kbd>)",
+              "Téléphone ou tablette : fais glisser ton doigt sur l'écran, ou maintiens les boutons ◀ ▶ ci-dessous",
+              "<span class='dot ash'></span>Éviter les cendres donne <strong>10 points</strong>. Si tu es touché, tu perds 1 vie",
+              "<span class='dot mikan'></span>Attraper une petite mandarine de Sakurajima donne <strong>30 points</strong> de bonus",
+              "Plus le temps passe, plus les cendres tombent vite et nombreuses. Le vent peut aussi les pousser sur le côté",
+              "🏆 Si tu bats le record du champion, tu deviens le nouveau champion. Tout le monde voit le même record"
+            ],
+            fact: "Le vrai Sakurajima est un volcan actif qui entre encore souvent en éruption et fait tomber des cendres. À Kagoshima, les jours de cendres, les gens prennent un parapluie et font sécher leur linge à l'intérieur.",
+            record: "★ Nouveau record ! ★", championNew: "🏆 Nouveau record ! Tu es le champion",
+            over500: "Incroyable ! Tu es un champion pour éviter les cendres.",
+            over250: "Bien joué ! Encore un peu et tu seras un expert.",
+            over100: "Bon début ! Regarde la direction du vent pour mieux éviter.",
+            over0: "Les cendres bougent aussi sur le côté. Regarde bien et bouge."
+          },
+          pt: {
+            htmlLang: "pt", title: "Jogo de desviar das cinzas do Sakurajima",
+            h1: "Desvia-te das cinzas do Sakurajima",
+            sub: "Desvia-te das cinzas vulcânicas que caem do céu e sobrevive o máximo que conseguires. Se apanhares uma tangerina pequena de Sakurajima, ganhas um bónus!",
+            score: "Pontos", best: "Recorde", lives: "Vida", pause: "Pausa",
+            soundOn: "Som: ligado", soundOff: "Som: desligado",
+            champion: "🏆 Recorde do campeão", championSuffix: " pontos", pointsSuffix: " pontos",
+            wind: "Vento forte!",
+            startTitle: "Está a cair cinza!",
+            startText: "Move-te para a esquerda e para a direita para te desviares das cinzas.<br>Se fores atingido 3 vezes, acaba.",
+            startBtn: "▶ Começar",
+            overTitle: "Coberto de cinzas…!", retryBtn: "Jogar outra vez",
+            pauseTitle: "Uma pequena pausa", pauseText: "Carrega no botão abaixo para continuar.", resumeBtn: "Continuar",
+            leftLabel: "Mover para a esquerda", rightLabel: "Mover para a direita", canvasLabel: "Ecrã do jogo de desviar das cinzas do Sakurajima",
+            howtoTitle: "Como jogar",
+            howto: [
+              "Computador: move-te com as teclas <kbd>←</kbd> <kbd>→</kbd> (ou <kbd>A</kbd> <kbd>D</kbd>)",
+              "Telemóvel ou tablet: desliza o dedo no ecrã ou mantém premidos os botões ◀ ▶ abaixo",
+              "<span class='dot ash'></span>Desviares-te das cinzas dá <strong>10 pontos</strong>. Se fores atingido, perdes 1 de vida",
+              "<span class='dot mikan'></span>Apanhar uma tangerina pequena de Sakurajima dá <strong>30 pontos</strong> de bónus",
+              "Quanto mais tempo passa, mais rápido e em maior quantidade caem as cinzas. O vento também as pode empurrar para o lado",
+              "🏆 Se bateres o recorde do campeão, passas a ser o novo campeão. Todos veem o mesmo recorde"
+            ],
+            fact: "O Sakurajima verdadeiro é um vulcão ativo que ainda entra em erupção muitas vezes e faz cair cinzas. Em Kagoshima, nos dias de cinza, as pessoas usam guarda-chuva e secam a roupa dentro de casa.",
+            record: "★ Novo recorde! ★", championNew: "🏆 Novo recorde! És o campeão",
+            over500: "Incrível! És um mestre a desviar-te das cinzas.",
+            over250: "Muito bem! Falta pouco para seres um mestre.",
+            over100: "Bom ritmo! Se olhares para a direção do vento, desvias-te melhor.",
+            over0: "As cinzas também se movem para o lado. Olha bem e mexe-te."
+          }
+        };
+        var currentLang = "ja";
+        var championMsgOn = false;
+        var recordOn = false;
+        var overTier = null;
+        function t(key) { return STRINGS[currentLang][key]; }
+        function setChampionMsg() {
+          championMsgOn = true;
+          if (championMsgEl) championMsgEl.textContent = t("championNew");
+        }
+        function refreshDynamicText() {
+          if (championMsgEl) championMsgEl.textContent = championMsgOn ? t("championNew") : "";
+          recordMsgEl.textContent = recordOn ? t("record") : "";
+          if (overTier !== null) overCommentEl.textContent = t("over" + overTier);
+          if (typeof wind !== "undefined" && wind && wind.active) {
+            windBanner.textContent = wind.dir > 0 ? t("wind") + " →" : "← " + t("wind");
+          } else {
+            windBanner.textContent = t("wind");
+          }
+          var sb = document.getElementById("soundBtn");
+          if (sb && typeof soundOn !== "undefined") sb.textContent = soundOn ? t("soundOn") : t("soundOff");
+        }
+        function applyLang(lang) {
+          if (!STRINGS[lang]) lang = "ja";
+          currentLang = lang;
+          var d = STRINGS[lang];
+          document.documentElement.lang = d.htmlLang;
+          document.title = d.title;
+          document.getElementById("titleText").innerHTML = d.h1;
+          document.getElementById("subText").textContent = d.sub;
+          document.getElementById("scoreLabel").textContent = d.score;
+          document.getElementById("bestLabel").textContent = d.best;
+          document.getElementById("livesLabel").textContent = d.lives;
+          document.getElementById("pauseBtn").textContent = d.pause;
+          document.getElementById("startTitle").textContent = d.startTitle;
+          document.getElementById("startText").innerHTML = d.startText;
+          document.getElementById("startBtn").textContent = d.startBtn;
+          document.getElementById("overTitle").textContent = d.overTitle;
+          document.getElementById("retryBtn").textContent = d.retryBtn;
+          document.getElementById("pauseTitle").textContent = d.pauseTitle;
+          document.getElementById("pauseText").textContent = d.pauseText;
+          document.getElementById("resumeBtn").textContent = d.resumeBtn;
+          document.getElementById("howtoTitle").textContent = d.howtoTitle;
+          document.getElementById("howtoList").innerHTML = d.howto.map(function (item) { return "<li>" + item + "</li>"; }).join("");
+          document.getElementById("factText").textContent = d.fact;
+          canvas.setAttribute("aria-label", d.canvasLabel);
+          document.getElementById("leftBtn").setAttribute("aria-label", d.leftLabel);
+          document.getElementById("rightBtn").setAttribute("aria-label", d.rightLabel);
+          var labels = document.querySelectorAll(".champion-label");
+          for (var i = 0; i < labels.length; i++) labels[i].textContent = d.champion;
+          var suffixes = document.querySelectorAll(".champion-suffix");
+          for (var j = 0; j < suffixes.length; j++) suffixes[j].textContent = d.championSuffix;
+          var points = document.querySelectorAll(".points-suffix");
+          for (var k = 0; k < points.length; k++) points[k].textContent = d.pointsSuffix;
+          var btns = document.querySelectorAll(".lang-btn");
+          for (var m = 0; m < btns.length; m++) {
+            var isActive = btns[m].getAttribute("data-lang") === lang;
+            btns[m].classList.toggle("active", isActive);
+            btns[m].setAttribute("aria-pressed", isActive ? "true" : "false");
+          }
+          refreshDynamicText();
+        }
 
         // ===== チャンピオン記録（みんなで共有） =====
         var CHAMPION_GET_URL = "https://countapi.mileshilliard.com/api/v1/get/sakurajima-hai-yokeru-champion-2026";
@@ -450,16 +760,16 @@
                 if (data && typeof data.value === "number") v = data.value;
                 championValue = v;
                 updateChampionDisplay();
-                if (championMsgEl) championMsgEl.textContent = "🏆 新記録！君がチャンピオンだよ";
+                setChampionMsg();
               })
               .catch(function () {
                 // 更新できなくても、画面上では新記録として見せる（次に開いたとき読み直す）
                 championValue = newScore;
                 updateChampionDisplay();
-                if (championMsgEl) championMsgEl.textContent = "🏆 新記録！君がチャンピオンだよ";
+                setChampionMsg();
               });
           } catch (e) {
-            if (championMsgEl) championMsgEl.textContent = "🏆 新記録！君がチャンピオンだよ";
+            setChampionMsg();
           }
         }
 
@@ -598,7 +908,7 @@
               wind.active = true;
               wind.dir = Math.random() < 0.5 ? -1 : 1;
               wind.dur = 2.6 + Math.random() * 1.2;
-              windBanner.textContent = wind.dir > 0 ? "つよい かぜ！ →" : "← つよい かぜ！";
+              windBanner.textContent = wind.dir > 0 ? t("wind") + " →" : "← " + t("wind");
               windBanner.classList.add("show");
             }
           } else {
@@ -704,21 +1014,24 @@
           if (isRecord) best = score;
           updateHud();
           finalScoreEl.textContent = score;
+          championMsgOn = false;
           if (championMsgEl) championMsgEl.textContent = "";
           // チャンピオン記録より高ければ、みんなの記録を更新する
           if (score > 0) {
             if (championValue !== null && score > championValue) {
-              if (championMsgEl) championMsgEl.textContent = "🏆 新記録！君がチャンピオンだよ";
+              setChampionMsg();
               tryUpdateChampion(score);
             } else if (championValue === null) {
               tryUpdateChampion(score);
             }
           }
-          recordMsgEl.textContent = isRecord && score > 0 ? "★ 新記録だよ！ ★" : "";
-          if (score >= 500) overCommentEl.textContent = "すごい！灰よけ名人だね。";
-          else if (score >= 250) overCommentEl.textContent = "よくがんばったね。あと少しで名人だよ。";
-          else if (score >= 100) overCommentEl.textContent = "いい調子！かぜの向きを見ると、もっとよけられるよ。";
-          else overCommentEl.textContent = "灰は横にも流れるよ。よく見て動いてみよう。";
+          recordOn = isRecord && score > 0;
+          recordMsgEl.textContent = recordOn ? t("record") : "";
+          if (score >= 500) overTier = 500;
+          else if (score >= 250) overTier = 250;
+          else if (score >= 100) overTier = 100;
+          else overTier = 0;
+          overCommentEl.textContent = t("over" + overTier);
           sndOver();
           overOverlay.hidden = false;
         }
@@ -1006,6 +1319,9 @@
           ensureAudio();
           countPlay(); // スタートのたびに遊ばれた回数を +1（裏側だけ）
           resetGame();
+          championMsgOn = false;
+          recordOn = false;
+          overTier = null;
           if (championMsgEl) championMsgEl.textContent = "";
           state = "playing";
           startOverlay.hidden = true;
@@ -1033,7 +1349,7 @@
         });
         document.getElementById("soundBtn").addEventListener("click", function () {
           soundOn = !soundOn;
-          this.textContent = soundOn ? "音：オン" : "音：オフ";
+          this.textContent = soundOn ? t("soundOn") : t("soundOff");
           if (soundOn) { ensureAudio(); beep(880, 0.08, "sine", 0.1, 0); }
         });
 
@@ -1088,6 +1404,17 @@
         }
         bindHold("leftBtn", "left");
         bindHold("rightBtn", "right");
+
+        // 言語ボタン
+        var langBtns = document.querySelectorAll(".lang-btn");
+        for (var li = 0; li < langBtns.length; li++) {
+          (function (btn) {
+            btn.addEventListener("click", function () {
+              applyLang(btn.getAttribute("data-lang"));
+            });
+          })(langBtns[li]);
+        }
+        applyLang("ja");
       })();
     </script>
   </body>

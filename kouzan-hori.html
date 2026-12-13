@@ -53,6 +53,15 @@
         -webkit-user-select: none;
       }
       ruby rt { font-size: .52em; font-weight: 400; }
+      .langbar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 2px 0 12px; }
+      .langbtn {
+        font-family: inherit; font-size: 14.5px; font-weight: 800;
+        color: var(--ink); background: var(--card);
+        border: 2px solid var(--card-line); border-bottom: 3px solid var(--card-line);
+        border-radius: 999px; padding: 7px 13px; min-height: 40px; cursor: pointer;
+      }
+      .langbtn:active { transform: translateY(1px); border-bottom-width: 2px; }
+      .langbtn.selected { background: var(--accent); border-color: var(--accent-dark); color: #fff; }
       .wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px 40px; }
 
       h1 {
@@ -384,44 +393,53 @@
   </head>
   <body>
     <div class="wrap">
-      <h1>⛏️ <ruby>鉱山<rt>こうざん</rt></ruby>掘りゲーム</h1>
-      <p class="sub">山をタップして掘ろう！ 1つの山は 60<ruby>秒<rt>びょう</rt></ruby>。<ruby>時間<rt>じかん</rt></ruby>が終わったら 次の山へ進めるよ。進むほど 山は かたくなるけど、レアな<ruby>鉱物<rt>こうぶつ</rt></ruby>も 増えるよ！</p>
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" class="langbtn selected" data-lang="ja" aria-pressed="true">日本語</button>
+        <button type="button" class="langbtn" data-lang="en" aria-pressed="false">English</button>
+        <button type="button" class="langbtn" data-lang="zh" aria-pressed="false">中文</button>
+        <button type="button" class="langbtn" data-lang="ko" aria-pressed="false">한국어</button>
+        <button type="button" class="langbtn" data-lang="es" aria-pressed="false">Español</button>
+        <button type="button" class="langbtn" data-lang="fr" aria-pressed="false">Français</button>
+        <button type="button" class="langbtn" data-lang="pt" aria-pressed="false">Português</button>
+      </div>
+      <h1 id="titleH1">⛏️ <ruby>鉱山<rt>こうざん</rt></ruby>掘りゲーム</h1>
+      <p class="sub" id="subText">山をタップして掘ろう！ 1つの山は 60<ruby>秒<rt>びょう</rt></ruby>。<ruby>時間<rt>じかん</rt></ruby>が終わったら 次の山へ進めるよ。進むほど 山は かたくなるけど、レアな<ruby>鉱物<rt>こうぶつ</rt></ruby>も 増えるよ！</p>
 
       <div class="mountain-banner" id="mountainBanner">⛰️ 第1の山<span class="m-diff" id="mountainDiff"></span></div>
 
       <div class="status">
         <div class="stat">
-          <div class="label">スコア（<ruby>点数<rt>てんすう</rt></ruby>）</div>
+          <div class="label" id="scoreLabel">スコア（<ruby>点数<rt>てんすう</rt></ruby>）</div>
           <div class="value" id="scoreVal">0</div>
         </div>
         <div class="stat">
-          <div class="label">🪙 コイン</div>
+          <div class="label" id="coinLabel">🪙 コイン</div>
           <div class="value" id="coinVal">0</div>
         </div>
         <div class="stat">
-          <div class="label">のこり<ruby>時間<rt>じかん</rt></ruby></div>
-          <div class="value"><span id="timeVal">60</span><span style="font-size:16px"> 秒</span></div>
+          <div class="label" id="timeLabel">のこり<ruby>時間<rt>じかん</rt></ruby></div>
+          <div class="value"><span id="timeVal">60</span><span style="font-size:16px" id="secUnit"> 秒</span></div>
         </div>
         <div class="stat">
-          <div class="label"><ruby>深<rt>ふか</rt></ruby>さ</div>
+          <div class="label" id="depthLabel"><ruby>深<rt>ふか</rt></ruby>さ</div>
           <div class="value"><span id="depthVal">0</span><span style="font-size:16px"> m</span></div>
         </div>
         <div class="stat champion">
-          <div class="label">🏆 チャンピオン<ruby>記録<rt>きろく</rt></ruby></div>
-          <div class="value"><span id="champVal">…</span><span style="font-size:15px"> 点</span></div>
+          <div class="label" id="champLabel">🏆 チャンピオン<ruby>記録<rt>きろく</rt></ruby></div>
+          <div class="value"><span id="champVal">…</span><span style="font-size:15px" id="champUnit"> 点</span></div>
         </div>
       </div>
       <div class="timerbar" id="timerBar"><div id="timerFill"></div></div>
 
       <div class="materials-panel" id="materialsPanel">
-        <div class="materials-title">🧺 持っている<ruby>資材<rt>しざい</rt></ruby>（家づくり用）</div>
+        <div class="materials-title" id="materialsTitle">🧺 持っている<ruby>資材<rt>しざい</rt></ruby>（家づくり用）</div>
         <div class="materials-grid">
-          <div class="mat-item"><div class="mat-emoji">🪵</div><div class="mat-name"><ruby>木材<rt>もくざい</rt></ruby></div><div class="mat-count">× <span id="matWood">0</span></div></div>
-          <div class="mat-item"><div class="mat-emoji">🪨</div><div class="mat-name"><ruby>石材<rt>せきざい</rt></ruby></div><div class="mat-count">× <span id="matStone">0</span></div></div>
-          <div class="mat-item"><div class="mat-emoji">🔩</div><div class="mat-name"><ruby>鉄材<rt>てつざい</rt></ruby></div><div class="mat-count">× <span id="matIron">0</span></div></div>
-          <div class="mat-item"><div class="mat-emoji">🪟</div><div class="mat-name">ガラス</div><div class="mat-count">× <span id="matGlass">0</span></div></div>
+          <div class="mat-item"><div class="mat-emoji">🪵</div><div class="mat-name" id="matNameWood"><ruby>木材<rt>もくざい</rt></ruby></div><div class="mat-count">× <span id="matWood">0</span></div></div>
+          <div class="mat-item"><div class="mat-emoji">🪨</div><div class="mat-name" id="matNameStone"><ruby>石材<rt>せきざい</rt></ruby></div><div class="mat-count">× <span id="matStone">0</span></div></div>
+          <div class="mat-item"><div class="mat-emoji">🔩</div><div class="mat-name" id="matNameIron"><ruby>鉄材<rt>てつざい</rt></ruby></div><div class="mat-count">× <span id="matIron">0</span></div></div>
+          <div class="mat-item"><div class="mat-emoji">🪟</div><div class="mat-name" id="matNameGlass">ガラス</div><div class="mat-count">× <span id="matGlass">0</span></div></div>
         </div>
-        <div style="font-size:13px; color:var(--ink-soft); text-align:center; margin-top:8px; line-height:1.5">石を掘ると石材、鉄を掘ると鉄材が たまるよ。木材とガラスは 下のお店で買おう。</div>
+        <div id="materialsNote" style="font-size:13px; color:var(--ink-soft); text-align:center; margin-top:8px; line-height:1.5">石を掘ると石材、鉄を掘ると鉄材が たまるよ。木材とガラスは 下のお店で買おう。</div>
       </div>
 
       <div class="scene" id="scene">
@@ -468,7 +486,7 @@
               <path d="M160 214 l10 8 l-6 10"/>
               <path d="M238 214 l8 10"/>
             </g>
-            <text x="185" y="200" text-anchor="middle" font-size="13" font-weight="800" fill="#33373c">岩石ゾーン</text>
+            <text id="rockZoneText" x="185" y="200" text-anchor="middle" font-size="13" font-weight="800" fill="#33373c">岩石ゾーン</text>
           </g>
           <g id="holes"></g>
           <!-- ground -->
@@ -499,7 +517,7 @@
       </div>
 
       <div class="upgrade" id="upgradePanel">
-        <div class="up-head">⛏️ ツルハシ：<span id="pickName">木のツルハシ</span> <span class="up-lv" id="pickLv">Lv.1</span></div>
+        <div class="up-head"><span id="pickLabel">⛏️ ツルハシ：</span><span id="pickName">木のツルハシ</span> <span class="up-lv" id="pickLv">Lv.1</span></div>
         <div class="up-effect" id="pickEffect">1回で 1個 掘れるよ</div>
         <div class="up-next" id="pickNext"></div>
         <button class="upbtn" id="upgradeBtn" disabled>強くする</button>
@@ -507,34 +525,34 @@
       </div>
 
       <div class="house-panel" id="housePanel">
-        <div class="up-head">🏠 君の家：<span id="houseName">テント</span> <span class="up-lv" id="houseLv">Lv.1</span></div>
+        <div class="up-head"><span id="houseLabel">🏠 君の家：</span><span id="houseName">テント</span> <span class="up-lv" id="houseLv">Lv.1</span></div>
         <div class="house-art" id="houseArt"></div>
-        <div class="up-effect">家は <ruby>資材<rt>しざい</rt></ruby>を集めて、自分で<ruby>設計<rt>せっけい</rt></ruby>して建てるよ。大変だけど、できたらすごいよ！掘った<ruby>鉱物<rt>こうぶつ</rt></ruby>は 家の<ruby>飾<rt>かざ</rt></ruby>り<ruby>棚<rt>だな</rt></ruby>にも 並ぶよ。</div>
+        <div class="up-effect" id="houseDesc">家は <ruby>資材<rt>しざい</rt></ruby>を集めて、自分で<ruby>設計<rt>せっけい</rt></ruby>して建てるよ。大変だけど、できたらすごいよ！掘った<ruby>鉱物<rt>こうぶつ</rt></ruby>は 家の<ruby>飾<rt>かざ</rt></ruby>り<ruby>棚<rt>だな</rt></ruby>にも 並ぶよ。</div>
 
         <div class="design-box">
-          <h3>✏️ 自分で設計しよう</h3>
+          <h3 id="designTitle">✏️ 自分で設計しよう</h3>
           <div class="design-row">
-            <span class="d-label">屋根の形</span>
+            <span class="d-label" id="roofLabel">屋根の形</span>
             <button class="choice-btn" id="roofTriBtn" type="button">🔺 三角屋根</button>
             <button class="choice-btn" id="roofFlatBtn" type="button">⬛ 平らな屋根</button>
           </div>
           <div class="design-row">
-            <span class="d-label">壁の色</span>
+            <span class="d-label" id="wallLabel">壁の色</span>
             <button class="color-btn" id="color0Btn" type="button" style="background:#fdf3dd" aria-label="クリーム色の壁"></button>
             <button class="color-btn" id="color1Btn" type="button" style="background:#cfe8ff" aria-label="みずいろの壁"></button>
             <button class="color-btn" id="color2Btn" type="button" style="background:#ffd6dd" aria-label="ももいろの壁"></button>
             <span id="colorName" style="font-weight:800; font-size:14px">クリーム</span>
           </div>
-          <div style="font-size:13px; color:var(--ink-soft)">選ぶと 上の家の絵が すぐ変わるよ。建てたあとも 変えられるよ。</div>
+          <div id="designNote" style="font-size:13px; color:var(--ink-soft)">選ぶと 上の家の絵が すぐ変わるよ。建てたあとも 変えられるよ。</div>
         </div>
 
         <div class="shop-box">
-          <h3>🛒 資材ショップ（コインで買う）</h3>
-          <div class="shop-row"><div><span class="s-label">🪵 木材</span> <span class="s-price">1個 2コイン</span></div><div class="buy-btns"><button class="buy-btn" data-buy="wood" data-n="1">+1 買う</button><button class="buy-btn" data-buy="wood" data-n="5">+5 買う</button></div></div>
-          <div class="shop-row"><div><span class="s-label">🪨 石材</span> <span class="s-price">1個 2コイン ／ 掘っても手に入る</span></div><div class="buy-btns"><button class="buy-btn" data-buy="stoneMat" data-n="1">+1 買う</button><button class="buy-btn" data-buy="stoneMat" data-n="5">+5 買う</button></div></div>
-          <div class="shop-row"><div><span class="s-label">🔩 鉄材</span> <span class="s-price">1個 5コイン ／ 掘っても手に入る</span></div><div class="buy-btns"><button class="buy-btn" data-buy="ironMat" data-n="1">+1 買う</button><button class="buy-btn" data-buy="ironMat" data-n="5">+5 買う</button></div></div>
-          <div class="shop-row"><div><span class="s-label">🪟 ガラス</span> <span class="s-price">1個 6コイン</span></div><div class="buy-btns"><button class="buy-btn" data-buy="glass" data-n="1">+1 買う</button><button class="buy-btn" data-buy="glass" data-n="5">+5 買う</button></div></div>
-          <div style="font-size:13px; color:var(--ink-soft); margin-top:6px">コインが足りないときは、もっと掘って売ろう。</div>
+          <h3 id="shopTitle">🛒 資材ショップ（コインで買う）</h3>
+          <div class="shop-row"><div><span class="s-label" id="shopWood">🪵 木材</span> <span class="s-price" id="priceWood">1個 2コイン</span></div><div class="buy-btns"><button class="buy-btn" data-buy="wood" data-n="1">+1 買う</button><button class="buy-btn" data-buy="wood" data-n="5">+5 買う</button></div></div>
+          <div class="shop-row"><div><span class="s-label" id="shopStoneMat">🪨 石材</span> <span class="s-price" id="priceStoneMat">1個 2コイン ／ 掘っても手に入る</span></div><div class="buy-btns"><button class="buy-btn" data-buy="stoneMat" data-n="1">+1 買う</button><button class="buy-btn" data-buy="stoneMat" data-n="5">+5 買う</button></div></div>
+          <div class="shop-row"><div><span class="s-label" id="shopIronMat">🔩 鉄材</span> <span class="s-price" id="priceIronMat">1個 5コイン ／ 掘っても手に入る</span></div><div class="buy-btns"><button class="buy-btn" data-buy="ironMat" data-n="1">+1 買う</button><button class="buy-btn" data-buy="ironMat" data-n="5">+5 買う</button></div></div>
+          <div class="shop-row"><div><span class="s-label" id="shopGlass">🪟 ガラス</span> <span class="s-price" id="priceGlass">1個 6コイン</span></div><div class="buy-btns"><button class="buy-btn" data-buy="glass" data-n="1">+1 買う</button><button class="buy-btn" data-buy="glass" data-n="5">+5 買う</button></div></div>
+          <div id="shopNote" style="font-size:13px; color:var(--ink-soft); margin-top:6px">コインが足りないときは、もっと掘って売ろう。</div>
         </div>
 
         <div class="up-next" id="houseNext"></div>
@@ -545,18 +563,18 @@
         </div>
       </div>
 
-      <h2>🗃️ コレクション</h2>
+      <h2 id="collectionTitle">🗃️ コレクション</h2>
       <div class="collection" id="collection"></div>
 
-      <p class="foot">お金は小さな数字だよ：石1コイン、石炭5コイン、ダイヤモンドでも500コインが最大だよ。レアな<ruby>鉱物<rt>こうぶつ</rt></ruby>ほど高いよ。ダイヤモンドは <ruby>伝説級<rt>でんせつきゅう</rt></ruby>！</p>
+      <p class="foot" id="footText">お金は小さな数字だよ：石1コイン、石炭5コイン、ダイヤモンドでも500コインが最大だよ。レアな<ruby>鉱物<rt>こうぶつ</rt></ruby>ほど高いよ。ダイヤモンドは <ruby>伝説級<rt>でんせつきゅう</rt></ruby>！</p>
     </div>
 
     <!-- result -->
     <div class="overlay" id="overlay">
       <div class="result-card">
-        <h2><ruby>時間<rt>じかん</rt></ruby>切れ！</h2>
+        <h2 id="resultTitle"><ruby>時間<rt>じかん</rt></ruby>切れ！</h2>
         <div class="newrecord" id="newRecord">🎉 新<ruby>記録<rt>きろく</rt></ruby>！ 君がチャンピオンだよ！</div>
-        <div class="final-score"><span id="finalScore">0</span><span style="font-size:20px"> 点</span></div>
+        <div class="final-score"><span id="finalScore">0</span><span style="font-size:20px" id="scoreUnit"> 点</span></div>
         <div id="finalDepth" style="font-size:16px; color:var(--ink-soft)"></div>
         <div class="result-list" id="resultList"></div>
         <div class="next-info" id="nextInfo"></div>
@@ -576,9 +594,9 @@
         <h2 id="roomTitle">🏠 君の家</h2>
         <div class="house-art" id="roomArt" style="width:min(340px,88%)"></div>
         <div class="room" id="roomBox">
-          <div class="shelf-title">✨ 特別展示（レアな宝物）</div>
+          <div class="shelf-title" id="specialTitle">✨ 特別展示（レアな宝物）</div>
           <div class="spot-row" id="spotRow"></div>
-          <div class="shelf-title">🗃️ 飾り棚</div>
+          <div class="shelf-title" id="shelfTitle">🗃️ 飾り棚</div>
           <div class="shelf" id="shelfBox"></div>
         </div>
         <div class="next-info" id="roomNote"></div>
@@ -589,6 +607,34 @@
     </div>
 
     <script>
+      // ---------- languages （言語切り替え） ----------
+      var LANG = "ja";
+      var I18N = {"ja": {"titleHtml": "⛏️ <ruby>鉱山<rt>こうざん</rt></ruby>掘りゲーム", "titlePlain": "鉱山掘りゲーム", "sub": "山をタップして掘ろう！ 1つの山は 60<ruby>秒<rt>びょう</rt></ruby>。<ruby>時間<rt>じかん</rt></ruby>が終わったら 次の山へ進めるよ。進むほど 山は かたくなるけど、レアな<ruby>鉱物<rt>こうぶつ</rt></ruby>も 増えるよ！", "mountain": "⛰️ 第{m}の山", "mountainDiff": "岩石ゾーンは {d}mから ／ レアの出やすさ ×{r}", "mountainHard": " ／ 岩も かたくなっているよ", "scoreLabel": "スコア（<ruby>点数<rt>てんすう</rt></ruby>）", "coinLabel": "🪙 コイン", "timeLabel": "のこり<ruby>時間<rt>じかん</rt></ruby>", "secUnit": " 秒", "depthLabel": "<ruby>深<rt>ふか</rt></ruby>さ", "champLabel": "🏆 チャンピオン<ruby>記録<rt>きろく</rt></ruby>", "pointsUnit": " 点", "materialsTitle": "🧺 持っている<ruby>資材<rt>しざい</rt></ruby>（家づくり用）", "materialsNote": "石を掘ると石材、鉄を掘ると鉄材が たまるよ。木材とガラスは 下のお店で買おう。", "rockZone": "岩石ゾーン", "digAria": "山を掘る", "hintStart": "「スタート」を押してね", "hintPlaying": "第{m}の山！ 山をタップして掘ろう！", "hintThanks": "おつかれさま！", "start": "▶ スタート", "startPlaying": "掘っているよ…（第{m}の山）", "pickLabel": "⛏️ ツルハシ：", "pickEffect": "1回で {n} 個 掘れるよ（今の深さ：{tier}）", "rockFull": "　岩石ゾーンは 金やダイヤが いっぱい！", "rockNeed": "　岩石は 金のツルハシ（Lv.3）以上でないと 掘れないよ", "pickStrongest": "🎉 ツルハシは もう最強だよ！", "strongestBtn": "最強！", "pickNext": "次は「{name}」：1回で {n} 個掘れて、レアも出やすくなるよ", "upgradeBtn": "🪙 {price} コインで 強くする", "upNote": "掘った<ruby>鉱物<rt>こうぶつ</rt></ruby>は 自動でコインになるよ（石1・石炭5・鉄15・銅25・水晶60・銀100・金250・ダイヤ500）。石は石材、鉄は鉄材にもなるよ。コインとツルハシとコレクションと家と資材は 次の山にも 持ち越せるよ。今の山（第{m}の山）は <ruby>深<rt>ふか</rt></ruby>さ{d}mから むき出しの<ruby>岩石<rt>がんせき</rt></ruby>ゾーン：<ruby>金<rt>きん</rt></ruby>のツルハシ（Lv.3）以上でないと 掘れないけど、<ruby>金<rt>きん</rt></ruby>やダイヤモンドが たくさん <ruby>眠<rt>ねむ</rt></ruby>っているよ。", "houseLabel": "🏠 君の家：", "houseDesc": "家は <ruby>資材<rt>しざい</rt></ruby>を集めて、自分で<ruby>設計<rt>せっけい</rt></ruby>して建てるよ。大変だけど、できたらすごいよ！掘った<ruby>鉱物<rt>こうぶつ</rt></ruby>は 家の<ruby>飾<rt>かざ</rt></ruby>り<ruby>棚<rt>だな</rt></ruby>にも 並ぶよ。", "designTitle": "✏️ 自分で設計しよう", "roofLabel": "屋根の形", "roofTri": "🔺 三角屋根", "roofFlat": "⬛ 平らな屋根", "roofTriPlain": "三角屋根", "roofFlatPlain": "平らな屋根", "wallLabel": "壁の色", "wallAria": "{name}色の壁", "designNote": "選ぶと 上の家の絵が すぐ変わるよ。建てたあとも 変えられるよ。", "shopTitle": "🛒 資材ショップ（コインで買う）", "shopPrice": "1個 {p}コイン", "shopDig": " ／ 掘っても手に入る", "buy": "買う", "shopNote": "コインが足りないときは、もっと掘って売ろう。", "houseView": "🏠 家を見る（飾り棚）", "collectionTitle": "🗃️ コレクション", "foot": "お金は小さな数字だよ：石1コイン、石炭5コイン、ダイヤモンドでも500コインが最大だよ。レアな<ruby>鉱物<rt>こうぶつ</rt></ruby>ほど高いよ。ダイヤモンドは <ruby>伝説級<rt>でんせつきゅう</rt></ruby>！", "resultTitle": "<ruby>時間<rt>じかん</rt></ruby>切れ！", "newRecord": "🎉 新<ruby>記録<rt>きろく</rt></ruby>！ 君がチャンピオンだよ！", "restart": "🔄 最初から やり直す（第1の山・コイン0）", "nextMountain": "⛰️ 次の山へ進む（第{m}の山）", "specialTitle": "✨ 特別展示（レアな宝物）", "shelfTitle": "🗃️ 飾り棚", "back": "↩️ もどる", "tierShallow": "浅い", "tierSomewhat": "やや深い", "tierDeep": "深い", "tierRock": "岩石ゾーン", "unknown": "？？？", "notFoundYet": "まだ見つけていない", "countItems": "× {n} 個", "pts": "{n}点", "popupPts": "+{n}点！", "popupExtra": " ほか {n} 個", "cannotDig": "ここは掘れないよ", "rockTooHard": "カチッ！ かたい岩石… 今のツルハシでは掘れない", "rockBreaking": "ガチッ！ 岩石をくだいている… あと {n} 回", "hardRock": "カチッ！ かたい岩… あと {n} 回 たたいて", "dugCount": "第{m}の山　掘った回数：{n} 回　深さ：{d}m（{tier}）", "houseDone": "🎉 家は もう博物館！ 自分で設計して建てたね、すごい！", "museumDone": "博物館 完成！", "houseNext": "次は「{name}」を建てよう。資材が全部そろったら建てられるよ（大変だよ！）。今の設計：<b>{roof} ／ {wall}の壁</b>", "reqLeft": " あと{n}", "buildBtn": "🔨 資材で「{name}」を建てる！", "notEnough": "🔨 まだ資材が足りないよ", "roomTitle": "🏠 君の家：{name}（{roof}・{wall}）", "specialLabel": "✨ 特別展示 ✨", "notHaveYet": "まだ持っていない", "emptySlot": "空き枠", "roomNote": "集めた種類：{kinds} / {total} 種類　家：{house}（{roof}・{wall}）　資材 木材×{wood} 石材×{stone} 鉄材×{iron} ガラス×{glass}（山を進んでも 家と資材とコレクションは そのまま残るよ）", "finalDepth": "第{m}の山で 深さ {d}m まで掘ったよ（ツルハシ：{pick}／家：{house}）", "nothingDug": "何も掘れなかった…", "nextInfo": "🪙 コイン {coins} と ツルハシと コレクションと 家と資材（木材×{wood} 石材×{stone} 鉄材×{iron} ガラス×{glass}）は 次の山にも 持ち越せるよ。<br>次の山（第{m}の山）は 岩石ゾーンが {d}mから出て、岩も かたくなるけど、レアが もっと出やすくなるよ！"}, "en": {"titleHtml": "⛏️ Mining Game", "titlePlain": "Mining Game", "sub": "Tap the mountain to dig! Each mountain lasts 60 seconds. When time runs out, you can move to the next mountain. The farther you go, the harder the mountain gets — but rare minerals appear more often!", "mountain": "⛰️ Mountain {m}", "mountainDiff": "Rock zone from {d} m ／ Rare finds ×{r}", "mountainHard": " ／ The rock is harder too", "scoreLabel": "Score (points)", "coinLabel": "🪙 Coins", "timeLabel": "Time left", "secUnit": " sec", "depthLabel": "Depth", "champLabel": "🏆 Champion record", "pointsUnit": " pts", "materialsTitle": "🧺 Your materials (for building your house)", "materialsNote": "Digging stone gives you stone, and digging iron gives you iron. Buy wood and glass at the shop below.", "rockZone": "Rock zone", "digAria": "Dig the mountain", "hintStart": "Press “Start”", "hintPlaying": "Mountain {m}! Tap the mountain to dig!", "hintThanks": "Great job!", "start": "▶ Start", "startPlaying": "Digging… (Mountain {m})", "pickLabel": "⛏️ Pickaxe: ", "pickEffect": "Digs {n} at a time (depth now: {tier})", "rockFull": "　The rock zone is full of gold and diamonds!", "rockNeed": "　You need the Golden Pickaxe (Lv.3) or better to dig the rock", "pickStrongest": "🎉 Your pickaxe is already the strongest!", "strongestBtn": "Strongest!", "pickNext": "Next: “{name}” — digs {n} at a time and finds rare minerals more easily", "upgradeBtn": "🪙 Make it stronger for {price} coins", "upNote": "Minerals you dig turn into coins automatically (stone 1, coal 5, iron 15, copper 25, crystal 60, silver 100, gold 250, diamond 500). Stone also becomes stone material, and iron becomes iron material. Your coins, pickaxe, collection, house and materials carry over to the next mountain. On this mountain (Mountain {m}), the bare rock zone starts at {d} m: you need the Golden Pickaxe (Lv.3) or better to dig it, but lots of gold and diamonds are sleeping there!", "houseLabel": "🏠 Your house: ", "houseDesc": "Collect materials, design your house yourself, and build it. It's hard work, but amazing when it's done! The minerals you dig also go on the display shelf in your house.", "designTitle": "✏️ Design it yourself", "roofLabel": "Roof shape", "roofTri": "🔺 Triangle roof", "roofFlat": "⬛ Flat roof", "roofTriPlain": "Triangle roof", "roofFlatPlain": "Flat roof", "wallLabel": "Wall color", "wallAria": "{name} walls", "designNote": "Pick one and the house picture above changes right away. You can change it after building, too.", "shopTitle": "🛒 Material shop (buy with coins)", "shopPrice": "{p} coins each", "shopDig": " ／ You can also dig it up", "buy": "Buy", "shopNote": "If you don't have enough coins, dig more and sell what you find.", "houseView": "🏠 See your house (display shelf)", "collectionTitle": "🗃️ Collection", "foot": "The money numbers are small: stone is 1 coin, coal is 5 coins, and even a diamond is 500 coins at most. Rarer minerals are worth more. Diamonds are legendary!", "resultTitle": "Time's up!", "newRecord": "🎉 New record! You're the champion!", "restart": "🔄 Start over (Mountain 1, 0 coins)", "nextMountain": "⛰️ Go to the next mountain (Mountain {m})", "specialTitle": "✨ Special display (rare treasures)", "shelfTitle": "🗃️ Display shelf", "back": "↩️ Back", "tierShallow": "Shallow", "tierSomewhat": "A bit deep", "tierDeep": "Deep", "tierRock": "Rock zone", "unknown": "???", "notFoundYet": "Not found yet", "countItems": "× {n}", "pts": "{n} pts", "popupPts": "+{n} pts!", "popupExtra": " and {n} more", "cannotDig": "You can't dig here", "rockTooHard": "Clink! Hard rock… your pickaxe can't dig this", "rockBreaking": "Crack! Breaking the rock… {n} more hits", "hardRock": "Clink! Hard rock… hit it {n} more times", "dugCount": "Mountain {m}　Digs: {n}　Depth: {d} m ({tier})", "houseDone": "🎉 Your house is a museum now! You designed and built it yourself — amazing!", "museumDone": "Museum complete!", "houseNext": "Next, let's build the “{name}”. You can build it when you have all the materials (it's tough!). Your design now: <b>{roof} ／ {wall} walls</b>", "reqLeft": " ({n} more)", "buildBtn": "🔨 Build the “{name}” with materials!", "notEnough": "🔨 Not enough materials yet", "roomTitle": "🏠 Your house: {name} ({roof}, {wall})", "specialLabel": "✨ Special display ✨", "notHaveYet": "You don't have it yet", "emptySlot": "Empty spot", "roomNote": "Kinds collected: {kinds} / {total}　House: {house} ({roof}, {wall})　Materials: wood ×{wood}, stone ×{stone}, iron ×{iron}, glass ×{glass} (your house, materials and collection stay with you on the next mountain)", "finalDepth": "You dug to {d} m on Mountain {m} (pickaxe: {pick} ／ house: {house})", "nothingDug": "You didn't dig up anything…", "nextInfo": "🪙 Your {coins} coins, pickaxe, collection, house and materials (wood ×{wood}, stone ×{stone}, iron ×{iron}, glass ×{glass}) carry over to the next mountain.<br>On the next mountain (Mountain {m}), the rock zone starts at {d} m and the rock is harder, but rare minerals appear even more often!"}, "zh": {"titleHtml": "⛏️ 矿山挖掘游戏", "titlePlain": "矿山挖掘游戏", "sub": "点一点大山来挖掘吧！一座山有60秒。时间到了，就可以去下一座山。越往后山越硬，不过稀有的矿物也会变多哦！", "mountain": "⛰️ 第{m}座山", "mountainDiff": "岩石区从{d}米开始 ／ 稀有矿物出现率 ×{r}", "mountainHard": " ／ 岩石也变得更硬了", "scoreLabel": "分数（点数）", "coinLabel": "🪙 金币", "timeLabel": "剩余时间", "secUnit": " 秒", "depthLabel": "深度", "champLabel": "🏆 冠军纪录", "pointsUnit": " 点", "materialsTitle": "🧺 你拥有的材料（盖房子用）", "materialsNote": "挖到石头会得到石材，挖到铁会得到铁材。木材和玻璃在下面的商店买吧。", "rockZone": "岩石区", "digAria": "挖掘大山", "hintStart": "请按“开始”", "hintPlaying": "第{m}座山！点一点大山来挖掘吧！", "hintThanks": "辛苦啦！", "start": "▶ 开始", "startPlaying": "正在挖掘…（第{m}座山）", "pickLabel": "⛏️ 镐子：", "pickEffect": "一次能挖{n}个（现在的深度：{tier}）", "rockFull": "　岩石区里有好多金子和钻石！", "rockNeed": "　岩石要用金镐（Lv.3）或更好的镐子才能挖", "pickStrongest": "🎉 镐子已经是最强的啦！", "strongestBtn": "最强！", "pickNext": "下一个是“{name}”：一次能挖{n}个，稀有矿物也更容易出现", "upgradeBtn": "🪙 用{price}金币变强", "upNote": "挖到的矿物会自动变成金币（石头1、煤炭5、铁15、铜25、水晶60、银100、金子250、钻石500）。石头还会变成石材，铁还会变成铁材。金币、镐子、收藏、房子和材料都可以带到下一座山。这座山（第{m}座山）从深度{d}米开始是裸露的岩石区：要用金镐（Lv.3）或更好的镐子才能挖，不过里面藏着很多金子和钻石哦！", "houseLabel": "🏠 你的房子：", "houseDesc": "收集材料，自己设计房子，再把它盖起来。很辛苦，不过盖好以后超级厉害！挖到的矿物也会摆在房子里的展示架上。", "designTitle": "✏️ 自己来设计吧", "roofLabel": "屋顶的形状", "roofTri": "🔺 三角屋顶", "roofFlat": "⬛ 平屋顶", "roofTriPlain": "三角屋顶", "roofFlatPlain": "平屋顶", "wallLabel": "墙壁的颜色", "wallAria": "{name}的墙壁", "designNote": "选好以后，上面房子的图马上就会变。盖好以后也可以改哦。", "shopTitle": "🛒 材料商店（用金币买）", "shopPrice": "1个 {p}金币", "shopDig": " ／ 挖掘也能得到", "buy": "买", "shopNote": "金币不够的时候，就多挖一点卖掉吧。", "houseView": "🏠 看看房子（展示架）", "collectionTitle": "🗃️ 收藏", "foot": "钱的数字都很小：石头1金币，煤炭5金币，钻石最多也只有500金币。越稀有的矿物越贵。钻石是传说级的！", "resultTitle": "时间到啦！", "newRecord": "🎉 新纪录！你就是冠军！", "restart": "🔄 从头再来（第1座山・金币0）", "nextMountain": "⛰️ 去下一座山（第{m}座山）", "specialTitle": "✨ 特别展示（稀有宝物）", "shelfTitle": "🗃️ 展示架", "back": "↩️ 返回", "tierShallow": "浅", "tierSomewhat": "有点深", "tierDeep": "深", "tierRock": "岩石区", "unknown": "？？？", "notFoundYet": "还没有找到", "countItems": "× {n} 个", "pts": "{n}点", "popupPts": "+{n}点！", "popupExtra": " 还有{n}个", "cannotDig": "这里不能挖哦", "rockTooHard": "铛！好硬的岩石…现在的镐子挖不动", "rockBreaking": "咔嚓！正在敲碎岩石…还要{n}下", "hardRock": "铛！好硬的岩石…再敲{n}下", "dugCount": "第{m}座山　挖掘次数：{n}次　深度：{d}米（{tier}）", "houseDone": "🎉 房子已经变成博物馆啦！是你自己设计盖起来的，太厉害了！", "museumDone": "博物馆完成！", "houseNext": "接下来盖“{name}”吧。材料全部凑齐就能盖（很辛苦哦！）。现在的设计：<b>{roof} ／ {wall}的墙壁</b>", "reqLeft": " 还差{n}", "buildBtn": "🔨 用材料盖“{name}”！", "notEnough": "🔨 材料还不够哦", "roomTitle": "🏠 你的房子：{name}（{roof}・{wall}）", "specialLabel": "✨ 特别展示 ✨", "notHaveYet": "还没有哦", "emptySlot": "空位置", "roomNote": "收集的种类：{kinds} / {total} 种　房子：{house}（{roof}・{wall}）　材料 木材×{wood} 石材×{stone} 铁材×{iron} 玻璃×{glass}（去下一座山，房子、材料和收藏都还在哦）", "finalDepth": "在第{m}座山挖到了深度{d}米（镐子：{pick}／房子：{house}）", "nothingDug": "什么都没挖到…", "nextInfo": "🪙 金币{coins}、镐子、收藏、房子和材料（木材×{wood} 石材×{stone} 铁材×{iron} 玻璃×{glass}）都可以带到下一座山。<br>下一座山（第{m}座山）的岩石区从{d}米开始，岩石也更硬，不过稀有矿物会更容易出现哦！"}, "ko": {"titleHtml": "⛏️ 광산 파기 게임", "titlePlain": "광산 파기 게임", "sub": "산을 눌러서 파 보자! 산 하나는 60초야. 시간이 끝나면 다음 산으로 갈 수 있어. 갈수록 산은 단단해지지만, 희귀한 광물도 많아져!", "mountain": "⛰️ {m}번째 산", "mountainDiff": "암석 지대는 {d}m부터 ／ 희귀 광물 확률 ×{r}", "mountainHard": " ／ 바위도 더 단단해졌어", "scoreLabel": "점수", "coinLabel": "🪙 코인", "timeLabel": "남은 시간", "secUnit": " 초", "depthLabel": "깊이", "champLabel": "🏆 챔피언 기록", "pointsUnit": " 점", "materialsTitle": "🧺 가지고 있는 재료 (집 짓기용)", "materialsNote": "돌을 파면 석재가, 철을 파면 철재가 쌓여. 목재와 유리는 아래 가게에서 사자.", "rockZone": "암석 지대", "digAria": "산 파기", "hintStart": "“시작”을 눌러 줘", "hintPlaying": "{m}번째 산! 산을 눌러서 파 보자!", "hintThanks": "수고했어!", "start": "▶ 시작", "startPlaying": "파는 중… ({m}번째 산)", "pickLabel": "⛏️ 곡괭이: ", "pickEffect": "한 번에 {n}개 캘 수 있어 (지금 깊이: {tier})", "rockFull": "　암석 지대에는 금과 다이아몬드가 가득해!", "rockNeed": "　암석은 금 곡괭이(Lv.3) 이상이어야 캘 수 있어", "pickStrongest": "🎉 곡괭이가 이미 최강이야!", "strongestBtn": "최강!", "pickNext": "다음은 “{name}”: 한 번에 {n}개 캐고, 희귀 광물도 더 잘 나와", "upgradeBtn": "🪙 {price}코인으로 강하게 하기", "upNote": "캔 광물은 자동으로 코인이 돼 (돌 1, 석탄 5, 철 15, 구리 25, 수정 60, 은 100, 금 250, 다이아몬드 500). 돌은 석재도 되고, 철은 철재도 돼. 코인과 곡괭이와 컬렉션과 집과 재료는 다음 산에도 가져갈 수 있어. 지금 산({m}번째 산)은 깊이 {d}m부터 드러난 암석 지대야: 금 곡괭이(Lv.3) 이상이어야 캘 수 있지만, 금과 다이아몬드가 많이 잠들어 있어!", "houseLabel": "🏠 네 집: ", "houseDesc": "집은 재료를 모아서 직접 설계해 짓는 거야. 힘들지만 완성하면 대단해! 캔 광물은 집 안 진열장에도 놓여.", "designTitle": "✏️ 직접 설계해 보자", "roofLabel": "지붕 모양", "roofTri": "🔺 삼각 지붕", "roofFlat": "⬛ 평평한 지붕", "roofTriPlain": "삼각 지붕", "roofFlatPlain": "평평한 지붕", "wallLabel": "벽 색깔", "wallAria": "{name} 벽", "designNote": "고르면 위의 집 그림이 바로 바뀌어. 지은 뒤에도 바꿀 수 있어.", "shopTitle": "🛒 재료 가게 (코인으로 사기)", "shopPrice": "1개 {p}코인", "shopDig": " ／ 파서도 얻을 수 있어", "buy": "사기", "shopNote": "코인이 부족하면 더 파서 팔아 보자.", "houseView": "🏠 집 보기 (진열장)", "collectionTitle": "🗃️ 컬렉션", "foot": "돈 숫자는 작아: 돌 1코인, 석탄 5코인, 다이아몬드도 최대 500코인이야. 희귀한 광물일수록 비싸. 다이아몬드는 전설급!", "resultTitle": "시간 끝!", "newRecord": "🎉 새 기록! 네가 챔피언이야!", "restart": "🔄 처음부터 다시 하기 (1번째 산・코인 0)", "nextMountain": "⛰️ 다음 산으로 가기 ({m}번째 산)", "specialTitle": "✨ 특별 전시 (희귀한 보물)", "shelfTitle": "🗃️ 진열장", "back": "↩️ 돌아가기", "tierShallow": "얕음", "tierSomewhat": "조금 깊음", "tierDeep": "깊음", "tierRock": "암석 지대", "unknown": "???", "notFoundYet": "아직 못 찾았어", "countItems": "× {n}개", "pts": "{n}점", "popupPts": "+{n}점!", "popupExtra": " 외 {n}개", "cannotDig": "여기는 팔 수 없어", "rockTooHard": "챙! 단단한 암석… 지금 곡괭이로는 못 캐", "rockBreaking": "쾅! 암석을 부수는 중… {n}번 더", "hardRock": "챙! 단단한 바위… {n}번 더 두드려 줘", "dugCount": "{m}번째 산　판 횟수: {n}번　깊이: {d}m ({tier})", "houseDone": "🎉 집이 이미 박물관이야! 직접 설계해서 지었네, 대단해!", "museumDone": "박물관 완성!", "houseNext": "다음은 “{name}”을(를) 짓자. 재료가 다 모이면 지을 수 있어 (힘들 거야!). 지금 설계: <b>{roof} ／ {wall} 벽</b>", "reqLeft": " {n}개 더", "buildBtn": "🔨 재료로 “{name}” 짓기!", "notEnough": "🔨 아직 재료가 부족해", "roomTitle": "🏠 네 집: {name} ({roof}・{wall})", "specialLabel": "✨ 특별 전시 ✨", "notHaveYet": "아직 없어", "emptySlot": "빈 자리", "roomNote": "모은 종류: {kinds} / {total}종류　집: {house} ({roof}・{wall})　재료 목재×{wood} 석재×{stone} 철재×{iron} 유리×{glass} (다음 산으로 가도 집과 재료와 컬렉션은 그대로 남아)", "finalDepth": "{m}번째 산에서 깊이 {d}m까지 팠어 (곡괭이: {pick}／집: {house})", "nothingDug": "아무것도 못 캤어…", "nextInfo": "🪙 코인 {coins}과 곡괭이와 컬렉션과 집과 재료(목재×{wood} 석재×{stone} 철재×{iron} 유리×{glass})는 다음 산에도 가져갈 수 있어.<br>다음 산({m}번째 산)은 암석 지대가 {d}m부터 나오고 바위도 단단해지지만, 희귀 광물이 더 잘 나와!"}, "es": {"titleHtml": "⛏️ Juego de minería", "titlePlain": "Juego de minería", "sub": "¡Toca la montaña para cavar! Cada montaña dura 60 segundos. Cuando se acabe el tiempo, podrás pasar a la siguiente montaña. Cuanto más avances, más dura será la montaña, ¡pero aparecerán más minerales raros!", "mountain": "⛰️ Montaña {m}", "mountainDiff": "Zona de roca desde {d} m ／ Minerales raros ×{r}", "mountainHard": " ／ La roca también es más dura", "scoreLabel": "Puntos", "coinLabel": "🪙 Monedas", "timeLabel": "Tiempo restante", "secUnit": " s", "depthLabel": "Profundidad", "champLabel": "🏆 Récord del campeón", "pointsUnit": " pts", "materialsTitle": "🧺 Tus materiales (para construir tu casa)", "materialsNote": "Al cavar piedra consigues piedra, y al cavar hierro consigues hierro. Compra madera y vidrio en la tienda de abajo.", "rockZone": "Zona de roca", "digAria": "Cavar la montaña", "hintStart": "Pulsa «Empezar»", "hintPlaying": "¡Montaña {m}! ¡Toca la montaña para cavar!", "hintThanks": "¡Buen trabajo!", "start": "▶ Empezar", "startPlaying": "Cavando… (Montaña {m})", "pickLabel": "⛏️ Pico: ", "pickEffect": "Cava {n} cada vez (profundidad ahora: {tier})", "rockFull": "　¡La zona de roca está llena de oro y diamantes!", "rockNeed": "　Necesitas el Pico de oro (Nv.3) o uno mejor para cavar la roca", "pickStrongest": "🎉 ¡Tu pico ya es el más fuerte!", "strongestBtn": "¡El más fuerte!", "pickNext": "Siguiente: «{name}»: cava {n} cada vez y los minerales raros aparecen más", "upgradeBtn": "🪙 Mejorarlo por {price} monedas", "upNote": "Los minerales que cavas se convierten en monedas automáticamente (piedra 1, carbón 5, hierro 15, cobre 25, cristal 60, plata 100, oro 250, diamante 500). La piedra también se convierte en material de piedra, y el hierro en material de hierro. Tus monedas, tu pico, tu colección, tu casa y tus materiales pasan a la siguiente montaña. En esta montaña (Montaña {m}), la zona de roca descubierta empieza a {d} m: necesitas el Pico de oro (Nv.3) o uno mejor para cavarla, ¡pero hay mucho oro y muchos diamantes durmiendo allí!", "houseLabel": "🏠 Tu casa: ", "houseDesc": "Reúne materiales, diseña tu casa tú mismo y constrúyela. ¡Es mucho trabajo, pero es increíble cuando está terminada! Los minerales que cavas también se colocan en el estante de tu casa.", "designTitle": "✏️ Diséñala tú mismo", "roofLabel": "Forma del tejado", "roofTri": "🔺 Tejado triangular", "roofFlat": "⬛ Tejado plano", "roofTriPlain": "Tejado triangular", "roofFlatPlain": "Tejado plano", "wallLabel": "Color de las paredes", "wallAria": "Paredes de color {name}", "designNote": "Elige una opción y el dibujo de la casa de arriba cambia enseguida. También puedes cambiarlo después de construirla.", "shopTitle": "🛒 Tienda de materiales (comprar con monedas)", "shopPrice": "{p} monedas cada uno", "shopDig": " ／ También se puede cavar", "buy": "Comprar", "shopNote": "Si no tienes suficientes monedas, cava más y vende lo que encuentres.", "houseView": "🏠 Ver tu casa (estante)", "collectionTitle": "🗃️ Colección", "foot": "Los números del dinero son pequeños: la piedra vale 1 moneda, el carbón 5 monedas, y hasta un diamante vale 500 monedas como máximo. Cuanto más raro es un mineral, más vale. ¡Los diamantes son legendarios!", "resultTitle": "¡Se acabó el tiempo!", "newRecord": "🎉 ¡Nuevo récord! ¡Eres el campeón!", "restart": "🔄 Empezar de nuevo (Montaña 1, 0 monedas)", "nextMountain": "⛰️ Ir a la siguiente montaña (Montaña {m})", "specialTitle": "✨ Exposición especial (tesoros raros)", "shelfTitle": "🗃️ Estante", "back": "↩️ Volver", "tierShallow": "Poco profundo", "tierSomewhat": "Algo profundo", "tierDeep": "Profundo", "tierRock": "Zona de roca", "unknown": "???", "notFoundYet": "Aún no lo has encontrado", "countItems": "× {n}", "pts": "{n} pts", "popupPts": "¡+{n} pts!", "popupExtra": " y {n} más", "cannotDig": "Aquí no puedes cavar", "rockTooHard": "¡Clinc! Roca dura… tu pico no puede cavarla", "rockBreaking": "¡Crac! Rompiendo la roca… {n} golpes más", "hardRock": "¡Clinc! Roca dura… golpéala {n} veces más", "dugCount": "Montaña {m}　Veces cavadas: {n}　Profundidad: {d} m ({tier})", "houseDone": "🎉 ¡Tu casa ya es un museo! La diseñaste y la construiste tú mismo, ¡increíble!", "museumDone": "¡Museo terminado!", "houseNext": "Ahora construyamos «{name}». Podrás construirla cuando tengas todos los materiales (¡es difícil!). Tu diseño ahora: <b>{roof} ／ paredes de color {wall}</b>", "reqLeft": " (faltan {n})", "buildBtn": "🔨 ¡Construir «{name}» con materiales!", "notEnough": "🔨 Aún no hay suficientes materiales", "roomTitle": "🏠 Tu casa: {name} ({roof}, {wall})", "specialLabel": "✨ Exposición especial ✨", "notHaveYet": "Aún no lo tienes", "emptySlot": "Hueco vacío", "roomNote": "Tipos reunidos: {kinds} / {total}　Casa: {house} ({roof}, {wall})　Materiales: madera ×{wood}, piedra ×{stone}, hierro ×{iron}, vidrio ×{glass} (tu casa, tus materiales y tu colección se quedan contigo en la siguiente montaña)", "finalDepth": "Cavaste hasta {d} m en la Montaña {m} (pico: {pick} ／ casa: {house})", "nothingDug": "No cavaste nada…", "nextInfo": "🪙 Tus {coins} monedas, tu pico, tu colección, tu casa y tus materiales (madera ×{wood}, piedra ×{stone}, hierro ×{iron}, vidrio ×{glass}) pasan a la siguiente montaña.<br>En la siguiente montaña (Montaña {m}), la zona de roca empieza a {d} m y la roca es más dura, ¡pero los minerales raros aparecen aún más!"}, "fr": {"titleHtml": "⛏️ Jeu de la mine", "titlePlain": "Jeu de la mine", "sub": "Touche la montagne pour creuser ! Chaque montagne dure 60 secondes. Quand le temps est fini, tu peux passer à la montagne suivante. Plus tu avances, plus la montagne est dure — mais les minéraux rares apparaissent plus souvent !", "mountain": "⛰️ Montagne {m}", "mountainDiff": "Zone de roche à partir de {d} m ／ Minéraux rares ×{r}", "mountainHard": " ／ La roche est aussi plus dure", "scoreLabel": "Score (points)", "coinLabel": "🪙 Pièces", "timeLabel": "Temps restant", "secUnit": " s", "depthLabel": "Profondeur", "champLabel": "🏆 Record du champion", "pointsUnit": " pts", "materialsTitle": "🧺 Tes matériaux (pour construire ta maison)", "materialsNote": "Creuser de la pierre te donne de la pierre, et creuser du fer te donne du fer. Achète le bois et le verre à la boutique ci-dessous.", "rockZone": "Zone de roche", "digAria": "Creuser la montagne", "hintStart": "Appuie sur « Commencer »", "hintPlaying": "Montagne {m} ! Touche la montagne pour creuser !", "hintThanks": "Bravo !", "start": "▶ Commencer", "startPlaying": "Tu creuses… (Montagne {m})", "pickLabel": "⛏️ Pioche : ", "pickEffect": "Creuse {n} à la fois (profondeur actuelle : {tier})", "rockFull": "　La zone de roche est pleine d'or et de diamants !", "rockNeed": "　Il faut la Pioche en or (Niv.3) ou mieux pour creuser la roche", "pickStrongest": "🎉 Ta pioche est déjà la plus forte !", "strongestBtn": "La plus forte !", "pickNext": "Ensuite : « {name} » — creuse {n} à la fois et les minéraux rares apparaissent plus facilement", "upgradeBtn": "🪙 La renforcer pour {price} pièces", "upNote": "Les minéraux que tu creuses deviennent des pièces automatiquement (pierre 1, charbon 5, fer 15, cuivre 25, cristal 60, argent 100, or 250, diamant 500). La pierre devient aussi un matériau de pierre, et le fer un matériau de fer. Tes pièces, ta pioche, ta collection, ta maison et tes matériaux passent à la montagne suivante. Sur cette montagne (Montagne {m}), la zone de roche à nu commence à {d} m : il faut la Pioche en or (Niv.3) ou mieux pour la creuser, mais plein d'or et de diamants y dorment !", "houseLabel": "🏠 Ta maison : ", "houseDesc": "Rassemble des matériaux, dessine ta maison toi-même et construis-la. C'est dur, mais c'est génial quand c'est fini ! Les minéraux que tu creuses vont aussi sur l'étagère de ta maison.", "designTitle": "✏️ Dessine-la toi-même", "roofLabel": "Forme du toit", "roofTri": "🔺 Toit en triangle", "roofFlat": "⬛ Toit plat", "roofTriPlain": "Toit en triangle", "roofFlatPlain": "Toit plat", "wallLabel": "Couleur des murs", "wallAria": "Murs {name}", "designNote": "Choisis et le dessin de la maison ci-dessus change tout de suite. Tu peux aussi le changer après la construction.", "shopTitle": "🛒 Boutique de matériaux (acheter avec des pièces)", "shopPrice": "{p} pièces l'unité", "shopDig": " ／ On peut aussi le creuser", "buy": "Acheter", "shopNote": "Si tu n'as pas assez de pièces, creuse davantage et vends ce que tu trouves.", "houseView": "🏠 Voir ta maison (étagère)", "collectionTitle": "🗃️ Collection", "foot": "Les chiffres de l'argent sont petits : la pierre vaut 1 pièce, le charbon 5 pièces, et même un diamant vaut 500 pièces au maximum. Plus un minéral est rare, plus il vaut cher. Les diamants sont légendaires !", "resultTitle": "Temps écoulé !", "newRecord": "🎉 Nouveau record ! Tu es le champion !", "restart": "🔄 Recommencer (Montagne 1, 0 pièce)", "nextMountain": "⛰️ Aller à la montagne suivante (Montagne {m})", "specialTitle": "✨ Exposition spéciale (trésors rares)", "shelfTitle": "🗃️ Étagère", "back": "↩️ Retour", "tierShallow": "Peu profond", "tierSomewhat": "Assez profond", "tierDeep": "Profond", "tierRock": "Zone de roche", "unknown": "???", "notFoundYet": "Pas encore trouvé", "countItems": "× {n}", "pts": "{n} pts", "popupPts": "+{n} pts !", "popupExtra": " et {n} de plus", "cannotDig": "Tu ne peux pas creuser ici", "rockTooHard": "Cling ! Roche dure… ta pioche ne peut pas la creuser", "rockBreaking": "Crac ! Tu casses la roche… encore {n} coups", "hardRock": "Cling ! Roche dure… frappe encore {n} fois", "dugCount": "Montagne {m}　Coups de pioche : {n}　Profondeur : {d} m ({tier})", "houseDone": "🎉 Ta maison est déjà un musée ! Tu l'as dessinée et construite toi-même, bravo !", "museumDone": "Musée terminé !", "houseNext": "Ensuite, construisons « {name} ». Tu pourras la construire quand tu auras tous les matériaux (c'est dur !). Ton dessin actuel : <b>{roof} ／ murs {wall}</b>", "reqLeft": " (encore {n})", "buildBtn": "🔨 Construire « {name} » avec les matériaux !", "notEnough": "🔨 Pas encore assez de matériaux", "roomTitle": "🏠 Ta maison : {name} ({roof}, {wall})", "specialLabel": "✨ Exposition spéciale ✨", "notHaveYet": "Tu ne l'as pas encore", "emptySlot": "Place vide", "roomNote": "Sortes rassemblées : {kinds} / {total}　Maison : {house} ({roof}, {wall})　Matériaux : bois ×{wood}, pierre ×{stone}, fer ×{iron}, verre ×{glass} (ta maison, tes matériaux et ta collection restent avec toi à la montagne suivante)", "finalDepth": "Tu as creusé jusqu'à {d} m sur la Montagne {m} (pioche : {pick} ／ maison : {house})", "nothingDug": "Tu n'as rien creusé…", "nextInfo": "🪙 Tes {coins} pièces, ta pioche, ta collection, ta maison et tes matériaux (bois ×{wood}, pierre ×{stone}, fer ×{iron}, verre ×{glass}) passent à la montagne suivante.<br>Sur la montagne suivante (Montagne {m}), la zone de roche commence à {d} m et la roche est plus dure, mais les minéraux rares apparaissent encore plus souvent !"}, "pt": {"titleHtml": "⛏️ Jogo de mineração", "titlePlain": "Jogo de mineração", "sub": "Toque na montanha para cavar! Cada montanha dura 60 segundos. Quando o tempo acabar, você pode ir para a próxima montanha. Quanto mais avançar, mais dura a montanha fica — mas os minerais raros aparecem mais!", "mountain": "⛰️ Montanha {m}", "mountainDiff": "Zona de rocha a partir de {d} m ／ Minerais raros ×{r}", "mountainHard": " ／ A rocha também é mais dura", "scoreLabel": "Pontos", "coinLabel": "🪙 Moedas", "timeLabel": "Tempo restante", "secUnit": " s", "depthLabel": "Profundidade", "champLabel": "🏆 Recorde do campeão", "pointsUnit": " pts", "materialsTitle": "🧺 Seus materiais (para construir sua casa)", "materialsNote": "Cavar pedra dá pedra, e cavar ferro dá ferro. Compre madeira e vidro na loja abaixo.", "rockZone": "Zona de rocha", "digAria": "Cavar a montanha", "hintStart": "Aperte “Começar”", "hintPlaying": "Montanha {m}! Toque na montanha para cavar!", "hintThanks": "Muito bem!", "start": "▶ Começar", "startPlaying": "Cavando… (Montanha {m})", "pickLabel": "⛏️ Picareta: ", "pickEffect": "Cava {n} de cada vez (profundidade agora: {tier})", "rockFull": "　A zona de rocha está cheia de ouro e diamantes!", "rockNeed": "　Você precisa da Picareta de ouro (Nv.3) ou melhor para cavar a rocha", "pickStrongest": "🎉 Sua picareta já é a mais forte!", "strongestBtn": "A mais forte!", "pickNext": "A seguir: “{name}” — cava {n} de cada vez e os minerais raros aparecem mais", "upgradeBtn": "🪙 Melhorar por {price} moedas", "upNote": "Os minerais que você cava viram moedas automaticamente (pedra 1, carvão 5, ferro 15, cobre 25, cristal 60, prata 100, ouro 250, diamante 500). A pedra também vira material de pedra, e o ferro vira material de ferro. Suas moedas, picareta, coleção, casa e materiais passam para a próxima montanha. Nesta montanha (Montanha {m}), a zona de rocha exposta começa a {d} m: você precisa da Picareta de ouro (Nv.3) ou melhor para cavar, mas há muito ouro e diamantes dormindo lá!", "houseLabel": "🏠 Sua casa: ", "houseDesc": "Junte materiais, desenhe sua casa você mesmo e construa. Dá trabalho, mas é incrível quando fica pronta! Os minerais que você cava também vão para a prateleira da sua casa.", "designTitle": "✏️ Desenhe você mesmo", "roofLabel": "Formato do telhado", "roofTri": "🔺 Telhado triangular", "roofFlat": "⬛ Telhado plano", "roofTriPlain": "Telhado triangular", "roofFlatPlain": "Telhado plano", "wallLabel": "Cor das paredes", "wallAria": "Paredes {name}", "designNote": "Escolha e o desenho da casa acima muda na hora. Você também pode mudar depois de construir.", "shopTitle": "🛒 Loja de materiais (comprar com moedas)", "shopPrice": "{p} moedas cada", "shopDig": " ／ Também dá para cavar", "buy": "Comprar", "shopNote": "Se não tiver moedas suficientes, cave mais e venda o que encontrar.", "houseView": "🏠 Ver sua casa (prateleira)", "collectionTitle": "🗃️ Coleção", "foot": "Os números do dinheiro são pequenos: pedra vale 1 moeda, carvão 5 moedas, e até um diamante vale no máximo 500 moedas. Quanto mais raro o mineral, mais ele vale. Diamantes são lendários!", "resultTitle": "O tempo acabou!", "newRecord": "🎉 Novo recorde! Você é o campeão!", "restart": "🔄 Começar de novo (Montanha 1, 0 moedas)", "nextMountain": "⛰️ Ir para a próxima montanha (Montanha {m})", "specialTitle": "✨ Exposição especial (tesouros raros)", "shelfTitle": "🗃️ Prateleira", "back": "↩️ Voltar", "tierShallow": "Raso", "tierSomewhat": "Um pouco fundo", "tierDeep": "Fundo", "tierRock": "Zona de rocha", "unknown": "???", "notFoundYet": "Ainda não encontrou", "countItems": "× {n}", "pts": "{n} pts", "popupPts": "+{n} pts!", "popupExtra": " e mais {n}", "cannotDig": "Você não pode cavar aqui", "rockTooHard": "Clinc! Rocha dura… sua picareta não consegue cavar", "rockBreaking": "Crec! Quebrando a rocha… mais {n} batidas", "hardRock": "Clinc! Rocha dura… bata mais {n} vezes", "dugCount": "Montanha {m}　Cavadas: {n}　Profundidade: {d} m ({tier})", "houseDone": "🎉 Sua casa já é um museu! Você desenhou e construiu sozinho, incrível!", "museumDone": "Museu pronto!", "houseNext": "Agora vamos construir “{name}”. Você poderá construir quando tiver todos os materiais (é difícil!). Seu desenho agora: <b>{roof} ／ paredes {wall}</b>", "reqLeft": " (faltam {n})", "buildBtn": "🔨 Construir “{name}” com materiais!", "notEnough": "🔨 Ainda não há materiais suficientes", "roomTitle": "🏠 Sua casa: {name} ({roof}, {wall})", "specialLabel": "✨ Exposição especial ✨", "notHaveYet": "Você ainda não tem", "emptySlot": "Lugar vazio", "roomNote": "Tipos juntados: {kinds} / {total}　Casa: {house} ({roof}, {wall})　Materiais: madeira ×{wood}, pedra ×{stone}, ferro ×{iron}, vidro ×{glass} (sua casa, materiais e coleção continuam com você na próxima montanha)", "finalDepth": "Você cavou até {d} m na Montanha {m} (picareta: {pick} ／ casa: {house})", "nothingDug": "Você não cavou nada…", "nextInfo": "🪙 Suas {coins} moedas, picareta, coleção, casa e materiais (madeira ×{wood}, pedra ×{stone}, ferro ×{iron}, vidro ×{glass}) passam para a próxima montanha.<br>Na próxima montanha (Montanha {m}), a zona de rocha começa a {d} m e a rocha é mais dura, mas os minerais raros aparecem ainda mais!"}};
+      var MINERAL_NAMES = {"stone": {"ja": "石", "en": "Stone", "zh": "石头", "ko": "돌", "es": "Piedra", "fr": "Pierre", "pt": "Pedra"}, "coal": {"ja": "石炭", "en": "Coal", "zh": "煤炭", "ko": "석탄", "es": "Carbón", "fr": "Charbon", "pt": "Carvão"}, "iron": {"ja": "鉄", "en": "Iron", "zh": "铁", "ko": "철", "es": "Hierro", "fr": "Fer", "pt": "Ferro"}, "copper": {"ja": "銅", "en": "Copper", "zh": "铜", "ko": "구리", "es": "Cobre", "fr": "Cuivre", "pt": "Cobre"}, "crystal": {"ja": "水晶", "en": "Crystal", "zh": "水晶", "ko": "수정", "es": "Cristal", "fr": "Cristal", "pt": "Cristal"}, "silver": {"ja": "銀", "en": "Silver", "zh": "银", "ko": "은", "es": "Plata", "fr": "Argent", "pt": "Prata"}, "gold": {"ja": "金", "en": "Gold", "zh": "金子", "ko": "금", "es": "Oro", "fr": "Or", "pt": "Ouro"}, "diamond": {"ja": "ダイヤモンド", "en": "Diamond", "zh": "钻石", "ko": "다이아몬드", "es": "Diamante", "fr": "Diamant", "pt": "Diamante"}};
+      var RARITY_NAMES = {"r-normal": {"ja": "ふつう", "en": "Common", "zh": "普通", "ko": "보통", "es": "Común", "fr": "Commun", "pt": "Comum"}, "r-rare": {"ja": "レア", "en": "Rare", "zh": "稀有", "ko": "레어", "es": "Raro", "fr": "Rare", "pt": "Raro"}, "r-super": {"ja": "スーパーレア", "en": "Super Rare", "zh": "超级稀有", "ko": "슈퍼 레어", "es": "Súper raro", "fr": "Super rare", "pt": "Super raro"}, "r-ultra": {"ja": "超レア", "en": "Ultra Rare", "zh": "超稀有", "ko": "울트라 레어", "es": "Ultra raro", "fr": "Ultra rare", "pt": "Ultra raro"}, "r-legend": {"ja": "伝説級", "en": "Legendary", "zh": "传说级", "ko": "전설급", "es": "Legendario", "fr": "Légendaire", "pt": "Lendário"}};
+      var PICK_NAMES = [{"ja": "木のツルハシ", "en": "Wooden Pickaxe", "zh": "木镐", "ko": "나무 곡괭이", "es": "Pico de madera", "fr": "Pioche en bois", "pt": "Picareta de madeira"}, {"ja": "鉄のツルハシ", "en": "Iron Pickaxe", "zh": "铁镐", "ko": "철 곡괭이", "es": "Pico de hierro", "fr": "Pioche en fer", "pt": "Picareta de ferro"}, {"ja": "金のツルハシ", "en": "Golden Pickaxe", "zh": "金镐", "ko": "금 곡괭이", "es": "Pico de oro", "fr": "Pioche en or", "pt": "Picareta de ouro"}, {"ja": "ダイヤのツルハシ", "en": "Diamond Pickaxe", "zh": "钻石镐", "ko": "다이아몬드 곡괭이", "es": "Pico de diamante", "fr": "Pioche en diamant", "pt": "Picareta de diamante"}];
+      var MAT_NAMES_I18N = {"wood": {"ja": "木材", "en": "Wood", "zh": "木材", "ko": "목재", "es": "Madera", "fr": "Bois", "pt": "Madeira"}, "stoneMat": {"ja": "石材", "en": "Stone", "zh": "石材", "ko": "석재", "es": "Piedra", "fr": "Pierre", "pt": "Pedra"}, "ironMat": {"ja": "鉄材", "en": "Iron", "zh": "铁材", "ko": "철재", "es": "Hierro", "fr": "Fer", "pt": "Ferro"}, "glass": {"ja": "ガラス", "en": "Glass", "zh": "玻璃", "ko": "유리", "es": "Vidrio", "fr": "Verre", "pt": "Vidro"}};
+      var WALL_NAMES_I18N = [{"ja": "クリーム", "en": "Cream", "zh": "奶油色", "ko": "크림", "es": "crema", "fr": "crème", "pt": "creme"}, {"ja": "みずいろ", "en": "Light blue", "zh": "浅蓝色", "ko": "하늘색", "es": "azul claro", "fr": "bleu clair", "pt": "azul-claro"}, {"ja": "ももいろ", "en": "Peach pink", "zh": "桃粉色", "ko": "복숭아색", "es": "rosa melocotón", "fr": "rose pêche", "pt": "rosa-pêssego"}];
+      var HOUSE_NAMES = [{"ja": "テント", "en": "Tent", "zh": "帐篷", "ko": "텐트", "es": "Tienda de campaña", "fr": "Tente", "pt": "Tenda"}, {"ja": "小さな小屋", "en": "Small Hut", "zh": "小木屋", "ko": "작은 오두막", "es": "Cabaña pequeña", "fr": "Petite cabane", "pt": "Cabana pequena"}, {"ja": "小さな家", "en": "Small House", "zh": "小房子", "ko": "작은 집", "es": "Casa pequeña", "fr": "Petite maison", "pt": "Casa pequena"}, {"ja": "大きな家", "en": "Big House", "zh": "大房子", "ko": "큰 집", "es": "Casa grande", "fr": "Grande maison", "pt": "Casa grande"}, {"ja": "コレクション博物館", "en": "Collection Museum", "zh": "收藏博物馆", "ko": "컬렉션 박물관", "es": "Museo de la colección", "fr": "Musée de la collection", "pt": "Museu da coleção"}];
+      function t(key, vars) {
+        var str = (I18N[LANG] && I18N[LANG][key]) || I18N.ja[key] || key;
+        if (vars) { for (var k in vars) str = str.split("{" + k + "}").join(vars[k]); }
+        return str;
+      }
+      function mineralName(m) { return (MINERAL_NAMES[m.id] && MINERAL_NAMES[m.id][LANG]) || m.name; }
+      function mineralNameHtml(m) {
+        if (LANG === "ja" && m.ruby) return "<ruby>" + m.name + "<rt>" + m.ruby + "</rt></ruby>";
+        return mineralName(m);
+      }
+      function rarityName(m) { return (RARITY_NAMES[m.rclass] && RARITY_NAMES[m.rclass][LANG]) || m.rarity; }
+      function pickName(i) { return (PICK_NAMES[i] && PICK_NAMES[i][LANG]) || PICKS[i].name; }
+      function matName(key) { return (MAT_NAMES_I18N[key] && MAT_NAMES_I18N[key][LANG]) || MAT_NAMES[key]; }
+      function wallName(i) { return (WALL_NAMES_I18N[i] && WALL_NAMES_I18N[i][LANG]) || WALL_NAMES[i]; }
+      function houseName(i) { return (HOUSE_NAMES[i] && HOUSE_NAMES[i][LANG]) || HOUSES[i].name; }
+      function roofPlain() { return t(houseDesign.roof === "flat" ? "roofFlatPlain" : "roofTriPlain"); }
+      var hintState = "start"; // start / playing / thanks
+      var startedOnce = false;
+
       // ---------- mineral data ----------
       // weight = 出やすさ（大きいほど よく出る）
       var MINERALS = [
@@ -682,10 +728,10 @@
       // 岩石ゾーン：金のツルハシ（Lv.3）以上でないと掘れない宝の層（出る深さは山ごとに浅くなる）
       function depthTier(d) {
         var rd = rockDepth();
-        if (d >= rd) return { name: "岩石ゾーン", rareMul: 7.0 * mountainRareMul(), tapsNeeded: 1, rock: true };
-        if (d >= rd - 20) return { name: "深い", rareMul: 2.0 * mountainRareMul(), tapsNeeded: deepTaps() };
-        if (d >= 30) return { name: "やや深い", rareMul: 1.2 * mountainRareMul(), tapsNeeded: mountain >= 4 ? 2 : 1 };
-        return { name: "浅い", rareMul: 0.7 * mountainRareMul(), tapsNeeded: 1 };
+        if (d >= rd) return { name: t("tierRock"), rareMul: 7.0 * mountainRareMul(), tapsNeeded: 1, rock: true };
+        if (d >= rd - 20) return { name: t("tierDeep"), rareMul: 2.0 * mountainRareMul(), tapsNeeded: deepTaps() };
+        if (d >= 30) return { name: t("tierSomewhat"), rareMul: 1.2 * mountainRareMul(), tapsNeeded: mountain >= 4 ? 2 : 1 };
+        return { name: t("tierShallow"), rareMul: 0.7 * mountainRareMul(), tapsNeeded: 1 };
       }
       var MOUNTAIN_TINTS = ["#a9743f", "#9c6a4a", "#8d6248", "#7d5a52", "#6d5468", "#5d4f78"];
       function mountainTint() { return MOUNTAIN_TINTS[Math.min(mountain - 1, MOUNTAIN_TINTS.length - 1)]; }
@@ -738,12 +784,12 @@
       }
       var mountainBanner = $("mountainBanner"), mountainDiff = $("mountainDiff");
       function refreshMountainUI() {
-        mountainBanner.firstChild.textContent = "⛰️ 第" + mountain + "の山";
-        mountainDiff.textContent = "岩石ゾーンは " + rockDepth() + "mから ／ レアの出やすさ ×" + mountainRareMul().toFixed(1) + (mountain > 1 ? " ／ 岩も かたくなっているよ" : "");
+        mountainBanner.firstChild.textContent = t("mountain", { m: mountain });
+        mountainDiff.textContent = t("mountainDiff", { d: rockDepth(), r: mountainRareMul().toFixed(1) }) + (mountain > 1 ? t("mountainHard") : "");
         var body = document.getElementById("mntBody");
         if (body) body.setAttribute("fill", mountainTint());
         var note = $("upNote");
-        if (note) note.innerHTML = "掘った<ruby>鉱物<rt>こうぶつ</rt></ruby>は 自動でコインになるよ（石1・石炭5・鉄15・銅25・水晶60・銀100・金250・ダイヤ500）。石は石材、鉄は鉄材にもなるよ。コインとツルハシとコレクションと家と資材は 次の山にも 持ち越せるよ。今の山（第" + mountain + "の山）は <ruby>深<rt>ふか</rt></ruby>さ" + rockDepth() + "mから むき出しの<ruby>岩石<rt>がんせき</rt></ruby>ゾーン：<ruby>金<rt>きん</rt></ruby>のツルハシ（Lv.3）以上でないと 掘れないけど、<ruby>金<rt>きん</rt></ruby>やダイヤモンドが たくさん <ruby>眠<rt>ねむ</rt></ruby>っているよ。";
+        if (note) note.innerHTML = t("upNote", { m: mountain, d: rockDepth() });
       }
       var popup = $("popup"), popupGem = $("popupGem"), popupName = $("popupName"),
           popupPts = $("popupPts"), popupRarity = $("popupRarity");
@@ -802,33 +848,38 @@
       MINERALS.forEach(function (m) {
         var cell = document.createElement("div");
         cell.className = "cell locked";
-        var nameHtml = m.ruby ? "<ruby>" + m.name + "<rt>" + m.ruby + "</rt></ruby>" : m.name;
         cell.innerHTML =
-          '<span class="rbadge ' + m.rclass + '">' + m.rarity + "</span>" +
+          '<span class="rbadge ' + m.rclass + '">' + rarityName(m) + "</span>" +
           '<div class="gem">' + gemSVG(m.id) + "</div>" +
-          '<div class="cname">？？？</div>' +
-          '<div class="ccount">まだ見つけていない</div>' +
+          '<div class="cname">' + t("unknown") + '</div>' +
+          '<div class="ccount">' + t("notFoundYet") + '</div>' +
           '<div class="cpts">&nbsp;</div>';
         collectionEl.appendChild(cell);
         cellById[m.id] = {
           cell: cell,
+          badgeEl: cell.querySelector(".rbadge"),
           nameEl: cell.querySelector(".cname"),
           countEl: cell.querySelector(".ccount"),
-          ptsEl: cell.querySelector(".cpts"),
-          nameHtml: nameHtml,
-          ptsText: m.pts + "点"
+          ptsEl: cell.querySelector(".cpts")
         };
       });
 
       function refreshCell(m) {
         var c = cellById[m.id];
+        c.badgeEl.textContent = rarityName(m);
         if (counts[m.id] > 0) {
           c.cell.classList.remove("locked");
-          c.nameEl.innerHTML = c.nameHtml;
-          c.ptsEl.textContent = c.ptsText;
-          c.countEl.textContent = "× " + counts[m.id] + " 個";
+          c.nameEl.innerHTML = mineralNameHtml(m);
+          c.ptsEl.textContent = t("pts", { n: m.pts });
+          c.countEl.textContent = t("countItems", { n: counts[m.id] });
+        } else {
+          c.cell.classList.add("locked");
+          c.nameEl.textContent = t("unknown");
+          c.ptsEl.innerHTML = "&nbsp;";
+          c.countEl.textContent = t("notFoundYet");
         }
       }
+      function refreshAllCells() { MINERALS.forEach(refreshCell); }
 
       // ---------- champion (shared counter) ----------
       var CHAMP_GET = "https://countapi.mileshilliard.com/api/v1/get/kouzan-hori-champion-2026";
@@ -850,6 +901,23 @@
         try {
           fetch(PLAY_HIT).then(function (r) { return r.json(); }).catch(function () {});
         } catch (e) {}
+      }
+
+      function refreshDugCount() {
+        if (!startedOnce) { dugCount.textContent = ""; return; }
+        dugCount.textContent = t("dugCount", { m: mountain, n: dugTotal, d: depth, tier: depthTier(depth).name });
+      }
+      function refreshHintAndStart() {
+        if (hintState === "playing") {
+          digHint.textContent = t("hintPlaying", { m: mountain });
+          startBtn.textContent = t("startPlaying", { m: mountain });
+        } else if (hintState === "thanks") {
+          digHint.textContent = t("hintThanks");
+          startBtn.textContent = t("start");
+        } else {
+          digHint.textContent = t("hintStart");
+          startBtn.textContent = t("start");
+        }
       }
 
       // ---------- digging ----------
@@ -900,9 +968,9 @@
 
       function showPopup(m, extra, gained) {
         popupGem.innerHTML = gemSVG(m.id);
-        popupName.innerHTML = (m.ruby ? "<ruby>" + m.name + "<rt>" + m.ruby + "</rt></ruby>" : m.name) + (extra || "");
-        popupPts.textContent = "+" + gained + "点！";
-        popupRarity.textContent = m.rarity;
+        popupName.innerHTML = mineralNameHtml(m) + (extra || "");
+        popupPts.textContent = t("popupPts", { n: gained });
+        popupRarity.textContent = rarityName(m);
         popupRarity.className = "prarity " + m.rclass;
         popup.classList.remove("show");
         void popup.offsetWidth;
@@ -911,24 +979,22 @@
 
       function refreshUpgradeUI() {
         var cur = PICKS[pickLevel];
-        pickNameEl.textContent = cur.name;
+        pickNameEl.textContent = pickName(pickLevel);
         pickLvEl.textContent = "Lv." + (pickLevel + 1);
         var tier = depthTier(depth);
-        var effectText = "1回で " + cur.perTap + " 個 掘れるよ（今の深さ：" + tier.name + "）";
+        var effectText = t("pickEffect", { n: cur.perTap, tier: tier.name });
         if (tier.rock) {
-          effectText += pickLevel >= 2
-            ? "　岩石ゾーンは 金やダイヤが いっぱい！"
-            : "　岩石は 金のツルハシ（Lv.3）以上でないと 掘れないよ";
+          effectText += pickLevel >= 2 ? t("rockFull") : t("rockNeed");
         }
         pickEffectEl.textContent = effectText;
         if (pickLevel >= PICKS.length - 1) {
-          pickNextEl.textContent = "🎉 ツルハシは もう最強だよ！";
+          pickNextEl.textContent = t("pickStrongest");
           upgradeBtn.disabled = true;
-          upgradeBtn.textContent = "最強！";
+          upgradeBtn.textContent = t("strongestBtn");
         } else {
           var next = PICKS[pickLevel + 1];
-          pickNextEl.innerHTML = "次は「" + next.name + "」：1回で " + next.perTap + " 個掘れて、レアも出やすくなるよ";
-          upgradeBtn.textContent = "🪙 " + next.price + " コインで 強くする";
+          pickNextEl.innerHTML = t("pickNext", { name: pickName(pickLevel + 1), n: next.perTap });
+          upgradeBtn.textContent = t("upgradeBtn", { price: next.price });
           upgradeBtn.disabled = !(playing && coins >= next.price);
         }
         refreshHouseUI();
@@ -983,7 +1049,7 @@
           var svgX = x / rect.width * 400;
           var svgY = y / rect.height * 300;
           if (!isMountainSpot(svgX, svgY)) {
-            showHardMsg("ここは掘れないよ");
+            showHardMsg(t("cannotDig"));
             tone(220, 0.09, "sine", 0.08);
             return;
           }
@@ -998,7 +1064,7 @@
         if (tier.rock && pickLevel < 2) {
           spawnParticles(x, y, "#9aa0a6");
           tone(180, 0.08, "square", 0.1);
-          showHardMsg("カチッ！ かたい岩石… 今のツルハシでは掘れない");
+          showHardMsg(t("rockTooHard"));
           return;
         }
         // 岩石ゾーンは掘れるツルハシでもかたい：山が進むほど必要な回数が増える
@@ -1009,8 +1075,8 @@
         if (hardHits < tapsNeeded) {
           spawnParticles(x, y, tier.rock ? "#9aa0a6" : "#c9b18a");
           showHardMsg(tier.rock
-            ? "ガチッ！ 岩石をくだいている… あと " + (tapsNeeded - hardHits) + " 回"
-            : "カチッ！ かたい岩… あと " + (tapsNeeded - hardHits) + " 回 たたいて");
+            ? t("rockBreaking", { n: tapsNeeded - hardHits })
+            : t("hardRock", { n: tapsNeeded - hardHits }));
           return;
         }
         hardHits = 0;
@@ -1039,11 +1105,11 @@
         scoreVal.textContent = score;
         coinVal.textContent = coins;
         depthVal.textContent = depth;
-        dugCount.textContent = "第" + mountain + "の山　掘った回数：" + dugTotal + " 回　深さ：" + depth + "m（" + depthTier(depth).name + "）";
+        refreshDugCount();
 
         var level = (best.rclass === "r-normal") ? 0 : (best.rclass === "r-rare") ? 1 : 2;
         fanfare(level);
-        showPopup(best, pick.perTap > 1 ? " ほか " + (pick.perTap - 1) + " 個" : "", gained);
+        showPopup(best, pick.perTap > 1 ? t("popupExtra", { n: pick.perTap - 1 }) : "", gained);
         addHole();
         spawnParticles(x, y, particleColors[best.id]);
         if (level === 2) { flash.classList.remove("on"); void flash.offsetWidth; flash.classList.add("on"); }
@@ -1079,37 +1145,37 @@
           var cb = $("color" + i + "Btn");
           if (cb) cb.classList.toggle("selected", houseDesign.color === i);
         }
-        var cn = $("colorName"); if (cn) cn.textContent = WALL_NAMES[houseDesign.color];
+        var cn = $("colorName"); if (cn) cn.textContent = wallName(houseDesign.color);
       }
       var houseNameEl = $("houseName"), houseLvEl = $("houseLv"), houseArtEl = $("houseArt"),
           houseNextEl = $("houseNext"), houseUpgradeBtn = $("houseUpgradeBtn");
       var houseOverlay = $("houseOverlay"), roomBox = $("roomBox");
       function refreshHouseUI() {
         var cur = HOUSES[houseLevel];
-        houseNameEl.textContent = cur.name + "（" + (houseDesign.roof === "flat" ? "平らな屋根" : "三角屋根") + "・" + WALL_NAMES[houseDesign.color] + "）";
+        houseNameEl.textContent = t("roomTitle", { name: houseName(houseLevel), roof: roofPlain(), wall: wallName(houseDesign.color) }).replace(/^🏠 [^:：]+[:：] ?/, "");
         houseLvEl.textContent = "Lv." + (houseLevel + 1);
         houseArtEl.innerHTML = houseSVG(houseLevel);
         refreshDesignUI();
         refreshMaterialsUI();
         var reqListEl = $("houseReqList");
         if (houseLevel >= HOUSES.length - 1) {
-          houseNextEl.textContent = "🎉 家は もう博物館！ 自分で設計して建てたね、すごい！";
+          houseNextEl.textContent = t("houseDone");
           if (reqListEl) reqListEl.innerHTML = "";
           houseUpgradeBtn.disabled = true;
-          houseUpgradeBtn.textContent = "博物館 完成！";
+          houseUpgradeBtn.textContent = t("museumDone");
         } else {
           var next = HOUSES[houseLevel + 1];
-          houseNextEl.innerHTML = "次は「" + next.name + "」を建てよう。資材が全部そろったら建てられるよ（大変だよ！）。今の設計：<b>" + (houseDesign.roof === "flat" ? "平らな屋根" : "三角屋根") + " ／ " + WALL_NAMES[houseDesign.color] + "の壁</b>";
+          houseNextEl.innerHTML = t("houseNext", { name: houseName(houseLevel + 1), roof: roofPlain(), wall: wallName(houseDesign.color) });
           if (reqListEl) {
             var chips = "";
             for (var key in next.req) {
               var need = next.req[key]; var have = materials[key];
               var ok = have >= need;
-              chips += '<span class="req-chip ' + (ok ? "ok" : "ng") + '">' + MAT_EMOJI[key] + " " + MAT_NAMES[key] + " " + have + " / " + need + (ok ? " ✓" : " あと" + (need - have)) + "</span>";
+              chips += '<span class="req-chip ' + (ok ? "ok" : "ng") + '">' + MAT_EMOJI[key] + " " + matName(key) + " " + have + " / " + need + (ok ? " ✓" : t("reqLeft", { n: need - have })) + "</span>";
             }
             reqListEl.innerHTML = chips;
           }
-          houseUpgradeBtn.textContent = canBuildNext() ? "🔨 資材で「" + next.name + "」を建てる！" : "🔨 まだ資材が足りないよ";
+          houseUpgradeBtn.textContent = canBuildNext() ? t("buildBtn", { name: houseName(houseLevel + 1) }) : t("notEnough");
           houseUpgradeBtn.disabled = !canBuildNext();
         }
       }
@@ -1148,7 +1214,7 @@
         });
       });
       function buildRoom() {
-        $("roomTitle").textContent = "🏠 君の家：" + HOUSES[houseLevel].name + "（" + (houseDesign.roof === "flat" ? "平らな屋根" : "三角屋根") + "・" + WALL_NAMES[houseDesign.color] + "）";
+        $("roomTitle").textContent = t("roomTitle", { name: houseName(houseLevel), roof: roofPlain(), wall: wallName(houseDesign.color) });
         $("roomArt").innerHTML = houseSVG(houseLevel);
         roomBox.classList.toggle("museum", houseLevel >= HOUSES.length - 1);
         // 特別展示：ダイヤモンドと金は目立つ台座に
@@ -1158,12 +1224,12 @@
           var m = null;
           MINERALS.forEach(function (mm) { if (mm.id === id) m = mm; });
           var got = counts[id] > 0;
-          var nm = m.ruby ? "<ruby>" + m.name + "<rt>" + m.ruby + "</rt></ruby>" : m.name;
+          var nm = mineralNameHtml(m);
           spotHtml += '<div class="pedestal ' + (got ? "got-" + (id === "diamond" ? "legend" : "ultra") : "locked") + '">' +
-            '<div class="spot-label">✨ 特別展示 ✨</div>' +
+            '<div class="spot-label">' + t("specialLabel") + '</div>' +
             '<div class="gem">' + gemSVG(id) + "</div>" +
-            '<div class="pname2">' + (got ? nm : "？？？") + "</div>" +
-            '<div class="pcount2">' + (got ? "× " + counts[id] + " 個" : "まだ持っていない") + "</div></div>";
+            '<div class="pname2">' + (got ? nm : t("unknown")) + "</div>" +
+            '<div class="pcount2">' + (got ? t("countItems", { n: counts[id] }) : t("notHaveYet")) + "</div></div>";
         });
         $("spotRow").innerHTML = spotHtml;
         // 飾り棚：レアな順に全種類
@@ -1173,16 +1239,16 @@
           var m = null;
           MINERALS.forEach(function (mm) { if (mm.id === id) m = mm; });
           var got = counts[id] > 0;
-          var nm = m.ruby ? "<ruby>" + m.name + "<rt>" + m.ruby + "</rt></ruby>" : m.name;
+          var nm = mineralNameHtml(m);
           shelfHtml += '<div class="shelf-item ' + (got ? "" : "locked") + '">' +
             '<div class="gem">' + gemSVG(id) + "</div>" +
-            '<div class="sname">' + (got ? nm : "？？？") + "</div>" +
-            '<div class="scount">' + (got ? "× " + counts[id] + " 個" : "空き枠") + "</div></div>";
+            '<div class="sname">' + (got ? nm : t("unknown")) + "</div>" +
+            '<div class="scount">' + (got ? t("countItems", { n: counts[id] }) : t("emptySlot")) + "</div></div>";
         });
         $("shelfBox").innerHTML = shelfHtml;
         var kinds = 0;
         MINERALS.forEach(function (m) { if (counts[m.id] > 0) kinds++; });
-        $("roomNote").textContent = "集めた種類：" + kinds + " / " + MINERALS.length + " 種類　家：" + HOUSES[houseLevel].name + "（" + (houseDesign.roof === "flat" ? "平らな屋根" : "三角屋根") + "・" + WALL_NAMES[houseDesign.color] + "）　資材 木材×" + materials.wood + " 石材×" + materials.stoneMat + " 鉄材×" + materials.ironMat + " ガラス×" + materials.glass + "（山を進んでも 家と資材とコレクションは そのまま残るよ）";
+        $("roomNote").textContent = t("roomNote", { kinds: kinds, total: MINERALS.length, house: houseName(houseLevel), roof: roofPlain(), wall: wallName(houseDesign.color), wood: materials.wood, stone: materials.stoneMat, iron: materials.ironMat, glass: materials.glass });
       }
       function openHouse() { buildRoom(); houseOverlay.classList.add("show"); tone(784, 0.12, "sine", 0.12); }
       $("houseViewBtn").addEventListener("click", openHouse);
@@ -1206,14 +1272,15 @@
         scoreVal.textContent = score;
         coinVal.textContent = coins;
         depthVal.textContent = "0";
-        dugCount.textContent = "第" + mountain + "の山　掘った回数：0 回　深さ：0m（浅い）";
+        startedOnce = true;
+        refreshDugCount();
         overlay.classList.remove("show");
         newRecord.classList.remove("show");
         playing = true;
+        hintState = "playing";
         mountainBtn.disabled = false;
         startBtn.disabled = true;
-        startBtn.textContent = "掘っているよ…（第" + mountain + "の山）";
-        digHint.textContent = "第" + mountain + "の山！ 山をタップして掘ろう！";
+        refreshHintAndStart();
         refreshUpgradeUI();
         updateTimerUI();
         var last = Date.now();
@@ -1231,14 +1298,8 @@
         mountain = 1; score = 0; coins = 0; pickLevel = 0; houseLevel = 0;
         materials = { wood: 0, stoneMat: 0, ironMat: 0, glass: 0 };
         houseDesign = { roof: "triangle", color: 0 };
-        MINERALS.forEach(function (m) {
-          counts[m.id] = 0;
-          var c = cellById[m.id];
-          c.cell.classList.add("locked");
-          c.nameEl.textContent = "？？？";
-          c.ptsEl.innerHTML = "&nbsp;";
-          c.countEl.textContent = "まだ見つけていない";
-        });
+        MINERALS.forEach(function (m) { counts[m.id] = 0; });
+        refreshAllCells();
         beginMountain();
       }
       // 次の山へ：番号を上げて、持ち越しのまま始める
@@ -1249,28 +1310,14 @@
       }
       function endGame() {
         playing = false;
+        hintState = "thanks";
         clearInterval(timerId);
         mountainBtn.disabled = true;
         startBtn.disabled = false;
-        startBtn.textContent = "▶ スタート";
-        digHint.textContent = "おつかれさま！";
+        refreshHintAndStart();
         refreshUpgradeUI();
         tone(392, 0.2, "triangle", 0.15); tone(523, 0.25, "triangle", 0.15, 0.15); tone(659, 0.4, "triangle", 0.15, 0.3);
-
-        finalScore.textContent = score;
-        $("finalDepth").textContent = "第" + mountain + "の山で 深さ " + depth + "m まで掘ったよ（ツルハシ：" + PICKS[pickLevel].name + "／家：" + HOUSES[houseLevel].name + "）";
-        var html = "";
-        MINERALS.forEach(function (m) {
-          if (counts[m.id] > 0) {
-            var nm = m.ruby ? "<ruby>" + m.name + "<rt>" + m.ruby + "</rt></ruby>" : m.name;
-            html += "<div><span>" + nm + "</span><span>× " + counts[m.id] + " 個</span></div>";
-          }
-        });
-        if (!html) html = "<div><span>何も掘れなかった…</span><span></span></div>";
-        resultList.innerHTML = html;
-        var nextRd = Math.max(30, 100 - mountain * 20);
-        $("nextInfo").innerHTML = "🪙 コイン " + coins + " と ツルハシと コレクションと 家と資材（木材×" + materials.wood + " 石材×" + materials.stoneMat + " 鉄材×" + materials.ironMat + " ガラス×" + materials.glass + "）は 次の山にも 持ち越せるよ。<br>次の山（第" + (mountain + 1) + "の山）は 岩石ゾーンが " + nextRd + "mから出て、岩も かたくなるけど、レアが もっと出やすくなるよ！";
-        $("nextBtn").textContent = "⛰️ 次の山へ進む（第" + (mountain + 1) + "の山）";
+        fillResult();
         overlay.classList.add("show");
 
         // champion update (failures must not break the game)
@@ -1286,6 +1333,101 @@
           });
         }
       }
+      function fillResult() {
+        finalScore.textContent = score;
+        $("finalDepth").textContent = t("finalDepth", { m: mountain, d: depth, pick: pickName(pickLevel), house: houseName(houseLevel) });
+        var html = "";
+        MINERALS.forEach(function (m) {
+          if (counts[m.id] > 0) {
+            html += "<div><span>" + mineralNameHtml(m) + "</span><span>" + t("countItems", { n: counts[m.id] }) + "</span></div>";
+          }
+        });
+        if (!html) html = "<div><span>" + t("nothingDug") + "</span><span></span></div>";
+        resultList.innerHTML = html;
+        var nextRd = Math.max(30, 100 - mountain * 20);
+        $("nextInfo").innerHTML = t("nextInfo", { coins: coins, wood: materials.wood, stone: materials.stoneMat, iron: materials.ironMat, glass: materials.glass, m: mountain + 1, d: nextRd });
+        $("nextBtn").textContent = t("nextMountain", { m: mountain + 1 });
+      }
+
+      // ---------- language switching ----------
+      function setHtml(id, key, vars) { var el = $(id); if (el) el.innerHTML = t(key, vars); }
+      function setText(id, key, vars) { var el = $(id); if (el) el.textContent = t(key, vars); }
+      function applyLanguage(lang) {
+        LANG = I18N[lang] ? lang : "ja";
+        document.documentElement.lang = LANG === "zh" ? "zh-Hans" : LANG;
+        document.title = t("titlePlain");
+        document.querySelectorAll(".langbtn").forEach(function (b) {
+          var on = b.getAttribute("data-lang") === LANG;
+          b.classList.toggle("selected", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        setHtml("titleH1", "titleHtml");
+        setHtml("subText", "sub");
+        setHtml("scoreLabel", "scoreLabel");
+        setText("coinLabel", "coinLabel");
+        setHtml("timeLabel", "timeLabel");
+        setText("secUnit", "secUnit");
+        setHtml("depthLabel", "depthLabel");
+        setHtml("champLabel", "champLabel");
+        setText("champUnit", "pointsUnit");
+        setText("scoreUnit", "pointsUnit");
+        setHtml("materialsTitle", "materialsTitle");
+        setText("materialsNote", "materialsNote");
+        // material names in the panel (keep ruby in Japanese)
+        var matPanel = { matNameWood: ["wood", "<ruby>木材<rt>もくざい</rt></ruby>"], matNameStone: ["stoneMat", "<ruby>石材<rt>せきざい</rt></ruby>"], matNameIron: ["ironMat", "<ruby>鉄材<rt>てつざい</rt></ruby>"], matNameGlass: ["glass", "ガラス"] };
+        for (var pid in matPanel) {
+          var pel = $(pid);
+          if (pel) pel.innerHTML = LANG === "ja" ? matPanel[pid][1] : matName(matPanel[pid][0]);
+        }
+        setText("rockZoneText", "rockZone");
+        mountainBtn.setAttribute("aria-label", t("digAria"));
+        setText("pickLabel", "pickLabel");
+        setText("houseLabel", "houseLabel");
+        setHtml("houseDesc", "houseDesc");
+        setText("designTitle", "designTitle");
+        setText("roofLabel", "roofLabel");
+        setText("roofTriBtn", "roofTri");
+        setText("roofFlatBtn", "roofFlat");
+        setText("wallLabel", "wallLabel");
+        for (var i = 0; i < 3; i++) {
+          var cb = $("color" + i + "Btn");
+          if (cb) cb.setAttribute("aria-label", t("wallAria", { name: wallName(i) }));
+        }
+        setText("designNote", "designNote");
+        setText("shopTitle", "shopTitle");
+        var shopRows = [["shopWood", "priceWood", "wood", false], ["shopStoneMat", "priceStoneMat", "stoneMat", true], ["shopIronMat", "priceIronMat", "ironMat", true], ["shopGlass", "priceGlass", "glass", false]];
+        shopRows.forEach(function (r) {
+          var lab = $(r[0]), pr = $(r[1]);
+          if (lab) lab.textContent = MAT_EMOJI[r[2]] + " " + matName(r[2]);
+          if (pr) pr.textContent = t("shopPrice", { p: MAT_PRICES[r[2]] }) + (r[3] ? t("shopDig") : "");
+        });
+        document.querySelectorAll("[data-buy]").forEach(function (b) {
+          b.textContent = "+" + (parseInt(b.getAttribute("data-n"), 10) || 1) + " " + t("buy");
+        });
+        setText("shopNote", "shopNote");
+        setText("houseViewBtn", "houseView");
+        setText("resultHouseBtn", "houseView");
+        setText("collectionTitle", "collectionTitle");
+        setHtml("footText", "foot");
+        setHtml("resultTitle", "resultTitle");
+        setHtml("newRecord", "newRecord");
+        setText("restartBtn", "restart");
+        setText("specialTitle", "specialTitle");
+        setText("shelfTitle", "shelfTitle");
+        setText("houseCloseBtn", "back");
+        // dynamic parts
+        refreshMountainUI();
+        refreshUpgradeUI();
+        refreshAllCells();
+        refreshDugCount();
+        refreshHintAndStart();
+        if (overlay.classList.contains("show")) fillResult();
+        if (houseOverlay.classList.contains("show")) buildRoom();
+      }
+      document.querySelectorAll(".langbtn").forEach(function (b) {
+        b.addEventListener("click", function () { applyLanguage(b.getAttribute("data-lang")); });
+      });
+
       startBtn.addEventListener("click", startFresh);
       $("nextBtn").addEventListener("click", startNextMountain);
       $("restartBtn").addEventListener("click", startFresh);

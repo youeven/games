@@ -168,30 +168,47 @@
       .strata { display: grid; gap: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin-top: 8px; }
       .strata .row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 12px; font-size: .86rem; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
       .strata .row span:last-child { font-variant-numeric: tabular-nums; opacity: .92; white-space: nowrap; }
+      .lang-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px; }
+      .lang-btn {
+        font: inherit; font-size: .85rem; font-weight: 700; padding: 6px 12px;
+        border-radius: 99px; border: 1px solid var(--line);
+        background: var(--panel); color: var(--ink); cursor: pointer;
+      }
+      .lang-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .lang-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
       footer { color: var(--ink-soft); font-size: .8rem; text-align: center; margin-top: 16px; line-height: 1.6; }
       ruby rt { font-size: .55em; }
     </style>
   </head>
   <body>
     <div class="wrap">
-      <h1>超リアル<ruby>鉱山<rt>こうざん</rt></ruby>掘りゲーム</h1>
-      <p class="sub">山の<ruby>鉱山<rt>こうざん</rt></ruby>に入って、つるはしで掘ってどんどん地下の奥へ進もう。<ruby>鉱物<rt>こうぶつ</rt></ruby>は丸こくてリアルな感じに描いてあるよ。深くなるほど岩はかたく、暗くなり、温度も上がる。掘った<ruby>鉱物<rt>こうぶつ</rt></ruby>は、地上の右側にある<ruby>市場<rt>いちば</rt></ruby>まで自分で歩いて持って行こう。深さ100mの底には、巨大なダイヤモンドが眠っている…！ダイヤのつるはしで終わりじゃないよ。その先に黒曜石・チタン・隕石のつるはしと、もっと硬い黒曜石や岩盤、もっと高く売れる純金（3,000円）や巨大な金塊（6,500円）があるよ。今の山を掘りつくしても大丈夫。お金で、<ruby>鉱物<rt>こうぶつ</rt></ruby>の密度がもっと高い次の山を買えるよ（山だから値段は高めだよ）。</p>
+      <div class="lang-bar" role="group" aria-label="Language">
+        <button class="lang-btn active" data-lang="ja" aria-pressed="true">日本語</button>
+        <button class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+        <button class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
+        <button class="lang-btn" data-lang="ko" aria-pressed="false">한국어</button>
+        <button class="lang-btn" data-lang="es" aria-pressed="false">Español</button>
+        <button class="lang-btn" data-lang="fr" aria-pressed="false">Français</button>
+        <button class="lang-btn" data-lang="pt" aria-pressed="false">Português</button>
+      </div>
+      <h1 data-i18n="title">超リアル<ruby>鉱山<rt>こうざん</rt></ruby>掘りゲーム</h1>
+      <p class="sub" data-i18n="sub">山の<ruby>鉱山<rt>こうざん</rt></ruby>に入って、つるはしで掘ってどんどん地下の奥へ進もう。<ruby>鉱物<rt>こうぶつ</rt></ruby>は丸こくてリアルな感じに描いてあるよ。深くなるほど岩はかたく、暗くなり、温度も上がる。掘った<ruby>鉱物<rt>こうぶつ</rt></ruby>は、地上の右側にある<ruby>市場<rt>いちば</rt></ruby>まで自分で歩いて持って行こう。深さ100mの底には、巨大なダイヤモンドが眠っている…！ダイヤのつるはしで終わりじゃないよ。その先に黒曜石・チタン・隕石のつるはしと、もっと硬い黒曜石や岩盤、もっと高く売れる純金（3,000円）や巨大な金塊（6,500円）があるよ。今の山を掘りつくしても大丈夫。お金で、<ruby>鉱物<rt>こうぶつ</rt></ruby>の密度がもっと高い次の山を買えるよ（山だから値段は高めだよ）。</p>
 
       <div class="hud" aria-live="polite">
         <div class="cell">
-          <div class="label">深さ（ちかく）</div>
+          <div class="label" data-i18n="hudDepth">深さ（ちかく）</div>
           <div class="value"><span id="hud-depth">0</span><small> m</small></div>
         </div>
         <div class="cell">
-          <div class="label">お金</div>
-          <div class="value"><span id="hud-money">0</span><small> 円</small></div>
+          <div class="label" data-i18n="hudMoney">お金</div>
+          <div class="value"><span id="hud-money">0</span><small id="hud-money-unit"> 円</small></div>
         </div>
         <div class="cell">
-          <div class="label">たいりょく</div>
+          <div class="label" data-i18n="hudStamina">たいりょく</div>
           <div class="stamina-bar"><div class="stamina-fill" id="hud-stamina" style="width:100%"></div></div>
         </div>
         <div class="cell">
-          <div class="label">つるはし</div>
+          <div class="label" data-i18n="hudPick">つるはし</div>
           <div class="value" id="hud-pick" style="font-size:.98rem">木のつるはし</div>
         </div>
       </div>
@@ -202,72 +219,620 @@
         <div class="toast" id="toast"></div>
         <div class="start-overlay" id="start-overlay">
           <div class="start-card">
-            <h2>あそびかた</h2>
+            <h2 data-i18n="howTitle">あそびかた</h2>
             <ul>
-              <li>掘りたいブロックをタップ（クリック）すると、つるはしでたたくよ。かたい岩は何回もたたかないと割れない。</li>
-              <li>割れたブロックの中に入っていける。空いている場所をタップすると移動できるよ。地上では左右をタップすると歩けるよ。</li>
-              <li>パソコンでは矢印キー（↑↓←→）でも掘れるよ。</li>
-              <li>この鉱山は金が主役。深く掘るほど、金がたくさん見つかるよ。</li>
-              <li>掘った<ruby>鉱物<rt>こうぶつ</rt></ruby>は、地上にもどっても自動では売れないよ。地上で右へ歩いて、山のふもとの<ruby>市場<rt>いちば</rt></ruby>のお店のカウンターの内側に立とう。「いらっしゃい！」と声をかけると、色々な色の服のお客さんが列に並んで、順番に買ってくれるよ。</li>
-              <li>お金で強いつるはしを買うと、かたい岩も速く掘れる。ダイヤの先にも、黒曜石（15,000円）・チタン（45,000円）・隕石（120,000円）のつるはしがあるよ。深い所の黒曜石や岩盤はとても硬いから、強いつるはしが要るよ。</li>
-              <li>深い所では純金や巨大な金塊など、もっと高く売れる金も出るよ。</li>
-              <li>今の山を全部掘り終わっても大丈夫。お金がたまったら、鉱物の密度が高い「次の山」を買って引っ越せるよ。山だから値段は高いよ。</li>
-              <li>たいりょくが0になると、地上に引き上げてもらうよ。</li>
+              <li data-i18n="how1">掘りたいブロックをタップ（クリック）すると、つるはしでたたくよ。かたい岩は何回もたたかないと割れない。</li>
+              <li data-i18n="how2">割れたブロックの中に入っていける。空いている場所をタップすると移動できるよ。地上では左右をタップすると歩けるよ。</li>
+              <li data-i18n="how3">パソコンでは矢印キー（↑↓←→）でも掘れるよ。</li>
+              <li data-i18n="how4">この鉱山は金が主役。深く掘るほど、金がたくさん見つかるよ。</li>
+              <li data-i18n="how5">掘った<ruby>鉱物<rt>こうぶつ</rt></ruby>は、地上にもどっても自動では売れないよ。地上で右へ歩いて、山のふもとの<ruby>市場<rt>いちば</rt></ruby>のお店のカウンターの内側に立とう。「いらっしゃい！」と声をかけると、色々な色の服のお客さんが列に並んで、順番に買ってくれるよ。</li>
+              <li data-i18n="how6">お金で強いつるはしを買うと、かたい岩も速く掘れる。ダイヤの先にも、黒曜石（15,000円）・チタン（45,000円）・隕石（120,000円）のつるはしがあるよ。深い所の黒曜石や岩盤はとても硬いから、強いつるはしが要るよ。</li>
+              <li data-i18n="how7">深い所では純金や巨大な金塊など、もっと高く売れる金も出るよ。</li>
+              <li data-i18n="how8">今の山を全部掘り終わっても大丈夫。お金がたまったら、鉱物の密度が高い「次の山」を買って引っ越せるよ。山だから値段は高いよ。</li>
+              <li data-i18n="how9">たいりょくが0になると、地上に引き上げてもらうよ。</li>
             </ul>
-            <p>目標：深さ<b>100m</b>の巨大ダイヤモンドを掘り当てよう！その先の120m〜130mの岩盤の層にも挑戦してみよう！</p>
-            <button class="btn primary" id="btn-start">掘りはじめる</button>
+            <p data-i18n="goal">目標：深さ<b>100m</b>の巨大ダイヤモンドを掘り当てよう！その先の120m〜130mの岩盤の層にも挑戦してみよう！</p>
+            <button class="btn primary" id="btn-start" data-i18n="startBtn">掘りはじめる</button>
           </div>
         </div>
       </div>
 
       <div class="controls">
-        <button class="btn" id="btn-surface">⬆ 山の上・地上にもどる（たいりょく回復）</button>
-        <button class="btn" id="btn-go-market">🏪 市場はどこ？</button>
+        <button class="btn" id="btn-surface" data-i18n="btnSurface">⬆ 山の上・地上にもどる（たいりょく回復）</button>
+        <button class="btn" id="btn-go-market" data-i18n="btnMarketWhere">🏪 市場はどこ？</button>
         <button class="btn" id="btn-sound">🔊 音：オン</button>
       </div>
 
       <div class="panel" id="market-panel">
-        <h2>🏪 <ruby>市場<rt>いちば</rt></ruby>（山のふもとのお店）</h2>
-        <p>市場はゲーム画面の中、地上の右側にあるよ。山の上にもどって右へ歩いて、お店のカウンターの内側に立ってね。色々な色の服のお客さんが列に並んで、順番に歩いて来て鉱物を買ってくれるよ。下は今持っている鉱物のメモだよ。</p>
+        <h2 data-i18n="marketTitle">🏪 <ruby>市場<rt>いちば</rt></ruby>（山のふもとのお店）</h2>
+        <p data-i18n="marketDesc">市場はゲーム画面の中、地上の右側にあるよ。山の上にもどって右へ歩いて、お店のカウンターの内側に立ってね。色々な色の服のお客さんが列に並んで、順番に歩いて来て鉱物を買ってくれるよ。下は今持っている鉱物のメモだよ。</p>
         <div id="market-inv"></div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap">
-          <div style="font-weight:800">全部売れたら合計：<span id="market-total">0</span>円</div>
+          <div style="font-weight:800"><span data-i18n="marketTotalLabel">全部売れたら合計：</span><span id="market-total">0</span><span id="market-total-unit">円</span></div>
         </div>
-        <p class="muted" id="market-empty" style="margin-top:8px">今は持っている鉱物がないよ。鉱山で掘って、市場まで歩いて持って行ってね。</p>
+        <p class="muted" id="market-empty" style="margin-top:8px" data-i18n="marketEmpty">今は持っている鉱物がないよ。鉱山で掘って、市場まで歩いて持って行ってね。</p>
       </div>
 
       <div class="panel" id="fact-panel">
-        <h2><ruby>鉱物<rt>こうぶつ</rt></ruby>ずかんメモ</h2>
-        <p class="muted" id="fact-empty">新しい鉱物を見つけると、ここに本物の豆知識が出るよ。</p>
+        <h2 data-i18n="factTitle"><ruby>鉱物<rt>こうぶつ</rt></ruby>ずかんメモ</h2>
+        <p class="muted" id="fact-empty" data-i18n="factEmpty">新しい鉱物を見つけると、ここに本物の豆知識が出るよ。</p>
         <div id="fact-list"></div>
         <div class="zukan" id="zukan"></div>
       </div>
 
       <div class="panel">
-        <h2>つるはし屋さん</h2>
-        <p class="muted">強いつるはしほど、1回で大きく削れるよ。ダイヤで終わりじゃないよ。黒曜石・チタン・隕石と先があるから、深い場所の黒曜石（硬さ22）や岩盤（硬さ34）にも挑戦できるよ。</p>
+        <h2 data-i18n="shopTitle">つるはし屋さん</h2>
+        <p class="muted" data-i18n="shopDesc">強いつるはしほど、1回で大きく削れるよ。ダイヤで終わりじゃないよ。黒曜石・チタン・隕石と先があるから、深い場所の黒曜石（硬さ22）や岩盤（硬さ34）にも挑戦できるよ。</p>
         <div id="shop"></div>
       </div>
 
       <div class="panel" id="mountain-panel">
-        <h2>⛰️ 次の山を買う</h2>
-        <p>今いる山：<b id="mtn-now">第1の山</b>（<ruby>鉱物<rt>こうぶつ</rt></ruby>の密度 <b id="mtn-density">×1.0</b>）</p>
-        <p class="muted">今の山を全部掘り終わっても、ゲームは終わらないよ。お金で次の山を買えば、鉱物の密度が高い新しい山で、また最初から掘れるよ。次の山ほど金や宝石がたくさん埋まっているけど、山をまるごと買うから値段はかなり高いよ。</p>
+        <h2 data-i18n="mtnTitle">⛰️ 次の山を買う</h2>
+        <p><span data-i18n="mtnNowLabel">今いる山：</span><b id="mtn-now">第1の山</b>（<span data-i18n="mtnDensityLabel"><ruby>鉱物<rt>こうぶつ</rt></ruby>の密度</span> <b id="mtn-density">×1.0</b>）</p>
+        <p class="muted" data-i18n="mtnDesc">今の山を全部掘り終わっても、ゲームは終わらないよ。お金で次の山を買えば、鉱物の密度が高い新しい山で、また最初から掘れるよ。次の山ほど金や宝石がたくさん埋まっているけど、山をまるごと買うから値段はかなり高いよ。</p>
         <div id="mountain-shop"></div>
       </div>
 
       <div class="panel">
-        <h2>地下の<ruby>地層<rt>ちそう</rt></ruby>（ゲームの中の層）</h2>
-        <p>本当の地面の中は、場所ごとに層の順番も厚さもバラバラ。下の表は、本物の岩の名前を使って考えた、このゲームだけの想像の層だよ。深い所ほどかたい岩が多い、という所は本物に近づけているんだ。</p>
+        <h2 data-i18n="strataTitle">地下の<ruby>地層<rt>ちそう</rt></ruby>（ゲームの中の層）</h2>
+        <p data-i18n="strataDesc">本当の地面の中は、場所ごとに層の順番も厚さもバラバラ。下の表は、本物の岩の名前を使って考えた、このゲームだけの想像の層だよ。深い所ほどかたい岩が多い、という所は本物に近づけているんだ。</p>
         <div class="strata" id="strata"></div>
-        <p class="muted" style="margin-top:8px">※ 地下は深くなるほど熱くなる。本当の地球では、100m深くなるごとに約3℃ずつ温度が上がると言われているよ（場所によって違う）。</p>
+        <p class="muted" style="margin-top:8px" data-i18n="strataNote">※ 地下は深くなるほど熱くなる。本当の地球では、100m深くなるごとに約3℃ずつ温度が上がると言われているよ（場所によって違う）。</p>
       </div>
 
-      <footer>キーボード：矢印キーで掘る・移動 ／ 音はタップのたびに鳴る電子音ではなく、岩の種類で変わる合成サウンドだよ。</footer>
+      <footer data-i18n="footer">キーボード：矢印キーで掘る・移動 ／ 音はタップのたびに鳴る電子音ではなく、岩の種類で変わる合成サウンドだよ。</footer>
     </div>
 
     <script>
       "use strict";
+      /* ================= 言語切り替え（日本語・English・中文・한국어・Español・Français・Português） ================= */
+      var curLang = "ja";
+      var LOCALES = { ja: "ja-JP", en: "en-US", zh: "zh-CN", ko: "ko-KR", es: "es-ES", fr: "fr-FR", pt: "pt-BR" };
+      function fmt(n) { return n.toLocaleString(LOCALES[curLang]); }
+      function unit() { return DYN[curLang].unit; }
+      function tr(k) {
+        var s = (DYN[curLang] && DYN[curLang][k]) || DYN.ja[k] || k;
+        for (var i = 1; i < arguments.length; i++) s = s.split("{" + (i - 1) + "}").join(arguments[i]);
+        return s;
+      }
+      function mineralName(k) { return curLang === "ja" ? MINERALS[k].name : MINERAL_I18N[curLang][k][0]; }
+      function mineralFact(k) { return curLang === "ja" ? MINERALS[k].fact : MINERAL_I18N[curLang][k][1]; }
+      function pickName(i) { return curLang === "ja" ? PICKAXES[i].name : PICK_I18N[curLang][i]; }
+      function strataName(i) { return curLang === "ja" ? STRATA[i].name : STRATA_I18N[curLang][i][0]; }
+      function rockName(i) { return curLang === "ja" ? STRATA[i].rockName : STRATA_I18N[curLang][i][1]; }
+      function applyLanguage(lang) {
+        curLang = lang;
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : (lang === "pt" ? "pt-BR" : lang);
+        document.title = tr("titlePlain");
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var n = nodes[i];
+          if (!n.dataset.orig) n.dataset.orig = n.innerHTML;
+          var key = n.getAttribute("data-i18n");
+          n.innerHTML = (lang === "ja" || !STATIC_I18N[lang] || !STATIC_I18N[lang][key]) ? n.dataset.orig : STATIC_I18N[lang][key];
+        }
+        var btns = document.querySelectorAll(".lang-btn");
+        for (var j = 0; j < btns.length; j++) {
+          var on = btns[j].getAttribute("data-lang") === lang;
+          btns[j].classList.toggle("active", on);
+          btns[j].setAttribute("aria-pressed", on ? "true" : "false");
+        }
+        el("hud-money-unit").textContent = unit().charAt(0) === " " ? unit() : " " + unit();
+        el("market-total-unit").textContent = unit();
+        el("btn-sound").textContent = state.sound ? tr("soundOn") : tr("soundOff");
+        canvas.setAttribute("aria-label", tr("ariaCanvas"));
+        var factKeys = [], fl = el("fact-list");
+        for (var k = 0; k < fl.children.length; k++) factKeys.push(fl.children[k].dataset.mineral);
+        fl.innerHTML = "";
+        for (var m = factKeys.length - 1; m >= 0; m--) if (factKeys[m]) addFact(factKeys[m]);
+        updateHUD(); renderZukan(); renderShop(); renderMountain(); renderStrata(); renderMarket();
+      }
+      document.querySelectorAll(".lang-btn").forEach(function (b) {
+        b.addEventListener("click", function () { applyLanguage(b.getAttribute("data-lang")); });
+      });
+
+      var DYN = {
+        ja: { unit: "円", titlePlain: "超リアル鉱山掘りゲーム", mountainN: "第{0}の山", layerSep: "・", recordSep: " ／ ",
+          surfacePlace: "⛰️ 山の上・地上（市場は右側）", bestRecord: "最高記録 {0}m", temp: "気温 {0}℃",
+          countFound: "{0}個", undiscovered: "未発見", shopDamage: "1回で {0} ダメージ", shopTimes: "（{0}の{1}倍）",
+          using: "使っている", have: "持っている", buyFor: "{0}円で買う",
+          boughtPick: "{0} を買った！掘る力が {1} になったよ",
+          mountainDesc: "鉱物の密度 ×{0}（今の山の約{1}倍）。金や宝石がもっとたくさん埋まっているよ。買うと地形が新しくなって、地上から掘り直しになるよ（つるはしと、ずかんと、今持っている鉱物はそのまま）。",
+          boughtMountain: "🎉 第{0}の山を買った！鉱物の密度が ×{1} になったよ。地上から掘りはじめよう！",
+          paren: "（{0}）", rangeFrom: "{0}m〜", rangeBetween: "{0}〜{1}m", factFound: "{0} を見つけた！",
+          edge: "はしっこだよ。これ以上は行けない。", bottom: "ここが一番の底だよ。",
+          dugMineral: "{0} を掘り当てた！（市場で {1}円で売れる）",
+          bigClear: "🎉 巨大ダイヤモンド発見！100m到達クリア！もっと深くも掘れるよ",
+          eachPrice: "1個 {0}円", welcomeToast: "お店の内側に立ったよ。「いらっしゃい！」お客さんが列に並んで買いに来るよ",
+          noMineralToast: "売る鉱物がないよ。鉱山で掘ってから、またお店の内側に立ってね",
+          customerBought: "お客さんが {0} ×{1} を買ってくれた！ +{2}円",
+          soldOutToast: "全部売れた！「ありがとうございました！」",
+          bubbleWelcome: "いらっしゃい！", bubbleThanks: "ありがとうございました！",
+          mineEntrance: "鉱山入口", marketSign: "市場", treasureMark: "◆ 宝",
+          exhaustedSurface: "たいりょくが尽きた… 地上に引き上げてもらった。", backSurface: "山の上に もどった。",
+          carryMinerals: "鉱物{0}個を持っているよ。右へ歩いて市場まで持って行こう！",
+          exhaustedRecovered: "たいりょくが尽きた… 地上に引き上げてもらった。たいりょく全回復！",
+          backRecovered: "山の上に もどった。たいりょく全回復！",
+          neighborOnly: "となりのブロックだけ掘れるよ（上下左右）",
+          marketWhereUnder: "市場は地上の右側だよ。まず「山の上・地上にもどる」で地上に出て、右へ歩いて行ってね",
+          marketWhereSurface: "市場はこの画面の右側だよ。右をタップして歩いて行ってね",
+          soundOn: "🔊 音：オン", soundOff: "🔇 音：オフ",
+          startToast: "掘りはじめよう！下のブロックをタップしてね",
+          ariaCanvas: "鉱山掘りゲームの画面。となり合うブロックをタップすると掘れます。" },
+        en: { unit: " yen", titlePlain: "Super-Realistic Mine Digging Game", mountainN: "Mountain No. {0}", layerSep: " · ", recordSep: " / ",
+          surfacePlace: "⛰️ On the mountain · surface (market on the right)", bestRecord: "Best {0}m", temp: "Temp. {0}°C",
+          countFound: "×{0}", undiscovered: "Not found yet", shopDamage: "{0} damage per hit", shopTimes: " ({1}× the {0})",
+          using: "In use", have: "Owned", buyFor: "Buy for {0} yen",
+          boughtPick: "You bought the {0}! Digging power is now {1}",
+          mountainDesc: "Mineral density ×{0} (about {1}× this mountain). Much more gold and gems are buried there. Buying it gives you fresh terrain to dig from the surface (your pickaxe, collection and minerals stay with you).",
+          boughtMountain: "🎉 You bought Mountain No. {0}! Mineral density is now ×{1}. Start digging from the surface!",
+          paren: " ({0})", rangeFrom: "{0}m+", rangeBetween: "{0}–{1}m", factFound: "You found {0}!",
+          edge: "This is the edge. You cannot go further.", bottom: "This is the very bottom.",
+          dugMineral: "You dug up {0}! (sells for {1} yen at the market)",
+          bigClear: "🎉 Giant diamond found! You reached 100m! You can dig even deeper",
+          eachPrice: "{0} yen each", welcomeToast: "You are standing inside the shop. “Welcome!” Customers will line up to buy",
+          noMineralToast: "You have no minerals to sell. Dig in the mine, then stand inside the shop again",
+          customerBought: "A customer bought {0} ×{1}! +{2} yen",
+          soldOutToast: "Everything sold! “Thank you very much!”",
+          bubbleWelcome: "Welcome!", bubbleThanks: "Thank you very much!",
+          mineEntrance: "Mine entrance", marketSign: "Market", treasureMark: "◆ Treasure",
+          exhaustedSurface: "Your stamina ran out… You were pulled back to the surface. ", backSurface: "You are back on the mountain. ",
+          carryMinerals: "You are carrying {0} minerals. Walk right to the market!",
+          exhaustedRecovered: "Your stamina ran out… You were pulled back to the surface. Stamina fully restored!",
+          backRecovered: "You are back on the mountain. Stamina fully restored!",
+          neighborOnly: "You can only dig the block next to you (up, down, left, right)",
+          marketWhereUnder: "The market is on the right side of the surface. First go back to the surface, then walk right",
+          marketWhereSurface: "The market is on the right side of this screen. Tap right to walk there",
+          soundOn: "🔊 Sound: On", soundOff: "🔇 Sound: Off",
+          startToast: "Start digging! Tap the block below you",
+          ariaCanvas: "Mine digging game screen. Tap a neighbouring block to dig it." },
+        zh: { unit: " 日元", titlePlain: "超真实矿山挖掘游戏", mountainN: "第{0}座山", layerSep: " · ", recordSep: " / ",
+          surfacePlace: "⛰️ 山上·地面（市场在右边）", bestRecord: "最高纪录 {0}m", temp: "气温 {0}℃",
+          countFound: "{0}个", undiscovered: "未发现", shopDamage: "一次 {0} 点伤害", shopTimes: "（是{0}的{1}倍）",
+          using: "正在使用", have: "已拥有", buyFor: "花 {0} 日元购买",
+          boughtPick: "买到了{0}！挖掘力变成 {1} 了",
+          mountainDesc: "矿物密度 ×{0}（约为现在这座山的 {1} 倍）。埋着更多的金子和宝石。买下后地形会刷新，从地面重新开始挖（镐子、图鉴和身上的矿物都会保留）。",
+          boughtMountain: "🎉 买下了第{0}座山！矿物密度变成 ×{1} 了。从地面开始挖吧！",
+          paren: "（{0}）", rangeFrom: "{0}m起", rangeBetween: "{0}–{1}m", factFound: "发现了{0}！",
+          edge: "已经到边了，不能再往前了。", bottom: "这里就是最底部了。",
+          dugMineral: "挖到了{0}！（在市场能卖 {1} 日元）",
+          bigClear: "🎉 发现巨大钻石！到达100m通关！还可以挖得更深",
+          eachPrice: "每个 {0} 日元", welcomeToast: "你站在商店里面了。“欢迎光临！”顾客会排队来买",
+          noMineralToast: "没有可卖的矿物。先去矿山挖，再站到商店里面来",
+          customerBought: "顾客买了 {0} ×{1}！+{2} 日元",
+          soldOutToast: "全部卖完了！“非常感谢！”",
+          bubbleWelcome: "欢迎光临！", bubbleThanks: "非常感谢！",
+          mineEntrance: "矿山入口", marketSign: "市场", treasureMark: "◆ 宝藏",
+          exhaustedSurface: "体力用完了……你被拉回了地面。", backSurface: "回到了山上。",
+          carryMinerals: "你带着 {0} 个矿物。向右走到市场去吧！",
+          exhaustedRecovered: "体力用完了……你被拉回了地面。体力完全恢复！",
+          backRecovered: "回到了山上。体力完全恢复！",
+          neighborOnly: "只能挖旁边的方块（上下左右）",
+          marketWhereUnder: "市场在地面的右边。先回到地面，再向右走",
+          marketWhereSurface: "市场在这个画面的右边。点右边走过去吧",
+          soundOn: "🔊 声音：开", soundOff: "🔇 声音：关",
+          startToast: "开始挖吧！点你下面的方块",
+          ariaCanvas: "矿山挖掘游戏画面。点击相邻的方块就能挖掘。" },
+        ko: { unit: "엔", titlePlain: "초리얼 광산 파기 게임", mountainN: "제{0}의 산", layerSep: " · ", recordSep: " / ",
+          surfacePlace: "⛰️ 산 위·지상(시장는 오른쪽)", bestRecord: "최고 기록 {0}m", temp: "기온 {0}℃",
+          countFound: "{0}개", undiscovered: "미발견", shopDamage: "한 번에 {0} 데미지", shopTimes: " ({0}의 {1}배)",
+          using: "사용 중", have: "가지고 있음", buyFor: "{0}엔에 사기",
+          boughtPick: "{0}을(를) 샀어요! 파는 힘이 {1}이 됐어요",
+          mountainDesc: "광물 밀도 ×{0}(지금 산의 약 {1}배). 금과 보석이 훨씬 많이 묻혀 있어요. 사면 지형이 새로워져서 지상부터 다시 팔 수 있어요(곡괭이, 도감, 가지고 있는 광물은 그대로).",
+          boughtMountain: "🎉 제{0}의 산을 샀어요! 광물 밀도가 ×{1}이 됐어요. 지상부터 파기 시작해요!",
+          paren: "({0})", rangeFrom: "{0}m부터", rangeBetween: "{0}–{1}m", factFound: "{0}을(를) 찾았어요!",
+          edge: "가장자리예요. 더 이상 갈 수 없어요.", bottom: "여기가 가장 밑바닥이에요.",
+          dugMineral: "{0}을(를) 파냈어요! (시장에서 {1}엔에 팔 수 있어요)",
+          bigClear: "🎉 거대한 다이아몬드 발견! 100m 도달 클리어! 더 깊이 팔 수도 있어요",
+          eachPrice: "1개 {0}엔", welcomeToast: "가게 안쪽에 섰어요. “어서 오세요!” 손님들이 줄을 서서 사러 와요",
+          noMineralToast: "팔 광물이 없어요. 광산에서 파고 다시 가게 안쪽에 서 주세요",
+          customerBought: "손님이 {0} ×{1}을(를) 사 줬어요! +{2}엔",
+          soldOutToast: "전부 팔렸어요! “감사합니다!”",
+          bubbleWelcome: "어서 오세요!", bubbleThanks: "감사합니다!",
+          mineEntrance: "광산 입구", marketSign: "시장", treasureMark: "◆ 보물",
+          exhaustedSurface: "체력이 다했어요… 지상으로 끌어올려졌어요. ", backSurface: "산 위로 돌아왔어요. ",
+          carryMinerals: "광물 {0}개를 가지고 있어요. 오른쪽으로 걸어 시장까지 가져가요!",
+          exhaustedRecovered: "체력이 다했어요… 지상으로 끌어올려졌어요. 체력 완전 회복!",
+          backRecovered: "산 위로 돌아왔어요. 체력 완전 회복!",
+          neighborOnly: "옆 블록만 팔 수 있어요(위아래좌우)",
+          marketWhereUnder: "시장은 지상 오른쪽에 있어요. 먼저 지상으로 나가서 오른쪽으로 걸어가세요",
+          marketWhereSurface: "시장은 이 화면 오른쪽에 있어요. 오른쪽을 눌러 걸어가세요",
+          soundOn: "🔊 소리: 켜짐", soundOff: "🔇 소리: 꺼짐",
+          startToast: "파기 시작해요! 아래 블록을 눌러 주세요",
+          ariaCanvas: "광산 파기 게임 화면. 옆 블록을 누르면 팔 수 있어요." },
+        es: { unit: " yenes", titlePlain: "Juego súper realista de excavar la mina", mountainN: "Montaña n.º {0}", layerSep: " · ", recordSep: " / ",
+          surfacePlace: "⛰️ En la montaña · superficie (el mercado está a la derecha)", bestRecord: "Récord {0}m", temp: "Temp. {0}°C",
+          countFound: "×{0}", undiscovered: "Sin descubrir", shopDamage: "{0} de daño por golpe", shopTimes: " ({1}× el {0})",
+          using: "En uso", have: "Lo tienes", buyFor: "Comprar por {0} yenes",
+          boughtPick: "¡Compraste el {0}! Tu fuerza para excavar ahora es {1}",
+          mountainDesc: "Densidad de minerales ×{0} (unas {1} veces esta montaña). Hay mucho más oro y gemas enterrados. Al comprarla, el terreno es nuevo y excavas desde la superficie (tu pico, tu colección y tus minerales se quedan contigo).",
+          boughtMountain: "🎉 ¡Compraste la montaña n.º {0}! La densidad de minerales ahora es ×{1}. ¡A excavar desde la superficie!",
+          paren: " ({0})", rangeFrom: "desde {0}m", rangeBetween: "{0}–{1}m", factFound: "¡Encontraste {0}!",
+          edge: "Este es el borde. No puedes seguir.", bottom: "Este es el fondo del todo.",
+          dugMineral: "¡Excavaste {0}! (se vende por {1} yenes en el mercado)",
+          bigClear: "🎉 ¡Diamante gigante encontrado! ¡Llegaste a 100m! Puedes excavar aún más hondo",
+          eachPrice: "{0} yenes cada uno", welcomeToast: "Estás dentro de la tienda. «¡Bienvenidos!» Los clientes harán fila para comprar",
+          noMineralToast: "No tienes minerales para vender. Excava en la mina y vuelve a ponerte dentro de la tienda",
+          customerBought: "¡Un cliente compró {0} ×{1}! +{2} yenes",
+          soldOutToast: "¡Se vendió todo! «¡Muchas gracias!»",
+          bubbleWelcome: "¡Bienvenidos!", bubbleThanks: "¡Muchas gracias!",
+          mineEntrance: "Entrada de la mina", marketSign: "Mercado", treasureMark: "◆ Tesoro",
+          exhaustedSurface: "Se te acabó la energía… Te subieron a la superficie. ", backSurface: "Volviste a la montaña. ",
+          carryMinerals: "Llevas {0} minerales. ¡Camina a la derecha hasta el mercado!",
+          exhaustedRecovered: "Se te acabó la energía… Te subieron a la superficie. ¡Energía recuperada del todo!",
+          backRecovered: "Volviste a la montaña. ¡Energía recuperada del todo!",
+          neighborOnly: "Solo puedes excavar el bloque de al lado (arriba, abajo, izquierda, derecha)",
+          marketWhereUnder: "El mercado está a la derecha de la superficie. Primero sube a la superficie y camina a la derecha",
+          marketWhereSurface: "El mercado está a la derecha de esta pantalla. Toca a la derecha para caminar hasta allí",
+          soundOn: "🔊 Sonido: sí", soundOff: "🔇 Sonido: no",
+          startToast: "¡A excavar! Toca el bloque de abajo",
+          ariaCanvas: "Pantalla del juego de excavar la mina. Toca un bloque vecino para excavarlo." },
+        fr: { unit: " yens", titlePlain: "Jeu de mine super réaliste", mountainN: "Montagne n° {0}", layerSep: " · ", recordSep: " / ",
+          surfacePlace: "⛰️ Sur la montagne · surface (le marché est à droite)", bestRecord: "Record {0}m", temp: "Temp. {0}°C",
+          countFound: "×{0}", undiscovered: "Pas encore trouvé", shopDamage: "{0} de dégâts par coup", shopTimes: " ({1}× la {0})",
+          using: "En cours d'utilisation", have: "Obtenue", buyFor: "Acheter pour {0} yens",
+          boughtPick: "Tu as acheté la {0} ! Ta force pour creuser est maintenant de {1}",
+          mountainDesc: "Densité de minéraux ×{0} (environ {1} fois cette montagne). Il y a beaucoup plus d'or et de gemmes enterrés. En l'achetant, le terrain est nouveau et tu creuses depuis la surface (ta pioche, ta collection et tes minéraux restent avec toi).",
+          boughtMountain: "🎉 Tu as acheté la montagne n° {0} ! La densité de minéraux est maintenant de ×{1}. Creuse depuis la surface !",
+          paren: " ({0})", rangeFrom: "à partir de {0}m", rangeBetween: "{0}–{1}m", factFound: "Tu as trouvé : {0} !",
+          edge: "C'est le bord. Tu ne peux pas aller plus loin.", bottom: "C'est le fond, tout en bas.",
+          dugMineral: "Tu as déterré : {0} ! (se vend {1} yens au marché)",
+          bigClear: "🎉 Diamant géant trouvé ! Tu as atteint 100m ! Tu peux creuser encore plus profond",
+          eachPrice: "{0} yens pièce", welcomeToast: "Tu es à l'intérieur de la boutique. « Bienvenue ! » Les clients vont faire la queue pour acheter",
+          noMineralToast: "Tu n'as aucun minéral à vendre. Creuse dans la mine, puis remets-toi dans la boutique",
+          customerBought: "Un client a acheté {0} ×{1} ! +{2} yens",
+          soldOutToast: "Tout est vendu ! « Merci beaucoup ! »",
+          bubbleWelcome: "Bienvenue !", bubbleThanks: "Merci beaucoup !",
+          mineEntrance: "Entrée de la mine", marketSign: "Marché", treasureMark: "◆ Trésor",
+          exhaustedSurface: "Tu n'as plus d'énergie… On t'a remonté à la surface. ", backSurface: "Tu es de retour sur la montagne. ",
+          carryMinerals: "Tu portes {0} minéraux. Marche à droite jusqu'au marché !",
+          exhaustedRecovered: "Tu n'as plus d'énergie… On t'a remonté à la surface. Énergie entièrement récupérée !",
+          backRecovered: "Tu es de retour sur la montagne. Énergie entièrement récupérée !",
+          neighborOnly: "Tu peux seulement creuser le bloc à côté de toi (haut, bas, gauche, droite)",
+          marketWhereUnder: "Le marché est à droite de la surface. Remonte d'abord à la surface, puis marche à droite",
+          marketWhereSurface: "Le marché est à droite de cet écran. Touche à droite pour y marcher",
+          soundOn: "🔊 Son : oui", soundOff: "🔇 Son : non",
+          startToast: "Commence à creuser ! Touche le bloc en dessous",
+          ariaCanvas: "Écran du jeu de mine. Touche un bloc voisin pour le creuser." },
+        pt: { unit: " ienes", titlePlain: "Jogo super realista de cavar a mina", mountainN: "Montanha n.º {0}", layerSep: " · ", recordSep: " / ",
+          surfacePlace: "⛰️ Na montanha · superfície (o mercado fica à direita)", bestRecord: "Recorde {0}m", temp: "Temp. {0}°C",
+          countFound: "×{0}", undiscovered: "Ainda não encontrado", shopDamage: "{0} de dano por golpe", shopTimes: " ({1}× a {0})",
+          using: "Em uso", have: "Você tem", buyFor: "Comprar por {0} ienes",
+          boughtPick: "Você comprou a {0}! Sua força para cavar agora é {1}",
+          mountainDesc: "Densidade de minerais ×{0} (cerca de {1} vezes esta montanha). Há muito mais ouro e gemas enterrados. Ao comprá-la, o terreno é novo e você cava desde a superfície (sua picareta, sua coleção e seus minerais ficam com você).",
+          boughtMountain: "🎉 Você comprou a montanha n.º {0}! A densidade de minerais agora é ×{1}. Comece a cavar da superfície!",
+          paren: " ({0})", rangeFrom: "a partir de {0}m", rangeBetween: "{0}–{1}m", factFound: "Você encontrou: {0}!",
+          edge: "Esta é a borda. Você não pode ir mais longe.", bottom: "Este é o fundo de tudo.",
+          dugMineral: "Você cavou e achou: {0}! (vende por {1} ienes no mercado)",
+          bigClear: "🎉 Diamante gigante encontrado! Você chegou a 100m! Dá para cavar ainda mais fundo",
+          eachPrice: "{0} ienes cada", welcomeToast: "Você está dentro da loja. “Bem-vindos!” Os clientes vão entrar na fila para comprar",
+          noMineralToast: "Você não tem minerais para vender. Cave na mina e depois fique dentro da loja de novo",
+          customerBought: "Um cliente comprou {0} ×{1}! +{2} ienes",
+          soldOutToast: "Vendeu tudo! “Muito obrigado!”",
+          bubbleWelcome: "Bem-vindos!", bubbleThanks: "Muito obrigado!",
+          mineEntrance: "Entrada da mina", marketSign: "Mercado", treasureMark: "◆ Tesouro",
+          exhaustedSurface: "Sua energia acabou… Você foi puxado de volta à superfície. ", backSurface: "Você voltou para a montanha. ",
+          carryMinerals: "Você está carregando {0} minerais. Ande para a direita até o mercado!",
+          exhaustedRecovered: "Sua energia acabou… Você foi puxado de volta à superfície. Energia totalmente recuperada!",
+          backRecovered: "Você voltou para a montanha. Energia totalmente recuperada!",
+          neighborOnly: "Você só pode cavar o bloco ao seu lado (cima, baixo, esquerda, direita)",
+          marketWhereUnder: "O mercado fica à direita da superfície. Primeiro volte à superfície e ande para a direita",
+          marketWhereSurface: "O mercado fica à direita desta tela. Toque à direita para andar até lá",
+          soundOn: "🔊 Som: ligado", soundOff: "🔇 Som: desligado",
+          startToast: "Comece a cavar! Toque no bloco abaixo de você",
+          ariaCanvas: "Tela do jogo de cavar a mina. Toque em um bloco vizinho para cavá-lo." }
+      };
+
+      var STATIC_I18N = {
+        en: {
+          title: "Super-Realistic Mine Digging Game",
+          sub: "Go into the mountain mine and dig with your pickaxe, deeper and deeper underground. The minerals are drawn round and realistic. The deeper you go, the harder and darker the rock, and the warmer it gets. Carry the minerals you dig yourself, walking to the market on the right side of the surface. At the bottom, 100m deep, a giant diamond sleeps…! The diamond pickaxe is not the end: beyond it are obsidian, titanium and meteorite pickaxes, harder obsidian and bedrock, and pure gold (3,000 yen) and huge gold nuggets (6,500 yen) that sell for more. Even if you dig out this mountain, that is fine: with money you can buy the next mountain, where minerals are much denser (it is a whole mountain, so it costs a lot).",
+          hudDepth: "Depth (underground)", hudMoney: "Money", hudStamina: "Stamina", hudPick: "Pickaxe",
+          howTitle: "How to play",
+          how1: "Tap (click) the block you want to dig and you hit it with your pickaxe. Hard rock needs many hits to break.",
+          how2: "You can move into a broken block. Tap an empty space to move there. On the surface, tap left or right to walk.",
+          how3: "On a computer, you can also dig with the arrow keys (↑↓←→).",
+          how4: "Gold is the star of this mine. The deeper you dig, the more gold you find.",
+          how5: "Minerals you dig do not sell automatically when you return to the surface. Walk right on the surface and stand inside the counter of the market shop at the foot of the mountain. When you call “Welcome!”, customers in colourful clothes line up and buy from you one by one.",
+          how6: "Buy a stronger pickaxe with money to dig hard rock faster. Beyond diamond there are obsidian (15,000 yen), titanium (45,000 yen) and meteorite (120,000 yen) pickaxes. Deep obsidian and bedrock are very hard, so you need a strong pickaxe.",
+          how7: "Deep down, more valuable gold appears too, like pure gold and huge gold nuggets.",
+          how8: "Even if you dig out this whole mountain, the game does not end. When you have saved enough money, buy the “next mountain”, where minerals are denser, and move there to dig again. It costs a lot because you buy a whole mountain.",
+          how9: "If your stamina reaches 0, you are pulled back to the surface.",
+          goal: "Goal: dig up the giant diamond at <b>100m</b> deep! Then try the bedrock layer at 120–130m!",
+          startBtn: "Start digging",
+          btnSurface: "⬆ Back to the mountain top / surface (restore stamina)",
+          btnMarketWhere: "🏪 Where is the market?",
+          marketTitle: "🏪 Market (the shop at the foot of the mountain)",
+          marketDesc: "The market is inside the game screen, on the right side of the surface. Go back to the top of the mountain, walk right, and stand inside the shop counter. Customers in colourful clothes line up, walk up one by one, and buy your minerals. Below is a memo of the minerals you are carrying now.",
+          marketTotalLabel: "Total if everything sells: ",
+          marketEmpty: "You are not carrying any minerals now. Dig in the mine and walk them to the market.",
+          factTitle: "Mineral collection notes",
+          factEmpty: "When you find a new mineral, a real fact about it appears here.",
+          shopTitle: "Pickaxe shop",
+          shopDesc: "A stronger pickaxe chips off more with each hit. Diamond is not the end: obsidian, titanium and meteorite come after it, so you can take on deep obsidian (hardness 22) and bedrock (hardness 34).",
+          mtnTitle: "⛰️ Buy the next mountain",
+          mtnNowLabel: "Current mountain: ", mtnDensityLabel: "mineral density",
+          mtnDesc: "Even if you dig out this whole mountain, the game does not end. Buy the next mountain with money and you can dig again from the start on a new mountain where minerals are denser. Later mountains have more gold and gems buried, but buying a whole mountain costs quite a lot.",
+          strataTitle: "Underground layers (the layers in this game)",
+          strataDesc: "In the real ground, the order and thickness of layers differ from place to place. The table below is an imaginary set of layers for this game only, thought up using real rock names. The part where deeper places have harder rock is made close to reality.",
+          strataNote: "※ Underground gets hotter the deeper you go. On the real Earth, the temperature is said to rise by about 3°C for every 100m deeper (it differs by place).",
+          footer: "Keyboard: arrow keys to dig and move / The sound is not a plain electronic beep for each tap, but a synthesized sound that changes with the kind of rock."
+        },
+        zh: {
+          title: "超真实矿山挖掘游戏",
+          sub: "进入山里的矿山，用镐子挖掘，一步步深入地下。矿物画得圆圆的，很真实。越深，岩石越硬、越暗，温度也越高。挖到的矿物要自己走路送到地面右边的市场去。深100m的底部，沉睡着一颗巨大的钻石……！钻石镐还不是终点，之后还有黑曜石镐、钛镐、陨石镐，更硬的黑曜石和基岩，还有能卖更高价的纯金（3,000日元）和巨大金块（6,500日元）。把这座山挖完也没关系，可以用钱买下一座矿物密度更高的山（因为是整座山，所以价格很贵）。",
+          hudDepth: "深度（地下）", hudMoney: "金钱", hudStamina: "体力", hudPick: "镐子",
+          howTitle: "玩法",
+          how1: "点（点击）想挖的方块，就会用镐子敲它。硬的岩石要敲很多次才会碎。",
+          how2: "碎掉的方块里可以走进去。点空的地方就能移动。在地面上点左右就能走路。",
+          how3: "在电脑上也可以用方向键（↑↓←→）挖掘。",
+          how4: "这座矿山的主角是金子。挖得越深，找到的金子越多。",
+          how5: "挖到的矿物回到地面也不会自动卖掉。在地面上向右走，站到山脚下市场商店的柜台里面。喊一声“欢迎光临！”，穿着各种颜色衣服的顾客就会排队，轮流来买。",
+          how6: "用钱买更强的镐子，挖硬岩石就更快。钻石之后还有黑曜石（15,000日元）、钛（45,000日元）、陨石（120,000日元）镐子。深处的黑曜石和基岩非常硬，需要强镐子。",
+          how7: "深处还会出现更值钱的金子，比如纯金和巨大金块。",
+          how8: "把这座山全部挖完也没关系。攒够了钱，就买矿物密度更高的“下一座山”搬过去，重新开始挖。因为是买整座山，所以价格很贵。",
+          how9: "体力变成0，就会被拉回地面。",
+          goal: "目标：挖到深<b>100m</b>的巨大钻石！之后再挑战120–130m的基岩层！",
+          startBtn: "开始挖掘",
+          btnSurface: "⬆ 回到山顶·地面（恢复体力）",
+          btnMarketWhere: "🏪 市场在哪里？",
+          marketTitle: "🏪 市场（山脚下的商店）",
+          marketDesc: "市场在游戏画面里、地面右边。回到山顶，向右走，站到商店柜台里面。穿着各种颜色衣服的顾客会排队，一个一个走过来买矿物。下面是你现在带着的矿物清单。",
+          marketTotalLabel: "全部卖掉的话合计：",
+          marketEmpty: "现在没有带着矿物。去矿山挖，再走路送到市场吧。",
+          factTitle: "矿物图鉴笔记",
+          factEmpty: "发现新矿物时，这里会出现关于它的真实小知识。",
+          shopTitle: "镐子商店",
+          shopDesc: "镐子越强，一次削掉的越多。钻石还不是终点，之后还有黑曜石、钛、陨石，所以可以挑战深处的黑曜石（硬度22）和基岩（硬度34）。",
+          mtnTitle: "⛰️ 买下一座山",
+          mtnNowLabel: "现在所在的山：", mtnDensityLabel: "矿物密度",
+          mtnDesc: "把这座山全部挖完，游戏也不会结束。用钱买下一座山，就能在矿物密度更高的新山上重新开始挖。越后面的山埋的金子和宝石越多，但因为是买整座山，价格相当贵。",
+          strataTitle: "地下地层（游戏里的层）",
+          strataDesc: "真实的地下，各地的层顺序和厚度都不一样。下面的表是用真实岩石名字想出来的、只属于这个游戏的想象地层。越深岩石越硬这一点，做得接近真实。",
+          strataNote: "※ 地下越深越热。据说在真实的地球上，每深100m，温度约上升3℃（各地不同）。",
+          footer: "键盘：用方向键挖掘和移动／声音不是每次点击的电子音，而是随岩石种类变化的合成音。"
+        },
+        ko: {
+          title: "초리얼 광산 파기 게임",
+          sub: "산속 광산에 들어가 곡괭이로 파면서 점점 지하 깊숙이 나아가요. 광물은 둥글고 리얼하게 그려져 있어요. 깊어질수록 바위는 단단하고 어두워지며 온도도 올라가요. 판 광물은 지상 오른쪽에 있는 시장까지 직접 걸어서 가져가야 해요. 깊이 100m 바닥에는 거대한 다이아몬드가 잠들어 있어요…! 다이아몬드 곡괭이로 끝이 아니에요. 그다음에 흑요석·티타늄·운석 곡괭이와 더 단단한 흑요석과 기반암, 더 비싸게 팔리는 순금(3,000엔)과 거대한 금덩이(6,500엔)가 있어요. 지금 산을 다 파도 괜찮아요. 돈으로 광물 밀도가 더 높은 다음 산을 살 수 있어요(산이라서 값은 비싸요).",
+          hudDepth: "깊이(지하)", hudMoney: "돈", hudStamina: "체력", hudPick: "곡괭이",
+          howTitle: "노는 방법",
+          how1: "파고 싶은 블록을 누르면(클릭하면) 곡괭이로 두드려요. 단단한 바위는 여러 번 두드려야 깨져요.",
+          how2: "깨진 블록 안으로 들어갈 수 있어요. 빈 곳을 누르면 이동할 수 있어요. 지상에서는 좌우를 누르면 걸을 수 있어요.",
+          how3: "컴퓨터에서는 방향키(↑↓←→)로도 팔 수 있어요.",
+          how4: "이 광산의 주인공은 금이에요. 깊이 팔수록 금이 많이 나와요.",
+          how5: "판 광물은 지상으로 돌아와도 자동으로 팔리지 않아요. 지상에서 오른쪽으로 걸어 산기슭 시장 가게 카운터 안쪽에 서세요. “어서 오세요!”라고 외치면 알록달록한 옷의 손님들이 줄을 서서 차례로 사 줘요.",
+          how6: "돈으로 강한 곡괭이를 사면 단단한 바위도 빨리 팔 수 있어요. 다이아몬드 다음에도 흑요석(15,000엔)·티타늄(45,000엔)·운석(120,000엔) 곡괭이가 있어요. 깊은 곳의 흑요석과 기반암은 아주 단단해서 강한 곡괭이가 필요해요.",
+          how7: "깊은 곳에서는 순금이나 거대한 금덩이처럼 더 비싸게 팔리는 금도 나와요.",
+          how8: "지금 산을 전부 파도 괜찮아요. 돈이 모이면 광물 밀도가 높은 “다음 산”을 사서 이사해 다시 팔 수 있어요. 산을 통째로 사기 때문에 값은 비싸요.",
+          how9: "체력이 0이 되면 지상으로 끌어올려져요.",
+          goal: "목표: 깊이 <b>100m</b>의 거대한 다이아몬드를 파내요! 그다음 120–130m 기반암 층에도 도전해 봐요!",
+          startBtn: "파기 시작",
+          btnSurface: "⬆ 산 위·지상으로 돌아가기(체력 회복)",
+          btnMarketWhere: "🏪 시장은 어디?",
+          marketTitle: "🏪 시장(산기슭 가게)",
+          marketDesc: "시장은 게임 화면 속 지상 오른쪽에 있어요. 산 위로 돌아가 오른쪽으로 걸어 가게 카운터 안쪽에 서세요. 알록달록한 옷의 손님들이 줄을 서서 차례로 걸어와 광물을 사 줘요. 아래는 지금 가지고 있는 광물 메모예요.",
+          marketTotalLabel: "전부 팔리면 합계: ",
+          marketEmpty: "지금 가지고 있는 광물이 없어요. 광산에서 파서 시장까지 걸어 가져가세요.",
+          factTitle: "광물 도감 메모",
+          factEmpty: "새로운 광물을 찾으면 여기에 진짜 상식이 나와요.",
+          shopTitle: "곡괭이 가게",
+          shopDesc: "강한 곡괭이일수록 한 번에 크게 깎여요. 다이아몬드로 끝이 아니에요. 흑요석·티타늄·운석이 그다음에 있어서 깊은 곳의 흑요석(단단함 22)과 기반암(단단함 34)에도 도전할 수 있어요.",
+          mtnTitle: "⛰️ 다음 산 사기",
+          mtnNowLabel: "지금 있는 산: ", mtnDensityLabel: "광물 밀도",
+          mtnDesc: "지금 산을 전부 파도 게임은 끝나지 않아요. 돈으로 다음 산을 사면 광물 밀도가 높은 새 산에서 처음부터 다시 팔 수 있어요. 다음 산일수록 금과 보석이 많이 묻혀 있지만, 산을 통째로 사기 때문에 값은 꽤 비싸요.",
+          strataTitle: "지하 지층(게임 속 층)",
+          strataDesc: "진짜 땅속은 장소마다 층의 순서도 두께도 제각각이에요. 아래 표는 진짜 바위 이름을 써서 생각한, 이 게임만의 상상 층이에요. 깊은 곳일수록 단단한 바위가 많다는 점은 진짜에 가깝게 만들었어요.",
+          strataNote: "※ 지하는 깊어질수록 뜨거워져요. 진짜 지구에서는 100m 깊어질 때마다 약 3℃씩 온도가 오른다고 해요(장소마다 달라요).",
+          footer: "키보드: 방향키로 파기·이동 / 소리는 누를 때마다 나는 전자음이 아니라 바위 종류에 따라 바뀌는 합성 사운드예요."
+        },
+        es: {
+          title: "Juego súper realista de excavar la mina",
+          sub: "Entra en la mina de la montaña y excava con tu pico, cada vez más hondo bajo tierra. Los minerales están dibujados redondos y realistas. Cuanto más profundo, más dura y oscura es la roca, y más sube la temperatura. Lleva tú mismo, caminando, los minerales que excaves hasta el mercado que está a la derecha de la superficie. En el fondo, a 100m de profundidad, duerme un diamante gigante… ¡El pico de diamante no es el final! Después vienen los picos de obsidiana, titanio y meteorito, la obsidiana y la roca madre más duras, y el oro puro (3.000 yenes) y las pepitas de oro gigantes (6.500 yenes), que se venden más caros. Aunque excaves toda esta montaña, no pasa nada: con dinero puedes comprar la siguiente montaña, donde los minerales son mucho más densos (es una montaña entera, así que cuesta mucho).",
+          hudDepth: "Profundidad (bajo tierra)", hudMoney: "Dinero", hudStamina: "Energía", hudPick: "Pico",
+          howTitle: "Cómo jugar",
+          how1: "Toca (haz clic en) el bloque que quieres excavar y lo golpeas con el pico. La roca dura necesita muchos golpes para romperse.",
+          how2: "Puedes entrar en un bloque roto. Toca un espacio vacío para moverte allí. En la superficie, toca a la izquierda o a la derecha para caminar.",
+          how3: "En una computadora también puedes excavar con las flechas (↑↓←→).",
+          how4: "El oro es la estrella de esta mina. Cuanto más profundo excaves, más oro encuentras.",
+          how5: "Los minerales que excavas no se venden solos al volver a la superficie. Camina a la derecha en la superficie y ponte dentro del mostrador de la tienda del mercado, al pie de la montaña. Cuando digas «¡Bienvenidos!», clientes con ropa de colores harán fila y te comprarán uno por uno.",
+          how6: "Compra un pico más fuerte con dinero para excavar la roca dura más rápido. Después del diamante hay picos de obsidiana (15.000 yenes), titanio (45.000 yenes) y meteorito (120.000 yenes). La obsidiana y la roca madre profundas son muy duras, así que necesitas un pico fuerte.",
+          how7: "En lo profundo también aparece oro más valioso, como oro puro y pepitas de oro gigantes.",
+          how8: "Aunque excaves toda esta montaña, no pasa nada. Cuando ahorres dinero, compra la «siguiente montaña», donde los minerales son más densos, y múdate para excavar de nuevo. Cuesta mucho porque compras una montaña entera.",
+          how9: "Si tu energía llega a 0, te suben de vuelta a la superficie.",
+          goal: "Meta: ¡excava el diamante gigante a <b>100m</b> de profundidad! ¡Después prueba la capa de roca madre de 120–130m!",
+          startBtn: "Empezar a excavar",
+          btnSurface: "⬆ Volver a la cima / superficie (recuperar energía)",
+          btnMarketWhere: "🏪 ¿Dónde está el mercado?",
+          marketTitle: "🏪 Mercado (la tienda al pie de la montaña)",
+          marketDesc: "El mercado está dentro de la pantalla del juego, a la derecha de la superficie. Vuelve a la cima de la montaña, camina a la derecha y ponte dentro del mostrador de la tienda. Clientes con ropa de colores harán fila, se acercarán uno por uno y te comprarán los minerales. Abajo hay una nota de los minerales que llevas ahora.",
+          marketTotalLabel: "Total si se vende todo: ",
+          marketEmpty: "Ahora no llevas ningún mineral. Excava en la mina y llévalos caminando al mercado.",
+          factTitle: "Notas de la colección de minerales",
+          factEmpty: "Cuando encuentres un mineral nuevo, aquí aparecerá un dato real sobre él.",
+          shopTitle: "Tienda de picos",
+          shopDesc: "Un pico más fuerte arranca más con cada golpe. El diamante no es el final: después vienen la obsidiana, el titanio y el meteorito, así que puedes enfrentarte a la obsidiana profunda (dureza 22) y a la roca madre (dureza 34).",
+          mtnTitle: "⛰️ Comprar la siguiente montaña",
+          mtnNowLabel: "Montaña actual: ", mtnDensityLabel: "densidad de minerales",
+          mtnDesc: "Aunque excaves toda esta montaña, el juego no termina. Compra la siguiente montaña con dinero y podrás excavar de nuevo desde el principio en una montaña nueva donde los minerales son más densos. Las montañas siguientes tienen más oro y gemas enterrados, pero comprar una montaña entera cuesta bastante.",
+          strataTitle: "Capas subterráneas (las capas de este juego)",
+          strataDesc: "En el suelo de verdad, el orden y el grosor de las capas cambian de un lugar a otro. La tabla de abajo es un conjunto imaginario de capas solo para este juego, pensado con nombres de rocas reales. La parte de que en lo profundo hay rocas más duras se acerca a la realidad.",
+          strataNote: "※ Bajo tierra hace más calor cuanto más profundo vas. En la Tierra de verdad se dice que la temperatura sube unos 3°C por cada 100m de profundidad (cambia según el lugar).",
+          footer: "Teclado: flechas para excavar y moverte / El sonido no es un pitido electrónico en cada toque, sino un sonido sintetizado que cambia según el tipo de roca."
+        },
+        fr: {
+          title: "Jeu de mine super réaliste",
+          sub: "Entre dans la mine de la montagne et creuse avec ta pioche, de plus en plus profond sous terre. Les minéraux sont dessinés ronds et réalistes. Plus tu descends, plus la roche est dure et sombre, et plus la température monte. Apporte toi-même, en marchant, les minéraux que tu creuses jusqu'au marché, à droite de la surface. Au fond, à 100m de profondeur, dort un diamant géant… ! La pioche en diamant n'est pas la fin : après viennent les pioches en obsidienne, en titane et en météorite, l'obsidienne et la roche-mère plus dures, et l'or pur (3 000 yens) et les énormes pépites d'or (6 500 yens), qui se vendent plus cher. Même si tu creuses toute cette montagne, ce n'est pas grave : avec de l'argent, tu peux acheter la montagne suivante, où les minéraux sont beaucoup plus denses (c'est une montagne entière, donc ça coûte cher).",
+          hudDepth: "Profondeur (sous terre)", hudMoney: "Argent", hudStamina: "Énergie", hudPick: "Pioche",
+          howTitle: "Comment jouer",
+          how1: "Touche (clique sur) le bloc que tu veux creuser et tu le frappes avec ta pioche. La roche dure demande beaucoup de coups pour se casser.",
+          how2: "Tu peux entrer dans un bloc cassé. Touche un espace vide pour t'y déplacer. À la surface, touche à gauche ou à droite pour marcher.",
+          how3: "Sur un ordinateur, tu peux aussi creuser avec les flèches (↑↓←→).",
+          how4: "L'or est la star de cette mine. Plus tu creuses profond, plus tu trouves d'or.",
+          how5: "Les minéraux que tu creuses ne se vendent pas tout seuls quand tu reviens à la surface. Marche à droite à la surface et mets-toi à l'intérieur du comptoir de la boutique du marché, au pied de la montagne. Quand tu dis « Bienvenue ! », des clients en vêtements colorés font la queue et t'achètent un par un.",
+          how6: "Achète une pioche plus forte avec de l'argent pour creuser la roche dure plus vite. Après le diamant, il y a les pioches en obsidienne (15 000 yens), en titane (45 000 yens) et en météorite (120 000 yens). L'obsidienne et la roche-mère profondes sont très dures, il te faut donc une pioche forte.",
+          how7: "En profondeur, de l'or plus précieux apparaît aussi, comme l'or pur et les énormes pépites d'or.",
+          how8: "Même si tu creuses toute cette montagne, ce n'est pas grave. Quand tu auras économisé, achète la « montagne suivante », où les minéraux sont plus denses, et déménage pour creuser à nouveau. Ça coûte cher parce que tu achètes une montagne entière.",
+          how9: "Si ton énergie tombe à 0, on te remonte à la surface.",
+          goal: "Objectif : déterre le diamant géant à <b>100m</b> de profondeur ! Ensuite, essaie la couche de roche-mère à 120–130m !",
+          startBtn: "Commencer à creuser",
+          btnSurface: "⬆ Retour au sommet / à la surface (récupérer l'énergie)",
+          btnMarketWhere: "🏪 Où est le marché ?",
+          marketTitle: "🏪 Marché (la boutique au pied de la montagne)",
+          marketDesc: "Le marché est dans l'écran du jeu, à droite de la surface. Retourne au sommet de la montagne, marche à droite et mets-toi à l'intérieur du comptoir de la boutique. Des clients en vêtements colorés font la queue, avancent un par un et t'achètent tes minéraux. Ci-dessous, une note des minéraux que tu portes maintenant.",
+          marketTotalLabel: "Total si tout se vend : ",
+          marketEmpty: "Tu ne portes aucun minéral pour le moment. Creuse dans la mine et apporte-les en marchant au marché.",
+          factTitle: "Notes de la collection de minéraux",
+          factEmpty: "Quand tu trouves un nouveau minéral, un vrai fait à son sujet apparaît ici.",
+          shopTitle: "Boutique de pioches",
+          shopDesc: "Une pioche plus forte arrache plus à chaque coup. Le diamant n'est pas la fin : l'obsidienne, le titane et la météorite viennent après, donc tu peux t'attaquer à l'obsidienne profonde (dureté 22) et à la roche-mère (dureté 34).",
+          mtnTitle: "⛰️ Acheter la montagne suivante",
+          mtnNowLabel: "Montagne actuelle : ", mtnDensityLabel: "densité de minéraux",
+          mtnDesc: "Même si tu creuses toute cette montagne, le jeu ne se termine pas. Achète la montagne suivante avec de l'argent et tu pourras creuser à nouveau depuis le début sur une nouvelle montagne où les minéraux sont plus denses. Les montagnes suivantes ont plus d'or et de gemmes enterrés, mais acheter une montagne entière coûte assez cher.",
+          strataTitle: "Couches souterraines (les couches de ce jeu)",
+          strataDesc: "Dans le vrai sol, l'ordre et l'épaisseur des couches changent d'un endroit à l'autre. Le tableau ci-dessous est un ensemble imaginaire de couches pour ce jeu seulement, imaginé avec de vrais noms de roches. Le fait qu'en profondeur les roches soient plus dures est proche de la réalité.",
+          strataNote: "※ Sous terre, il fait plus chaud à mesure qu'on descend. Sur la vraie Terre, on dit que la température monte d'environ 3°C tous les 100m de profondeur (cela change selon l'endroit).",
+          footer: "Clavier : flèches pour creuser et se déplacer / Le son n'est pas un bip électronique à chaque touche, mais un son synthétisé qui change selon le type de roche."
+        },
+        pt: {
+          title: "Jogo super realista de cavar a mina",
+          sub: "Entre na mina da montanha e cave com sua picareta, cada vez mais fundo debaixo da terra. Os minerais são desenhados redondos e realistas. Quanto mais fundo, mais dura e escura é a rocha, e mais a temperatura sobe. Leve você mesmo, andando, os minerais que cavar até o mercado, à direita da superfície. No fundo, a 100m de profundidade, dorme um diamante gigante…! A picareta de diamante não é o fim: depois vêm as picaretas de obsidiana, titânio e meteorito, a obsidiana e a rocha matriz mais duras, e o ouro puro (3.000 ienes) e as pepitas de ouro gigantes (6.500 ienes), que vendem por mais. Mesmo se cavar toda esta montanha, não tem problema: com dinheiro você pode comprar a próxima montanha, onde os minerais são muito mais densos (é uma montanha inteira, então custa caro).",
+          hudDepth: "Profundidade (debaixo da terra)", hudMoney: "Dinheiro", hudStamina: "Energia", hudPick: "Picareta",
+          howTitle: "Como jogar",
+          how1: "Toque (clique) no bloco que você quer cavar e você bate nele com a picareta. Rocha dura precisa de muitas batidas para quebrar.",
+          how2: "Você pode entrar em um bloco quebrado. Toque em um espaço vazio para se mover até lá. Na superfície, toque à esquerda ou à direita para andar.",
+          how3: "No computador, você também pode cavar com as setas (↑↓←→).",
+          how4: "O ouro é a estrela desta mina. Quanto mais fundo cavar, mais ouro você encontra.",
+          how5: "Os minerais que você cava não vendem sozinhos quando você volta à superfície. Ande para a direita na superfície e fique dentro do balcão da loja do mercado, ao pé da montanha. Quando você disser “Bem-vindos!”, clientes com roupas coloridas entram na fila e compram de você um por um.",
+          how6: "Compre uma picareta mais forte com dinheiro para cavar rocha dura mais rápido. Depois do diamante há picaretas de obsidiana (15.000 ienes), titânio (45.000 ienes) e meteorito (120.000 ienes). A obsidiana e a rocha matriz profundas são muito duras, então você precisa de uma picareta forte.",
+          how7: "No fundo também aparece ouro mais valioso, como ouro puro e pepitas de ouro gigantes.",
+          how8: "Mesmo se cavar toda esta montanha, não tem problema. Quando juntar dinheiro, compre a “próxima montanha”, onde os minerais são mais densos, e mude-se para cavar de novo. Custa caro porque você compra uma montanha inteira.",
+          how9: "Se sua energia chegar a 0, você é puxado de volta à superfície.",
+          goal: "Objetivo: cave e ache o diamante gigante a <b>100m</b> de profundidade! Depois tente a camada de rocha matriz de 120–130m!",
+          startBtn: "Começar a cavar",
+          btnSurface: "⬆ Voltar ao topo / à superfície (recuperar energia)",
+          btnMarketWhere: "🏪 Onde fica o mercado?",
+          marketTitle: "🏪 Mercado (a loja ao pé da montanha)",
+          marketDesc: "O mercado fica dentro da tela do jogo, à direita da superfície. Volte ao topo da montanha, ande para a direita e fique dentro do balcão da loja. Clientes com roupas coloridas entram na fila, avançam um por um e compram seus minerais. Abaixo há uma nota dos minerais que você está carregando agora.",
+          marketTotalLabel: "Total se vender tudo: ",
+          marketEmpty: "Você não está carregando nenhum mineral agora. Cave na mina e leve-os andando até o mercado.",
+          factTitle: "Notas da coleção de minerais",
+          factEmpty: "Quando você encontrar um mineral novo, um fato de verdade sobre ele aparece aqui.",
+          shopTitle: "Loja de picaretas",
+          shopDesc: "Uma picareta mais forte arranca mais a cada golpe. O diamante não é o fim: obsidiana, titânio e meteorito vêm depois, então você pode enfrentar a obsidiana profunda (dureza 22) e a rocha matriz (dureza 34).",
+          mtnTitle: "⛰️ Comprar a próxima montanha",
+          mtnNowLabel: "Montanha atual: ", mtnDensityLabel: "densidade de minerais",
+          mtnDesc: "Mesmo se cavar toda esta montanha, o jogo não termina. Compre a próxima montanha com dinheiro e você poderá cavar de novo desde o começo em uma montanha nova onde os minerais são mais densos. As montanhas seguintes têm mais ouro e gemas enterrados, mas comprar uma montanha inteira custa bastante.",
+          strataTitle: "Camadas subterrâneas (as camadas deste jogo)",
+          strataDesc: "No solo de verdade, a ordem e a espessura das camadas mudam de um lugar para outro. A tabela abaixo é um conjunto imaginário de camadas só para este jogo, pensado com nomes de rochas de verdade. A parte de que no fundo as rochas são mais duras é perto da realidade.",
+          strataNote: "※ Debaixo da terra fica mais quente quanto mais fundo você vai. Na Terra de verdade, dizem que a temperatura sobe cerca de 3°C a cada 100m de profundidade (muda conforme o lugar).",
+          footer: "Teclado: setas para cavar e se mover / O som não é um bipe eletrônico a cada toque, mas um som sintetizado que muda conforme o tipo de rocha."
+        }
+      };
+
+      var MINERAL_I18N = {
+        en: {
+          coal: ["Coal", "Plants that lived long ago changed underground over a long time into this “burning rock”. It is fuel for generating electricity and making iron."],
+          copper: ["Copper", "The material of Japan's 10-yen coin. It carries electricity very well, so it is used inside electric wires."],
+          iron: ["Iron ore", "The source of the metal that sticks to magnets. Iron taken out by melting it is used in bridges, trains, buildings and many things around us."],
+          quartz: ["Quartz crystal", "A beautiful quartz crystal. It vibrates very accurately when electricity flows through it, so it is inside quartz watches."],
+          gold: ["Gold", "A metal that does not rust even after thousands of years. It is soft, so stretched thin it becomes gold leaf."],
+          emerald: ["Emerald", "A green gem. Its green colour comes from elements called chromium and vanadium. Colombia is a famous source."],
+          ruby: ["Ruby", "A red gem, really a mineral called corundum. Blue sapphire is its relative in a different colour."],
+          diamond: ["Diamond", "The hardest natural substance. It is made only of carbon, and is born more than 150km underground under high pressure and heat."],
+          platinum: ["Platinum", "A white metal much rarer than gold. It melts only at a very high temperature and is used in car parts and experiment tools."],
+          puregold: ["Pure gold", "Gold with almost nothing mixed in. It sells for much more than ordinary gold. It is very soft and can be stretched thin."],
+          biggold: ["Huge gold nugget", "Gold that formed a big lump in nature. Finding a real one is such a rare discovery it makes the news!"],
+          bigdiamond: ["Giant diamond", "The treasure of this game. A diamond this big would be a huge discovery worthy of a museum in real life!"]
+        },
+        zh: {
+          coal: ["煤炭", "很久以前活着的植物，在地下经过漫长的时间变成了这种“会燃烧的石头”。它是发电和炼铁的燃料。"],
+          copper: ["铜", "日本10日元硬币的材料。它导电非常好，所以用在电线里面。"],
+          iron: ["铁矿石", "能被磁石吸住的金属的来源。熔化取出的铁用在桥、电车、建筑等我们身边的很多东西上。"],
+          quartz: ["水晶", "漂亮的石英结晶。通电时会非常准确地振动，所以装在石英表里面。"],
+          gold: ["金", "几千年也不会生锈的金属。它很软，拉得很薄就成了金箔。"],
+          emerald: ["祖母绿", "绿色的宝石。绿色来自铬和钒这两种元素。哥伦比亚是著名的产地。"],
+          ruby: ["红宝石", "红色的宝石，真身是叫“刚玉”的矿物。蓝色的蓝宝石是它不同颜色的亲戚。"],
+          diamond: ["钻石", "天然物质中最硬的。成分只有碳，在地下150km以上的深处、高压和高温下诞生。"],
+          platinum: ["铂金", "比金稀有得多的白色金属。熔化温度非常高，用在汽车零件和实验工具上。"],
+          puregold: ["纯金", "几乎没有杂质的纯净的金。比普通金卖得贵得多。它非常软，可以拉得很薄。"],
+          biggold: ["巨大金块", "在自然界中形成大块的金。真的找到一块，是会上新闻的稀有大发现！"],
+          bigdiamond: ["巨大钻石", "这个游戏的宝藏。这么大的钻石，在现实中是值得放进博物馆的大发现！"]
+        },
+        ko: {
+          coal: ["석탄", "옛날에 살던 식물이 땅속에서 오랜 시간을 거쳐 변한 “타는 돌”이에요. 발전과 철을 만들 때의 연료가 돼요."],
+          copper: ["구리", "일본 10엔 동전의 재료예요. 전기를 아주 잘 통하게 해서 전선 속에도 쓰여요."],
+          iron: ["철광석", "자석에 붙는 금속의 원료예요. 녹여서 꺼낸 철은 다리·전철·건물 등 우리 주변의 것들에 크게 활약해요."],
+          quartz: ["수정", "예쁜 석영 결정이에요. 전기를 흘리면 정확하게 진동해서 쿼츠 시계 속에 들어 있어요."],
+          gold: ["금", "몇천 년이 지나도 녹슬지 않는 금속이에요. 부드러워서 얇게 늘리면 “금박”이 돼요."],
+          emerald: ["에메랄드", "초록색 보석이에요. 초록색은 크롬과 바나듐이라는 원소 덕분이에요. 콜롬비아가 유명한 산지예요."],
+          ruby: ["루비", "빨간 보석으로, 정체는 “커런덤”이라는 광물이에요. 파란 사파이어와는 색만 다른 친척이에요."],
+          diamond: ["다이아몬드", "천연 물질 중 가장 단단해요. 재료는 탄소뿐이고, 지하 150km 이상 깊은 곳에서 높은 압력과 열로 생겨요."],
+          platinum: ["백금", "금보다 훨씬 희귀한 흰 금속이에요. 녹는 온도가 아주 높아서 자동차 부품이나 실험 도구에도 쓰여요."],
+          puregold: ["순금", "섞인 것이 거의 없는 순수한 금이에요. 보통 금보다 훨씬 비싸게 팔려요. 아주 부드러워서 얇게 늘릴 수 있어요."],
+          biggold: ["거대한 금덩이", "자연 속에서 큰 덩어리가 된 금이에요. 진짜가 발견되면 뉴스가 될 만큼 희귀한 대발견이에요!"],
+          bigdiamond: ["거대한 다이아몬드", "게임의 보물이에요. 이렇게 큰 다이아몬드는 현실에서는 박물관에 전시될 수준의 대발견이에요!"]
+        },
+        es: {
+          coal: ["Carbón", "Plantas que vivieron hace mucho cambiaron bajo tierra durante mucho tiempo hasta convertirse en esta «roca que arde». Es combustible para generar electricidad y hacer hierro."],
+          copper: ["Cobre", "El material de la moneda japonesa de 10 yenes. Conduce muy bien la electricidad, así que se usa dentro de los cables eléctricos."],
+          iron: ["Mineral de hierro", "La fuente del metal que se pega a los imanes. El hierro que se saca fundiéndolo se usa en puentes, trenes, edificios y muchas cosas a nuestro alrededor."],
+          quartz: ["Cristal de cuarzo", "Un hermoso cristal de cuarzo. Vibra con mucha exactitud cuando pasa electricidad, así que está dentro de los relojes de cuarzo."],
+          gold: ["Oro", "Un metal que no se oxida ni después de miles de años. Es blando, así que estirado muy fino se convierte en pan de oro."],
+          emerald: ["Esmeralda", "Una gema verde. Su color verde viene de elementos llamados cromo y vanadio. Colombia es un lugar famoso de donde sale."],
+          ruby: ["Rubí", "Una gema roja, en realidad un mineral llamado corindón. El zafiro azul es su pariente de otro color."],
+          diamond: ["Diamante", "La sustancia natural más dura. Está hecho solo de carbono y nace a más de 150km bajo tierra, con mucha presión y calor."],
+          platinum: ["Platino", "Un metal blanco mucho más raro que el oro. Solo se funde a una temperatura muy alta y se usa en piezas de coches y herramientas de experimentos."],
+          puregold: ["Oro puro", "Oro casi sin nada mezclado. Se vende mucho más caro que el oro normal. Es muy blando y se puede estirar muy fino."],
+          biggold: ["Pepita de oro gigante", "Oro que formó un gran trozo en la naturaleza. ¡Encontrar una de verdad es un descubrimiento tan raro que sale en las noticias!"],
+          bigdiamond: ["Diamante gigante", "El tesoro de este juego. ¡Un diamante así de grande sería en la vida real un descubrimiento enorme, digno de un museo!"]
+        },
+        fr: {
+          coal: ["Charbon", "Des plantes qui vivaient il y a longtemps ont changé sous terre pendant très longtemps pour devenir cette « roche qui brûle ». C'est un combustible pour produire de l'électricité et fabriquer du fer."],
+          copper: ["Cuivre", "Le matériau de la pièce japonaise de 10 yens. Il conduit très bien l'électricité, donc on l'utilise dans les fils électriques."],
+          iron: ["Minerai de fer", "La source du métal qui colle aux aimants. Le fer qu'on en retire en le fondant sert pour les ponts, les trains, les bâtiments et beaucoup de choses autour de nous."],
+          quartz: ["Cristal de quartz", "Un beau cristal de quartz. Il vibre très exactement quand l'électricité le traverse, donc il est dans les montres à quartz."],
+          gold: ["Or", "Un métal qui ne rouille pas, même après des milliers d'années. Il est mou, donc étiré très fin, il devient de la feuille d'or."],
+          emerald: ["Émeraude", "Une gemme verte. Sa couleur verte vient d'éléments appelés chrome et vanadium. La Colombie est un lieu célèbre d'où elle vient."],
+          ruby: ["Rubis", "Une gemme rouge, en réalité un minéral appelé corindon. Le saphir bleu est son parent d'une autre couleur."],
+          diamond: ["Diamant", "La substance naturelle la plus dure. Il n'est fait que de carbone et naît à plus de 150km sous terre, sous forte pression et chaleur."],
+          platinum: ["Platine", "Un métal blanc beaucoup plus rare que l'or. Il ne fond qu'à très haute température et sert pour des pièces de voitures et des outils d'expériences."],
+          puregold: ["Or pur", "De l'or presque sans rien de mélangé. Il se vend beaucoup plus cher que l'or ordinaire. Il est très mou et peut s'étirer très fin."],
+          biggold: ["Énorme pépite d'or", "De l'or qui a formé un gros morceau dans la nature. En trouver une vraie est une découverte si rare qu'elle passe aux nouvelles !"],
+          bigdiamond: ["Diamant géant", "Le trésor de ce jeu. Un diamant aussi gros serait, dans la vraie vie, une énorme découverte digne d'un musée !"]
+        },
+        pt: {
+          coal: ["Carvão", "Plantas que viveram há muito tempo mudaram debaixo da terra por muito tempo até virar esta “rocha que queima”. É combustível para gerar eletricidade e fazer ferro."],
+          copper: ["Cobre", "O material da moeda japonesa de 10 ienes. Ele conduz muito bem a eletricidade, por isso é usado dentro dos fios elétricos."],
+          iron: ["Minério de ferro", "A fonte do metal que gruda nos ímãs. O ferro tirado ao derretê-lo é usado em pontes, trens, prédios e muitas coisas ao nosso redor."],
+          quartz: ["Cristal de quartzo", "Um belo cristal de quartzo. Ele vibra com muita exatidão quando a eletricidade passa, por isso fica dentro dos relógios de quartzo."],
+          gold: ["Ouro", "Um metal que não enferruja nem depois de milhares de anos. É macio, então esticado bem fino vira folha de ouro."],
+          emerald: ["Esmeralda", "Uma gema verde. Sua cor verde vem de elementos chamados cromo e vanádio. A Colômbia é um lugar famoso de onde ela vem."],
+          ruby: ["Rubi", "Uma gema vermelha, na verdade um mineral chamado coríndon. A safira azul é sua parente de outra cor."],
+          diamond: ["Diamante", "A substância natural mais dura. É feito só de carbono e nasce a mais de 150km debaixo da terra, com muita pressão e calor."],
+          platinum: ["Platina", "Um metal branco muito mais raro que o ouro. Só derrete em temperatura muito alta e é usado em peças de carros e ferramentas de experimentos."],
+          puregold: ["Ouro puro", "Ouro quase sem nada misturado. Vende por muito mais que o ouro comum. É muito macio e pode ser esticado bem fino."],
+          biggold: ["Pepita de ouro gigante", "Ouro que formou um pedaço grande na natureza. Achar uma de verdade é uma descoberta tão rara que sai nas notícias!"],
+          bigdiamond: ["Diamante gigante", "O tesouro deste jogo. Um diamante desse tamanho, na vida real, seria uma descoberta enorme, digna de museu!"]
+        }
+      };
+      var PICK_I18N = {
+        en: ["Wooden pickaxe", "Stone pickaxe", "Iron pickaxe", "Diamond pickaxe", "Obsidian pickaxe", "Titanium pickaxe", "Meteorite pickaxe"],
+        zh: ["木镐", "石镐", "铁镐", "钻石镐", "黑曜石镐", "钛镐", "陨石镐"],
+        ko: ["나무 곡괭이", "돌 곡괭이", "철 곡괭이", "다이아몬드 곡괭이", "흑요석 곡괭이", "티타늄 곡괭이", "운석 곡괭이"],
+        es: ["Pico de madera", "Pico de piedra", "Pico de hierro", "Pico de diamante", "Pico de obsidiana", "Pico de titanio", "Pico de meteorito"],
+        fr: ["Pioche en bois", "Pioche en pierre", "Pioche en fer", "Pioche en diamant", "Pioche en obsidienne", "Pioche en titane", "Pioche en météorite"],
+        pt: ["Picareta de madeira", "Picareta de pedra", "Picareta de ferro", "Picareta de diamante", "Picareta de obsidiana", "Picareta de titânio", "Picareta de meteorito"]
+      };
+      var STRATA_I18N = {
+        en: [["Topsoil layer", "soil"], ["Clay and sand layer", "clay"], ["Sandstone layer", "sandstone"], ["Gold and coal layer", "shale"], ["Granite layer", "granite"], ["Basalt layer", "basalt"], ["Layer near the magma", "magma rock"], ["Obsidian layer", "obsidian"], ["Deepest bedrock layer", "bedrock"]],
+        zh: [["表土层", "土"], ["粘土和沙层", "粘土"], ["砂岩层", "砂岩"], ["金和煤炭层", "页岩"], ["花岗岩层", "花岗岩"], ["玄武岩层", "玄武岩"], ["接近岩浆层", "岩浆岩"], ["黑曜石层", "黑曜石"], ["最深的基岩层", "基岩"]],
+        ko: [["표토층", "흙"], ["점토와 모래층", "점토"], ["사암층", "사암"], ["금과 석탄층", "셰일"], ["화강암층", "화강암"], ["현무암층", "현무암"], ["마그마에 가까운 층", "마그마암"], ["흑요석층", "흑요석"], ["가장 깊은 기반암층", "기반암"]],
+        es: [["Capa de tierra superficial", "tierra"], ["Capa de arcilla y arena", "arcilla"], ["Capa de arenisca", "arenisca"], ["Capa de oro y carbón", "lutita"], ["Capa de granito", "granito"], ["Capa de basalto", "basalto"], ["Capa cerca del magma", "roca magmática"], ["Capa de obsidiana", "obsidiana"], ["Capa de roca madre más profunda", "roca madre"]],
+        fr: [["Couche de terre végétale", "terre"], ["Couche d'argile et de sable", "argile"], ["Couche de grès", "grès"], ["Couche d'or et de charbon", "schiste"], ["Couche de granite", "granite"], ["Couche de basalte", "basalte"], ["Couche près du magma", "roche magmatique"], ["Couche d'obsidienne", "obsidienne"], ["Couche de roche-mère la plus profonde", "roche-mère"]],
+        pt: [["Camada de solo superficial", "terra"], ["Camada de argila e areia", "argila"], ["Camada de arenito", "arenito"], ["Camada de ouro e carvão", "folhelho"], ["Camada de granito", "granito"], ["Camada de basalto", "basalto"], ["Camada perto do magma", "rocha magmática"], ["Camada de obsidiana", "obsidiana"], ["Camada de rocha matriz mais profunda", "rocha matriz"]]
+      };
+
       /* ================= 基本設定 ================= */
       var COLS = 7;
       var MAXROW = 130;              // 掘れる一番深い行（m）
@@ -678,7 +1243,7 @@
           // 看板
           ctx.fillStyle = "#7c4f2b"; ctx.fillRect(W/2 - 34, entY - 18, 68, 16);
           ctx.fillStyle = "#fff3d6"; ctx.font = "800 11px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText("鉱山入口", W/2, entY - 6); ctx.textAlign = "left";
+          ctx.fillText(tr("mineEntrance"), W/2, entY - 6); ctx.textAlign = "left";
           // 市場（地上の右側のお店）
           var stallX = 5 * s + 2, stallW = 2 * s - 4, stallTop = baseY - s * 0.98;
           var vx = playerInShop ? (p.col + 0.5) * s : stallX + stallW * 0.5;
@@ -715,7 +1280,7 @@
           // 看板
           ctx.fillStyle = "#7c4f2b"; ctx.fillRect(stallX + stallW / 2 - 22, stallTop + 18, 44, 16);
           ctx.fillStyle = "#fff3d6"; ctx.font = "800 11px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText("市場", stallX + stallW / 2, stallTop + 30); ctx.textAlign = "left";
+          ctx.fillText(tr("marketSign"), stallX + stallW / 2, stallTop + 30); ctx.textAlign = "left";
           // お客さん（丸こい体で歩いて来て、買って、帰っていく）
           market.customers.forEach(function (cu) {
             ctx.fillStyle = cu.pants || "#4a3a28";
@@ -730,7 +1295,7 @@
           });
           // 店の人のふきだし
           if (market.bubble && (market.active || market.frame < market.bubbleUntil)) {
-            var bt = market.bubble;
+            var bt = market.bubble === "welcome" ? tr("bubbleWelcome") : tr("bubbleThanks");
             ctx.font = "800 12px sans-serif";
             var bw = ctx.measureText(bt).width + 18;
             var bx = Math.min(W - bw - 6, Math.max(6, vx - bw / 2));
@@ -778,7 +1343,7 @@
         if (tY > -s && tY < H + s) {
           ctx.fillStyle = "rgba(140,220,255,0.9)";
           ctx.font = "800 12px sans-serif";
-          ctx.fillText("◆ 宝", COLS * s - 52, tY + s * 0.55);
+          ctx.fillText(tr("treasureMark"), COLS * s - 52, tY + s * 0.55);
         }
 
         // パーティクル（土ぼこり）
@@ -818,7 +1383,7 @@
           if (fl.life <= 0) { floats.splice(fi, 1); continue; }
           ctx.globalAlpha = Math.min(1, fl.life / 30);
           ctx.fillStyle = "#ffe97a"; ctx.font = "800 14px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(fl.text, fl.x, fl.y); ctx.textAlign = "left";
+          ctx.fillText(mineralName(fl.mineral) + " +" + fmt(fl.yen) + unit(), fl.x, fl.y); ctx.textAlign = "left";
         }
         ctx.globalAlpha = 1;
         ctx.restore();
@@ -845,18 +1410,18 @@
       function updateHUD() {
         var p = state.player;
         el("hud-depth").textContent = p.row;
-        el("hud-money").textContent = state.money.toLocaleString("ja-JP");
+        el("hud-money").textContent = fmt(state.money);
         var fill = el("hud-stamina");
         var pct = Math.max(0, (state.stamina / state.staminaMax) * 100);
         fill.style.width = pct + "%";
         fill.classList.toggle("low", pct <= 25);
-        el("hud-pick").textContent = PICKAXES[state.pick].name;
+        el("hud-pick").textContent = pickName(state.pick);
         var st = strataAt(Math.max(1, p.row));
         el("layer-banner").innerHTML =
-          "第" + state.mountain + "の山・" +
-          (p.row === 0 ? "⛰️ 山の上・地上（市場は右側）" : st.name) + " <b>" + p.row + "m</b>" +
-          (state.bestDepth > 0 ? " ／ 最高記録 " + state.bestDepth + "m" : "") +
-          "<br /><span>気温 " + (15 + p.row * 0.03).toFixed(1) + "℃</span>";
+          tr("mountainN", state.mountain) + tr("layerSep") +
+          (p.row === 0 ? tr("surfacePlace") : strataName(STRATA.indexOf(st))) + " <b>" + p.row + "m</b>" +
+          (state.bestDepth > 0 ? tr("recordSep") + tr("bestRecord", state.bestDepth) : "") +
+          "<br /><span>" + tr("temp", (15 + p.row * 0.03).toFixed(1)) + "</span>";
       }
 
       function renderZukan() {
@@ -867,9 +1432,9 @@
           d.className = "item" + (state.found[k] ? "" : " locked");
           d.innerHTML =
             '<div class="dot" style="background:' + m.color + '"></div>' +
-            (state.found[k] ? m.name : "？？？") +
-            '<br /><span class="cnt">' + (state.found[k] ? totalFound(k) + "個" : "未発見") + "</span>" +
-            '<br /><span class="price">' + m.price.toLocaleString("ja-JP") + "円</span>";
+            (state.found[k] ? mineralName(k) : "？？？") +
+            '<br /><span class="cnt">' + (state.found[k] ? tr("countFound", totalFound(k)) : tr("undiscovered")) + "</span>" +
+            '<br /><span class="price">' + fmt(m.price) + unit() + "</span>";
           z.appendChild(d);
         });
       }
@@ -882,21 +1447,21 @@
         PICKAXES.forEach(function (pk, i) {
           var row = document.createElement("div"); row.className = "shop-row";
           var info = document.createElement("div"); info.className = "info";
-          info.innerHTML = "<b>" + pk.name + "</b><span>1回で " + pk.power + " ダメージ" +
-            (i > 0 ? "（" + PICKAXES[0].name + "の" + pk.power + "倍）" : "") + "</span>";
+          info.innerHTML = "<b>" + pickName(i) + "</b><span>" + tr("shopDamage", pk.power) +
+            (i > 0 ? tr("shopTimes", pickName(0), pk.power) : "") + "</span>";
           row.appendChild(info);
           if (i <= state.pick) {
             var owned = document.createElement("span"); owned.className = "owned";
-            owned.textContent = i === state.pick ? "使っている" : "持っている";
+            owned.textContent = i === state.pick ? tr("using") : tr("have");
             row.appendChild(owned);
           } else {
             var b = document.createElement("button"); b.className = "btn";
-            b.textContent = pk.price.toLocaleString("ja-JP") + "円で買う";
+            b.textContent = tr("buyFor", fmt(pk.price));
             b.disabled = state.money < pk.price;
             b.addEventListener("click", function () {
               if (state.money < pk.price) return;
               state.money -= pk.price; state.pick = i;
-              sndCoin(); toast(pk.name + " を買った！掘る力が " + pk.power + " になったよ");
+              sndCoin(); toast(tr("boughtPick", pickName(i), pk.power));
               updateHUD(); renderShop(); renderMountain();
             });
             row.appendChild(b);
@@ -907,18 +1472,18 @@
 
       /* ================= 次の山を買う ================= */
       function renderMountain() {
-        el("mtn-now").textContent = "第" + state.mountain + "の山";
+        el("mtn-now").textContent = tr("mountainN", state.mountain);
         el("mtn-density").textContent = "×" + densityMul().toFixed(1);
         var box = el("mountain-shop"); box.innerHTML = "";
         var price = mountainPrice();
         var nextMul = 1 + state.mountain * 0.6;
         var row = document.createElement("div"); row.className = "shop-row";
         var info = document.createElement("div"); info.className = "info";
-        info.innerHTML = "<b>第" + (state.mountain + 1) + "の山</b>" +
-          "<span>鉱物の密度 ×" + nextMul.toFixed(1) + "（今の山の約" + (nextMul / densityMul()).toFixed(1) + "倍）。金や宝石がもっとたくさん埋まっているよ。買うと地形が新しくなって、地上から掘り直しになるよ（つるはしと、ずかんと、今持っている鉱物はそのまま）。</span>";
+        info.innerHTML = "<b>" + tr("mountainN", state.mountain + 1) + "</b>" +
+          "<span>" + tr("mountainDesc", nextMul.toFixed(1), (nextMul / densityMul()).toFixed(1)) + "</span>";
         row.appendChild(info);
         var b = document.createElement("button"); b.className = "btn";
-        b.textContent = price.toLocaleString("ja-JP") + "円で買う";
+        b.textContent = tr("buyFor", fmt(price));
         b.disabled = state.money < price;
         b.addEventListener("click", buyMountain);
         row.appendChild(b);
@@ -936,18 +1501,18 @@
         state.stamina = state.staminaMax;
         market.active = false; market.customers = []; market.bubble = "";
         sndClear();
-        toast("🎉 第" + state.mountain + "の山を買った！鉱物の密度が ×" + densityMul().toFixed(1) + " になったよ。地上から掘りはじめよう！", 4600);
+        toast(tr("boughtMountain", state.mountain, densityMul().toFixed(1)), 4600);
         updateHUD(); renderShop(); renderMountain(); renderMarket();
       }
 
       function renderStrata() {
         var box = el("strata"); box.innerHTML = "";
         var prev = 0;
-        STRATA.forEach(function (st) {
+        STRATA.forEach(function (st, idx) {
           var row = document.createElement("div"); row.className = "row";
           row.style.background = ROCKS[st.rock].colors[0];
-          var range = st.to > 900 ? (prev + 1) + "m〜" : (prev + 1) + "〜" + st.to + "m";
-          row.innerHTML = "<span>" + st.name + "（" + st.rockName + "）</span><span>" + range + "</span>";
+          var range = st.to > 900 ? tr("rangeFrom", prev + 1) : tr("rangeBetween", prev + 1, st.to);
+          row.innerHTML = "<span>" + strataName(idx) + tr("paren", rockName(idx)) + "</span><span>" + range + "</span>";
           box.appendChild(row);
           prev = st.to;
         });
@@ -956,8 +1521,8 @@
       function addFact(mineralKey) {
         el("fact-empty").style.display = "none";
         var m = MINERALS[mineralKey];
-        var card = document.createElement("div"); card.className = "fact-card";
-        card.innerHTML = '<div class="fname">' + m.name + " を見つけた！</div><div class=\"fbody\">" + m.fact + "</div>";
+        var card = document.createElement("div"); card.className = "fact-card"; card.dataset.mineral = mineralKey;
+        card.innerHTML = '<div class="fname">' + tr("factFound", mineralName(mineralKey)) + '</div><div class="fbody">' + mineralFact(mineralKey) + "</div>";
         var list = el("fact-list");
         list.insertBefore(card, list.firstChild);
         while (list.children.length > 3) list.removeChild(list.lastChild);
@@ -980,9 +1545,9 @@
         if (!state.started) return;
         var p = state.player;
         var nc = p.col + dc, nr = p.row + dr;
-        if (nc < 0 || nc >= COLS) { toast("はしっこだよ。これ以上は行けない。"); return; }
+        if (nc < 0 || nc >= COLS) { toast(tr("edge")); return; }
         if (nr < 0) return;
-        if (nr > MAXROW) { toast("ここが一番の底だよ。"); return; }
+        if (nr > MAXROW) { toast(tr("bottom")); return; }
         var cell = cellAt(nc, nr);
         if (!cell || cell.hp <= 0) {
           // 空きマスへ移動
@@ -990,7 +1555,7 @@
           maybeStartMarket();
           return;
         }
-        if (state.stamina <= 0) { forceSurface("たいりょくが尽きた…"); return; }
+        if (state.stamina <= 0) { forceSurface("exhausted"); return; }
         // たたく
         state.stamina = Math.max(0, state.stamina - 1);
         var power = PICKAXES[state.pick].power;
@@ -1011,17 +1576,17 @@
             state.inv[mineral] += 1; foundCount[mineral] += 1;
             sndGem();
             if (!state.found[mineral]) { state.found[mineral] = true; addFact(mineral); }
-            toast(MINERALS[mineral].name + " を掘り当てた！（市場で " + MINERALS[mineral].price.toLocaleString("ja-JP") + "円で売れる）");
+            toast(tr("dugMineral", mineralName(mineral), fmt(MINERALS[mineral].price)));
             renderZukan(); renderMarket();
             if (mineral === "bigdiamond" && !state.cleared) {
               state.cleared = true;
               sndClear();
-              setTimeout(function () { toast("🎉 巨大ダイヤモンド発見！100m到達クリア！もっと深くも掘れるよ", 4200); }, 300);
+              setTimeout(function () { toast(tr("bigClear"), 4200); }, 300);
             }
           }
         }
         updateHUD();
-        if (state.stamina <= 0) forceSurface("たいりょくが尽きた…");
+        if (state.stamina <= 0) forceSurface("exhausted");
       }
 
       function invTotal() {
@@ -1038,12 +1603,12 @@
           var m = MINERALS[k];
           var row = document.createElement("div"); row.className = "market-row";
           row.innerHTML = '<div class="dot" style="background:' + m.color + '"></div>' +
-            '<div class="mname">' + m.name + ' × ' + cnt + '<span>1個 ' + m.price.toLocaleString("ja-JP") + '円</span></div>' +
-            '<div class="msub">' + (cnt * m.price).toLocaleString("ja-JP") + '円</div>';
+            '<div class="mname">' + mineralName(k) + ' × ' + cnt + '<span>' + tr("eachPrice", fmt(m.price)) + '</span></div>' +
+            '<div class="msub">' + fmt(cnt * m.price) + unit() + '</div>';
           box.appendChild(row);
         });
         var t = invTotal();
-        el("market-total").textContent = t.total.toLocaleString("ja-JP");
+        el("market-total").textContent = fmt(t.total);
         el("market-empty").style.display = has ? "none" : "";
       }
       /* ================= 市場（自分で歩いて行く・お客さんが買いに来る） ================= */
@@ -1058,15 +1623,15 @@
         if (t.count > 0) {
           market.active = true;
           market.spawnWait = 25;
-          market.bubble = "いらっしゃい！";
+          market.bubble = "welcome";
           market.bubbleUntil = 1e18;
           playTone(660, 0.12, 0.10, "triangle");
           setTimeout(function () { playTone(880, 0.16, 0.10, "triangle"); }, 110);
-          toast("お店の内側に立ったよ。「いらっしゃい！」お客さんが列に並んで買いに来るよ", 3200);
+          toast(tr("welcomeToast"), 3200);
         } else {
-          market.bubble = "いらっしゃい！";
+          market.bubble = "welcome";
           market.bubbleUntil = market.frame + 170;
-          toast("売る鉱物がないよ。鉱山で掘ってから、またお店の内側に立ってね", 2800);
+          toast(tr("noMineralToast"), 2800);
         }
       }
       function customerBuy() {
@@ -1078,8 +1643,8 @@
         state.inv[k] -= n; state.money += yen;
         sndCoin();
         var s = cellSize();
-        floats.push({ x: 4.55 * s, y: (0 - getCamRow()) * s - 6, text: MINERALS[k].name + " +" + yen.toLocaleString("ja-JP") + "円", life: 75 });
-        toast("お客さんが " + MINERALS[k].name + " ×" + n + " を買ってくれた！ +" + yen.toLocaleString("ja-JP") + "円", 2400);
+        floats.push({ x: 4.55 * s, y: (0 - getCamRow()) * s - 6, mineral: k, yen: yen, life: 75 });
+        toast(tr("customerBought", mineralName(k), n, fmt(yen)), 2400);
         updateHUD(); renderShop(); renderMountain(); renderMarket();
       }
       function updateMarket() {
@@ -1128,9 +1693,9 @@
                 if (invTotal().count <= 0) {
                   // 売り切れ：列に並んでいたお客さんは帰っていく
                   market.active = false;
-                  market.bubble = "ありがとうございました！";
+                  market.bubble = "thanks";
                   market.bubbleUntil = market.frame + 180;
-                  toast("全部売れた！「ありがとうございました！」", 3200);
+                  toast(tr("soldOutToast"), 3200);
                   market.customers.forEach(function (o) { if (o !== cu && o.state !== "out") o.state = "out"; });
                 }
               }
@@ -1150,10 +1715,9 @@
         state.stamina = state.staminaMax;
         var t = invTotal();
         if (t.count > 0) {
-          toast((reason ? reason + " 地上に引き上げてもらった。" : "山の上に もどった。") +
-                "鉱物" + t.count + "個を持っているよ。右へ歩いて市場まで持って行こう！", 3400);
+          toast((reason ? tr("exhaustedSurface") : tr("backSurface")) + tr("carryMinerals", t.count), 3400);
         } else {
-          toast(reason ? reason + " 地上に引き上げてもらった。たいりょく全回復！" : "山の上に もどった。たいりょく全回復！");
+          toast(reason ? tr("exhaustedRecovered") : tr("backRecovered"));
         }
         updateHUD(); renderShop(); renderMountain(); renderMarket();
       }
@@ -1179,7 +1743,7 @@
         var dc = tc - p.col, dr = tr - p.row;
         if (dc === 0 && dr === 0) return;
         if (Math.abs(dc) + Math.abs(dr) !== 1) {
-          toast("となりのブロックだけ掘れるよ（上下左右）");
+          toast(tr("neighborOnly"));
           return;
         }
         tryDig(dc, dr);
@@ -1197,12 +1761,12 @@
 
       el("btn-surface").addEventListener("click", function () { if (state.started) goSurface(null); });
       el("btn-go-market").addEventListener("click", function () {
-        if (state.player.row > 0) toast("市場は地上の右側だよ。まず「山の上・地上にもどる」で地上に出て、右へ歩いて行ってね");
-        else toast("市場はこの画面の右側だよ。右をタップして歩いて行ってね");
+        if (state.player.row > 0) toast(tr("marketWhereUnder"));
+        else toast(tr("marketWhereSurface"));
       });
       el("btn-sound").addEventListener("click", function () {
         state.sound = !state.sound;
-        this.textContent = state.sound ? "🔊 音：オン" : "🔇 音：オフ";
+        this.textContent = state.sound ? tr("soundOn") : tr("soundOff");
         if (state.sound) { audio(); sndStep(); }
       });
       el("btn-start").addEventListener("click", function () {
@@ -1210,7 +1774,7 @@
         state.started = true;
         fetch("https://countapi.mileshilliard.com/api/v1/hit/chao-riarukouzan-hori-plays-2026", { keepalive: true }).catch(function () {});
         el("start-overlay").style.display = "none";
-        toast("掘りはじめよう！下のブロックをタップしてね", 2600);
+        toast(tr("startToast"), 2600);
         updateHUD();
       });
 
@@ -1222,7 +1786,7 @@
       }
       window.addEventListener("resize", fitCanvas);
       fitCanvas();
-      updateHUD(); renderZukan(); renderShop(); renderMountain(); renderStrata(); renderMarket();
+      updateHUD(); renderZukan(); renderShop(); renderMountain(); renderStrata(); renderMarket(); applyLanguage("ja");
       requestAnimationFrame(loop);
     </script>
   </body>
