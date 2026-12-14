@@ -1406,23 +1406,43 @@
         bindHold("rightBtn", "right");
 
         // 言語ボタン
+        /* 言葉は1回えらべば全部のゲームで使う。ゲームホームと同じキーで覚える */
+        var LANG_KEY = "youeven-games-lang";
+        function rememberLang(lang) {
+          try { window.localStorage.setItem(LANG_KEY, lang); } catch (e) { /* 覚えられなくてもリンクでは渡る */ }
+        }
+        function rememberedLang() {
+          try {
+            var v = window.localStorage.getItem(LANG_KEY);
+            if (v && STRINGS[v]) return v;
+          } catch (e) { /* 読めなければ日本語で開く */ }
+          return null;
+        }
         var langBtns = document.querySelectorAll(".lang-btn");
         for (var li = 0; li < langBtns.length; li++) {
           (function (btn) {
             btn.addEventListener("click", function () {
-              applyLang(btn.getAttribute("data-lang"));
+              var lang = btn.getAttribute("data-lang");
+              applyLang(lang);
+              /* ゲームの中で変えた言葉も覚えて、ホームや他のゲームでもその言葉にする */
+              rememberLang(lang);
+              try { window.history.replaceState(null, "", "?lang=" + lang); } catch (e) { /* そのままでよい */ }
             });
           })(langBtns[li]);
         }
-        /* ゲームホームで選んだ言語（リンクの ?lang=xx）で開く。なければ日本語 */
-        var startLang = "ja";
+        /* 開く言葉の決め方：ゲームホームのリンクの ?lang=xx ＞ 前に選んだ言葉 ＞ 日本語。
+           選んだ言葉のまま開くので、ゲームごとに押し直さなくてよい */
+        var startLang = null;
         try {
           var langMatch = /[?&]lang=([a-z]{2})/i.exec(window.location.search || "");
           if (langMatch && STRINGS[langMatch[1].toLowerCase()]) {
             startLang = langMatch[1].toLowerCase();
           }
-        } catch (e) { /* そのまま日本語で開く */ }
+        } catch (e) { /* そのまま次へ */ }
+        var fromLink = !!startLang;
+        if (!startLang) startLang = rememberedLang() || "ja";
         applyLang(startLang);
+        if (fromLink) rememberLang(startLang);
       })();
     </script>
   </body>
