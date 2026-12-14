@@ -288,6 +288,39 @@
       /* ================= 言語切り替え（日本語・English・中文・한국어・Español・Français・Português） ================= */
       var curLang = "ja";
       var LOCALES = { ja: "ja-JP", en: "en-US", zh: "zh-CN", ko: "ko-KR", es: "es-ES", fr: "fr-FR", pt: "pt-BR" };
+      /* ゲームホームで選んだ言葉を、他のゲームでもそのまま使うための共通の覚え方。
+         ホームや他のゲームが ?lang=en の形で渡しても、同じ場所に覚えた言葉でも受け取る。 */
+      var LANG_KEYS = ["games-lang", "game-lang", "gamesLanguage", "gameLanguage", "selectedLanguage", "preferredLanguage", "lang", "language"];
+      function normalizeLang(v) {
+        if (!v) return null;
+        var s = String(v).toLowerCase().slice(0, 2);
+        if (s === "jp") s = "ja";
+        if (s === "cn") s = "zh";
+        if (s === "kr") s = "ko";
+        return LOCALES[s] ? s : null;
+      }
+      function rememberedLang() {
+        try {
+          var fromUrl = normalizeLang(new URLSearchParams(window.location.search).get("lang"));
+          if (fromUrl) return fromUrl;
+        } catch (e) {}
+        try {
+          for (var i = 0; i < LANG_KEYS.length; i++) {
+            var v = normalizeLang(window.localStorage.getItem(LANG_KEYS[i]));
+            if (v) return v;
+          }
+        } catch (e) {}
+        return "ja";
+      }
+      function rememberLang(lang) {
+        try {
+          for (var i = 0; i < LANG_KEYS.length; i++) {
+            if (window.localStorage.getItem(LANG_KEYS[i]) !== lang) {
+              window.localStorage.setItem(LANG_KEYS[i], lang);
+            }
+          }
+        } catch (e) {}
+      }
       function fmt(n) { return n.toLocaleString(LOCALES[curLang]); }
       function unit() { return DYN[curLang].unit; }
       function tr(k) {
@@ -301,7 +334,9 @@
       function strataName(i) { return curLang === "ja" ? STRATA[i].name : STRATA_I18N[curLang][i][0]; }
       function rockName(i) { return curLang === "ja" ? STRATA[i].rockName : STRATA_I18N[curLang][i][1]; }
       function applyLanguage(lang) {
+        lang = normalizeLang(lang) || "ja";
         curLang = lang;
+        rememberLang(lang);
         document.documentElement.lang = lang === "zh" ? "zh-CN" : (lang === "pt" ? "pt-BR" : lang);
         document.title = tr("titlePlain");
         var nodes = document.querySelectorAll("[data-i18n]");
@@ -328,7 +363,22 @@
         updateHUD(); renderZukan(); renderShop(); renderMountain(); renderStrata(); renderMarket();
       }
       document.querySelectorAll(".lang-btn").forEach(function (b) {
-        b.addEventListener("click", function () { applyLanguage(b.getAttribute("data-lang")); });
+        b.addEventListener("click", function () {
+          var lang = b.getAttribute("data-lang");
+          applyLanguage(lang);
+          /* 次に開くゲームへも伝わるよう、アドレスの ?lang= もそろえておく */
+          try {
+            var url = new URL(window.location.href);
+            url.searchParams.set("lang", lang);
+            window.history.replaceState(null, "", url.toString());
+          } catch (e) {}
+        });
+      });
+      /* ゲームホームや他のゲームで言葉を変えたら、開いているこのゲームも合わせる */
+      window.addEventListener("storage", function (e) {
+        if (LANG_KEYS.indexOf(e.key) === -1) return;
+        var lang = normalizeLang(e.newValue);
+        if (lang && lang !== curLang) applyLanguage(lang);
       });
 
       var DYN = {
@@ -1786,7 +1836,7 @@
       }
       window.addEventListener("resize", fitCanvas);
       fitCanvas();
-      updateHUD(); renderZukan(); renderShop(); renderMountain(); renderStrata(); renderMarket(); applyLanguage("ja");
+      updateHUD(); renderZukan(); renderShop(); renderMountain(); renderStrata(); renderMarket(); applyLanguage(rememberedLang());
       requestAnimationFrame(loop);
     </script>
   </body>

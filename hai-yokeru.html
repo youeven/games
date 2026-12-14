@@ -1414,7 +1414,15 @@
             });
           })(langBtns[li]);
         }
-        applyLang("ja");
+        /* ゲームホームで選んだ言語（リンクの ?lang=xx）で開く。なければ日本語 */
+        var startLang = "ja";
+        try {
+          var langMatch = /[?&]lang=([a-z]{2})/i.exec(window.location.search || "");
+          if (langMatch && STRINGS[langMatch[1].toLowerCase()]) {
+            startLang = langMatch[1].toLowerCase();
+          }
+        } catch (e) { /* そのまま日本語で開く */ }
+        applyLang(startLang);
       })();
     </script>
   </body>

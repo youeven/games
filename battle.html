@@ -703,9 +703,47 @@
         overTitleEl.textContent = t(lastOverReason === "hearts" ? "overHearts" : "overTime");
         overDetailEl.textContent = t("overDetail", { d: defeated, c: champion });
       }
-      function applyLang(lang){
+      // ゲームホームで選んだ言葉を、ほかのゲームでもそのまま使うための共有キー。
+      // ホームからは ?lang=en のように渡してもよいし、同じサイト内なら
+      // localStorage のこのキーで全ゲームに引き継がれる。
+      var LANG_STORAGE_KEY = "games-lang";
+      function normalizeLang(value){
+        if (!value) return null;
+        var code = String(value).trim().toLowerCase().split(/[-_]/)[0];
+        return I18N[code] ? code : null;
+      }
+      function rememberLang(lang){
+        try { window.localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (e) {}
+        try {
+          var url = new URL(window.location.href);
+          if (url.protocol === "http:" || url.protocol === "https:"){
+            url.searchParams.set("lang", lang);
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (e) {}
+      }
+      function initialLang(){
+        // 1) ホームから渡された言葉（?lang= / #lang=）を最優先
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var fromUrl = normalizeLang(params.get("lang") || params.get("language") || params.get("locale"));
+          if (fromUrl) return { lang: fromUrl, remember: true };
+          var hash = window.location.hash.replace(/^#/, "");
+          var fromHash = normalizeLang(new URLSearchParams(hash).get("lang") || hash);
+          if (fromHash) return { lang: fromHash, remember: true };
+        } catch (e) {}
+        // 2) 前にホームやほかのゲームで選んだ言葉
+        try {
+          var saved = normalizeLang(window.localStorage.getItem(LANG_STORAGE_KEY));
+          if (saved) return { lang: saved, remember: false };
+        } catch (e) {}
+        // 3) まだ選んでいなければ日本語
+        return { lang: "ja", remember: false };
+      }
+      function applyLang(lang, remember){
         if (!I18N[lang]) return;
         currentLang = lang;
+        if (remember) rememberLang(lang);
         document.documentElement.lang = { ja: "ja", en: "en", zh: "zh-CN", ko: "ko", es: "es", fr: "fr", pt: "pt" }[lang];
         document.title = t("title");
         var els = document.querySelectorAll("[data-i18n]");
@@ -731,9 +769,16 @@
       var langBtns = document.querySelectorAll(".lang-btn");
       for (var lb = 0; lb < langBtns.length; lb++){
         langBtns[lb].addEventListener("click", function(){
-          applyLang(this.getAttribute("data-lang"));
+          // ここで選び直したら、その言葉をほかのゲームにも引き継ぐ
+          applyLang(this.getAttribute("data-lang"), true);
         });
       }
+      // 別のタブのゲームホームで言葉を変えたら、こちらも合わせる
+      window.addEventListener("storage", function(ev){
+        if (ev.key !== LANG_STORAGE_KEY) return;
+        var lang = normalizeLang(ev.newValue);
+        if (lang && lang !== currentLang) applyLang(lang, false);
+      });
 
       var COUNT_BASE = "https://countapi.mileshilliard.com/api/v1";
       var CHAMPION_KEY = "battle-champion-2026";
@@ -1794,8 +1839,9 @@
 
       startBtn.addEventListener("click", startGame);
       retryBtn.addEventListener("click", startGame);
-      updateHUD();
-      updateControls();
+      // ゲームホームで選んだ言葉のまま始める（選び直し不要）
+      var startLang = initialLang();
+      applyLang(startLang.lang, startLang.remember);
     })();
     </script>
   </body>

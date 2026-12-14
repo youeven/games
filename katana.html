@@ -1153,7 +1153,16 @@
       startBtn.addEventListener("click", startGame);
       retryBtn.addEventListener("click", startGame);
 
-      applyLanguage("ja");
+      /* ゲームホームで選んだ言語をリンクの ?lang=xx で受け取り、その言語で開く。
+         付いていないとき（直接開いたとき）は日本語で開く。 */
+      var startLang = "ja";
+      try {
+        var langMatch = /[?&]lang=([a-zA-Z]{2})/.exec(window.location.search || "");
+        if (langMatch && STRINGS[langMatch[1].toLowerCase()]) {
+          startLang = langMatch[1].toLowerCase();
+        }
+      } catch (e) { /* そのまま日本語で開く */ }
+      applyLanguage(startLang);
       updateHud();
       drawFrame(0);
       // idle animation so the scene feels alive behind the start overlay

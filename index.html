@@ -104,7 +104,15 @@
         justify-content: center;
         gap: 8px;
         width: 100%;
+        margin: 0 0 10px;
+      }
+      .lang-hint {
         margin: 0 0 22px;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.6;
+        text-align: center;
+        color: var(--ink-soft);
       }
       .lang-btn {
         appearance: none;
@@ -268,6 +276,7 @@
         <button type="button" class="lang-btn" data-lang="fr" lang="fr" aria-pressed="false">Français</button>
         <button type="button" class="lang-btn" data-lang="pt" lang="pt" aria-pressed="false">Português</button>
       </nav>
+      <p class="lang-hint" id="lang-hint">言葉を1回えらぶと、全部のゲームがその言葉で開くよ。</p>
       <h1>ゲームホーム</h1>
       <p class="lead">あそびたいゲームを えらんでね。<br />8つのゲームが ここに そろっているよ。</p>
 
@@ -698,6 +707,7 @@
           ja: {
             htmlLang: "ja",
             langLabel: "言語",
+            hint: "言葉を1回えらぶと、全部のゲームがその言葉で開くよ。",
             title: "ゲームホーム",
             lead: ["あそびたいゲームを えらんでね。", "8つのゲームが ここに そろっているよ。"],
             play: "あそぶ",
@@ -736,6 +746,7 @@
           en: {
             htmlLang: "en",
             langLabel: "Language",
+            hint: "Pick a language once, and every game will open in that language.",
             title: "Game Home",
             lead: ["Pick a game to play.", "There are 8 games here for you."],
             play: "Play",
@@ -774,6 +785,7 @@
           zh: {
             htmlLang: "zh-Hans",
             langLabel: "语言",
+            hint: "选一次语言，全部游戏都会用那种语言打开。",
             title: "游戏之家",
             lead: ["选择你想玩的游戏吧。", "这里有8个游戏等你来玩。"],
             play: "开始玩",
@@ -812,6 +824,7 @@
           ko: {
             htmlLang: "ko",
             langLabel: "언어",
+            hint: "언어를 한 번 고르면 모든 게임이 그 언어로 열려.",
             title: "게임 홈",
             lead: ["놀고 싶은 게임을 골라 봐.", "여기에 게임 8개가 모여 있어."],
             play: "놀기",
@@ -850,6 +863,7 @@
           es: {
             htmlLang: "es",
             langLabel: "Idioma",
+            hint: "Elige un idioma una vez y todos los juegos se abrirán en ese idioma.",
             title: "Casa de juegos",
             lead: ["Elige el juego que quieres jugar.", "Aquí hay 8 juegos para ti."],
             play: "Jugar",
@@ -888,6 +902,7 @@
           fr: {
             htmlLang: "fr",
             langLabel: "Langue",
+            hint: "Choisis une langue une fois, et tous les jeux s'ouvriront dans cette langue.",
             title: "Maison des jeux",
             lead: ["Choisis le jeu auquel tu veux jouer.", "Il y a 8 jeux ici pour toi."],
             play: "Jouer",
@@ -926,6 +941,7 @@
           pt: {
             htmlLang: "pt",
             langLabel: "Idioma",
+            hint: "Escolha um idioma uma vez e todos os jogos abrirão nesse idioma.",
             title: "Casa dos jogos",
             lead: ["Escolha o jogo que você quer jogar.", "Aqui há 8 jogos para você."],
             play: "Jogar",
@@ -964,9 +980,12 @@
         };
 
         var currentLang = "ja";
+        /* 言葉は1回えらべば全部のゲームで使う。ゲーム側も同じキーと ?lang= を読む */
+        var LANG_KEY = "youeven-games-lang";
         var heading = document.querySelector("h1");
         var lead = document.querySelector(".lead");
         var langBar = document.getElementById("lang-bar");
+        var langHint = document.getElementById("lang-hint");
         var langBtns = document.querySelectorAll(".lang-btn[data-lang]");
         var cards = document.querySelectorAll(".game-card");
         var names = document.querySelectorAll(".game-name");
@@ -981,13 +1000,26 @@
           el.hidden = false;
         }
 
-        function applyLang(lang) {
+        function rememberLang(lang) {
+          try { window.localStorage.setItem(LANG_KEY, lang); } catch (e) { /* 覚えられなくてもリンクでは渡る */ }
+        }
+        function rememberedLang() {
+          try {
+            var v = window.localStorage.getItem(LANG_KEY);
+            if (v && I18N[v]) return v;
+          } catch (e) { /* 読めなければ日本語で開く */ }
+          return null;
+        }
+
+        function applyLang(lang, remember) {
           var t = I18N[lang];
           if (!t) return;
           currentLang = lang;
+          if (remember) rememberLang(lang);
           document.documentElement.lang = t.htmlLang;
           document.title = t.title;
           if (langBar) langBar.setAttribute("aria-label", t.langLabel);
+          if (langHint && t.hint) langHint.textContent = t.hint;
           if (heading) heading.textContent = t.title;
           if (lead) {
             lead.textContent = "";
@@ -1003,15 +1035,17 @@
             if (playBtns[i].firstChild) playBtns[i].firstChild.nodeValue = t.play + " ";
           }
           for (i = 0; i < countEls.length; i++) renderCount(countEls[i]);
-          /* 選んだ言語を、8つのゲーム全部のリンクに渡す */
+          /* 選んだ言葉を、8つのゲーム全部のリンクに渡す（ゲームごとに押し直さなくてよい） */
           for (i = 0; i < cards.length; i++) {
             var base = cards[i].getAttribute("data-base-href");
             if (!base) {
-              base = cards[i].getAttribute("href");
+              base = (cards[i].getAttribute("href") || "").split("?")[0];
               cards[i].setAttribute("data-base-href", base);
             }
             cards[i].setAttribute("href", base + "?lang=" + lang);
           }
+          /* 開き直したり戻ってきたりしても同じ言葉になるよう、アドレスにも残す */
+          try { window.history.replaceState(null, "", "?lang=" + lang); } catch (e) { /* そのままでよい */ }
           for (i = 0; i < langBtns.length; i++) {
             var active = langBtns[i].getAttribute("data-lang") === lang;
             if (active) langBtns[i].classList.add("is-active");
@@ -1023,18 +1057,21 @@
         for (var b = 0; b < langBtns.length; b++) {
           (function (btn) {
             btn.addEventListener("click", function () {
-              applyLang(btn.getAttribute("data-lang"));
+              applyLang(btn.getAttribute("data-lang"), true);
             });
           })(langBtns[b]);
         }
 
-        /* リンクに ?lang=xx が付いていたら、その言語で開く */
-        var startLang = "ja";
+        /* 開く言葉の決め方：リンクの ?lang=xx ＞ 前に選んだ言葉 ＞ 日本語。
+           ゲームの中で言葉を変えたときも、同じキーを更新すればここに戻ってきたとき合う。 */
+        var startLang = null;
         try {
           var m = /[?&]lang=([a-z]{2})/.exec(window.location.search || "");
           if (m && I18N[m[1]]) startLang = m[1];
-        } catch (e) { /* そのまま日本語で開く */ }
-        applyLang(startLang);
+        } catch (e) { /* そのまま次へ */ }
+        var fromLink = !!startLang;
+        if (!startLang) startLang = rememberedLang() || "ja";
+        applyLang(startLang, fromLink);
 
         for (var i = 0; i < countEls.length; i++) {
           (function (el) {

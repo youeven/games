@@ -887,7 +887,14 @@ function endGame(reason){
 }
 document.getElementById('startBtn').addEventListener('click',startGame);
 document.getElementById('againBtn').addEventListener('click',startGame);
-applyLang('ja');
+/* ゲームホームで選んだ言語（?lang=xx）が付いていたら、その言語で開く。
+   付いていないときは今までどおり日本語で開く。 */
+var startLang='ja';
+try{
+  var langMatch=/[?&]lang=([a-z]{2})/.exec(window.location.search||'');
+  if(langMatch && L[langMatch[1]]) startLang=langMatch[1];
+}catch(e){ /* そのまま日本語で開く */ }
+applyLang(startLang);
 })();
 </script>
 </body>

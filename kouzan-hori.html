@@ -1436,6 +1436,15 @@
       refreshHouseUI();
       refreshMaterialsUI();
       updateTimerUI();
+
+      /* ゲームホームで選んだ言語（?lang=xx）が付いていたら、その言語で開く。
+         付いていないときは今までどおり日本語で開く。 */
+      try {
+        var langMatch = /[?&]lang=([a-z]{2})/.exec(window.location.search || "");
+        if (langMatch && I18N[langMatch[1]] && langMatch[1] !== "ja") {
+          applyLanguage(langMatch[1]);
+        }
+      } catch (e) { /* そのまま日本語で開く */ }
     </script>
   </body>
 </html>

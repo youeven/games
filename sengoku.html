@@ -1266,7 +1266,14 @@ function loop(now){
 
 // draw one static frame behind the start overlay
 reset();
-applyLang('ja');
+/* ゲームホームで選んだ言語をリンク（?lang=xx）で受け取って、その言語で開く。
+   だからゲームを開いてから、もう一度言語ボタンを押さなくてよい。 */
+var startLang = 'ja';
+try {
+  var langMatch = /[?&]lang=([a-z]{2})/i.exec(window.location.search || '');
+  if (langMatch && LANGS[langMatch[1].toLowerCase()]) startLang = langMatch[1].toLowerCase();
+} catch (e) { /* そのまま日本語で開く */ }
+applyLang(startLang);
 draw();
 })();
 </script>
