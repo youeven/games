@@ -48,6 +48,13 @@
     border-radius:999px;padding:8px 18px;font-weight:700;font-size:.95rem;
   }
   .ghostbtn:active{transform:scale(.97)}
+  .coinpill{
+    display:inline-flex;align-items:center;gap:7px;font-weight:900;font-size:1.05rem;
+    background:var(--panel);border:2px solid var(--gold);border-radius:999px;padding:6px 16px 6px 10px;
+  }
+  .coinpill svg{width:26px;height:26px;flex:none}
+  .coinpill b{color:var(--gold);font-size:1.25rem;min-width:1.6em;text-align:center}
+  .coinpill.pop{animation:slotPop .55s ease}
 
   /* ---------- language buttons (same 7 as the other games) ---------- */
   .lang-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
@@ -143,6 +150,10 @@
   .toolbtn .trange{font-size:.68rem;font-weight:700;color:var(--sub);display:block}
   .toolbtn .pips{font-size:.6rem;letter-spacing:2px;color:var(--gold);display:block}
   .toolbtn .pips .off{color:var(--line)}
+  .toolbtn .price{font-size:.72rem;font-weight:900;color:var(--gold);display:block;margin-top:2px}
+  .toolbtn .price.owned{color:#1d9e6c}
+  .toolbtn.locked{opacity:.78;border-style:dashed}
+  .toolbtn.locked svg{filter:grayscale(.7);opacity:.75}
   .toolbtn.selected{border-color:var(--accent);background:var(--panel);box-shadow:0 0 0 2px var(--accent) inset,0 6px 14px rgba(0,0,0,.14);transform:translateY(-3px)}
   .toolbtn:active{transform:scale(.96)}
   .wearrow{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:700;font-size:.88rem;color:var(--sub)}
@@ -298,6 +309,7 @@
   <div class="toprow">
     <div class="stagecount"><span id="stagePrefix"></span><b id="stageNow">1</b><span id="stageSuffix"> / 10 個目</span></div>
     <button class="ghostbtn" id="collectionBadge" type="button"><span id="collectionBadgeText">0 / 10 こ集まった</span></button>
+    <div class="coinpill" id="coinPill" aria-live="polite"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#f7c948" stroke="#c78f16" stroke-width="5"/><circle cx="32" cy="32" r="18" fill="none" stroke="#c78f16" stroke-width="3" stroke-dasharray="5 5"/><text x="32" y="43" text-anchor="middle" font-size="28" font-weight="900" fill="#8a5d08">C</text></svg><b id="coinVal">0</b><span id="coinLabel">コイン</span></div>
     <div class="spacer"></div>
     <button class="ghostbtn" id="soundBtn" type="button">音：ON</button>
     <button class="ghostbtn" id="restartBtn" type="button">最初から</button>
@@ -696,6 +708,9 @@ function mineralText(i){
 
 /* ================= tools: pick the tool that matches the hardness ================= */
 var TOOL_RANGES = [[1,2],[3,4],[5,6],[7,8],[9,10]];
+/* the cloth is free from the start; the rest are bought with coins
+   earned by polishing stones, diamond powder last and priciest */
+var TOOL_PRICES = [0, 40, 70, 110, 300];
 var TOOL_ICONS = [
   /* soft cloth */
   '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 22 Q20 12 32 18 Q44 12 54 22 L54 46 Q44 54 32 48 Q20 54 10 46 Z" fill="#bfe3f2" stroke="#5b93ad" stroke-width="3"/><path d="M16 30 Q32 24 48 30 M16 40 Q32 34 48 40" stroke="#5b93ad" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
@@ -713,93 +728,114 @@ var UI_TEXT = {
     hint:"道具を選んで、大きくこすってね", toolTitle:"道具を選んでね", toolsAria:"道具",
     range:"かたさ {a}〜{b}", wear:"道具の元気", scratch:"傷",
     wearHint:"元気が減ったら、選んでいる道具をもう一度タップして新しくしてね",
-    pick:"石のかたさに合う道具を選んでね", weak:"弱すぎるよ！もっと強い道具に替えてね →",
-    strong:"強すぎる！傷がついちゃう。弱い道具に替えてね ←", good:"ぴったりの道具だよ！そのまま磨いてね",
+    pick:"石のかたさに合う道具を選んでね", weak:"ゆっくり磨けるよ。強い道具を買うと速くなるよ",
+    strong:"強い道具でも磨けるよ。合う道具だと一番速いよ", good:"ぴったりの道具だよ！そのまま磨いてね",
     worn:"道具がへたってきた！同じ道具をもう一度タップしてね", refreshed:"道具を新しくしたよ！",
-    cracked:"傷がついて、少し戻っちゃった！", collected:"コレクションに入ったよ！",
+    cracked:"ちょっと傷がついたけど、大丈夫。少しだけ戻ったよ", collected:"コレクションに入ったよ！",
     noTool:"道具：まだ選んでいないよ", selected:"{name}を選んだよ",
-    count:"{n} / 10 こ集まった",
+    count:"{n} / 10 こ集まった", coin:"コイン", buyFor:"🪙{n}で買う", owned:"持っているよ",
+    buyHint:"{name}を🪙{n}で買うと速く磨けるよ", needMore:"あと🪙{n}ほしいよ。石を磨くとコインがもらえるよ",
+    bought:"{name}を買ったよ！", reward:"🪙+{n}もらったよ！",
     collectionNote:"磨き終わった石はここに集まっていくよ。集まった石をタップすると、もう一度磨けるよ。",
-    how:"まず石のかたさに合う道具を選んでね。道具のボタンに書いてある「かたさ」を見てね。選んだら石を押しながら大きく左右にこすってね。道具がへたったら、同じ道具をもう一度タップして新しくしてね。",
-    howDiamond:"ダイヤモンドは一番かたいよ。かたさ9〜10の道具じゃないと磨けないんだ。大きく、たくさんこすってね！" },
+    how:"布は最初から使えるよ。他の道具は、石を磨いてもらえるコインで買っていくんだ。道具のボタンをタップすると買えるよ。石のかたさに合う道具だと速く磨けるけど、他の道具でもゆっくり磨けるよ。ダイヤモンドだけはダイヤモンドの粉がいるよ。",
+    howDiamond:"ダイヤモンドは一番かたいから、ダイヤモンドの粉を買ってからじゃないと磨けないよ。他の道具は他の石に使ってね。粉を選んで大きくこすってね！",
+    needDiamondBuy:"ダイヤモンドはダイヤモンドの粉じゃないと磨けないよ。🪙{n}で粉を買ってね", needDiamondPick:"ダイヤモンドの粉を選んでね。他の道具では磨けないよ" },
   en:{ tools:["Soft cloth","Sandpaper","Wet sandpaper","Polishing powder","Diamond powder"],
     hint:"Pick a tool, then rub big!", toolTitle:"Pick a tool", toolsAria:"Tools",
     range:"Hardness {a}–{b}", wear:"Tool energy", scratch:"Scratches",
     wearHint:"When the energy runs low, tap the chosen tool again to make it new.",
-    pick:"Pick a tool that matches the stone's hardness.", weak:"Too weak! Switch to a stronger tool →",
-    strong:"Too strong! It will scratch. Switch to a weaker tool ←", good:"That's the perfect tool! Keep polishing.",
+    pick:"Pick a tool that matches the stone's hardness.", weak:"It polishes slowly. Buy a stronger tool to go faster.",
+    strong:"A stronger tool works too. The matching tool is fastest.", good:"That's the perfect tool! Keep polishing.",
     worn:"The tool is worn out! Tap it again to make it new.", refreshed:"The tool is new again!",
-    cracked:"It got scratched and went back a little!", collected:"It went into your collection!",
+    cracked:"A little scratch, but it's okay — it went back just a tiny bit.", collected:"It went into your collection!",
     noTool:"Tool: none picked yet", selected:"You picked the {name}.",
-    count:"{n} / 10 collected",
+    count:"{n} / 10 collected", coin:"coins", buyFor:"Buy 🪙{n}", owned:"You have it",
+    buyHint:"Buy the {name} for 🪙{n} to polish faster.", needMore:"You need 🪙{n} more. Polish stones to earn coins.",
+    bought:"You bought the {name}!", reward:"You got 🪙+{n}!",
     collectionNote:"Polished stones gather here. Tap a collected stone to polish it again.",
-    how:"First pick a tool that matches the stone's hardness. Look at the hardness numbers on the tool buttons. Then press and rub in big strokes, left and right. When the tool wears out, tap it again to make it new.",
-    howDiamond:"Diamond is the hardest of all. Only a hardness 9–10 tool can polish it. Rub big, and rub a lot!" },
+    how:"The cloth is yours from the start. Buy the other tools with coins you earn by polishing stones — just tap a tool button to buy it. The matching tool is fastest, but other tools polish slowly too. Only the diamond needs diamond powder.",
+    howDiamond:"Diamond is the hardest of all, so you can only polish it after buying diamond powder. Use the other tools on the other stones. Pick the powder and rub big!",
+    needDiamondBuy:"Only diamond powder can polish a diamond. Buy it for 🪙{n}!", needDiamondPick:"Pick the diamond powder — other tools can't polish a diamond." },
   zh:{ tools:["软布","砂纸","水砂纸","抛光粉","钻石粉"],
     hint:"先选工具，再大范围地擦！", toolTitle:"选一个工具", toolsAria:"工具",
     range:"硬度 {a}〜{b}", wear:"工具的力气", scratch:"划痕",
     wearHint:"力气变少时，再点一次选好的工具，就能换成新的。",
-    pick:"选一个和石头硬度相配的工具吧。", weak:"太弱了！换一个更强的工具 →",
-    strong:"太强了！会划伤石头。换一个弱一点的工具 ←", good:"工具选得刚刚好！继续打磨吧。",
+    pick:"选一个和石头硬度相配的工具吧。", weak:"可以慢慢打磨。买更强的工具会更快。",
+    strong:"强一点的工具也能打磨。最合适的工具最快。", good:"工具选得刚刚好！继续打磨吧。",
     worn:"工具变旧了！再点一次它，换成新的。", refreshed:"工具换成新的了！",
-    cracked:"划伤了，退回去了一点！", collected:"放进收藏里了！",
+    cracked:"有一点划痕，不过没关系，只退回去了一点点。", collected:"放进收藏里了！",
     noTool:"工具：还没选", selected:"你选了{name}。",
-    count:"已收集 {n} / 10",
+    count:"已收集 {n} / 10", coin:"金币", buyFor:"🪙{n} 购买", owned:"已经有了",
+    buyHint:"用🪙{n}买{name}，打磨得更快。", needMore:"还差🪙{n}。打磨石头可以得到金币。",
+    bought:"买到了{name}！", reward:"得到了🪙+{n}！",
     collectionNote:"打磨好的石头会收集到这里。点一下收集好的石头，可以再打磨一次。",
-    how:"先选一个和石头硬度相配的工具。看看工具按钮上写的硬度数字。选好后，按住石头大范围地左右来回擦。工具变旧时，再点一次它就能换成新的。",
-    howDiamond:"钻石是最硬的。只有硬度9〜10的工具才能打磨它。大范围地多擦一会儿吧！" },
+    how:"软布一开始就能用。其他工具要用打磨石头得到的金币来买，点一下工具按钮就能买。最合适的工具最快，其他工具也能慢慢打磨。只有钻石需要钻石粉。",
+    howDiamond:"钻石是最硬的，要先买钻石粉才能打磨。其他工具用在其他石头上吧。选好钻石粉，大范围地擦吧！",
+    needDiamondBuy:"只有钻石粉才能打磨钻石。用🪙{n}买钻石粉吧！", needDiamondPick:"选钻石粉吧，其他工具打磨不了钻石。" },
   ko:{ tools:["부드러운 천","사포","물사포","연마제","다이아몬드 가루"],
     hint:"도구를 고르고 크게 문질러 봐!", toolTitle:"도구를 골라 봐", toolsAria:"도구",
     range:"단단함 {a}~{b}", wear:"도구의 힘", scratch:"흠집",
     wearHint:"힘이 줄면 고른 도구를 한 번 더 눌러서 새것으로 바꿔 봐.",
-    pick:"돌의 단단함에 맞는 도구를 골라 봐.", weak:"너무 약해! 더 강한 도구로 바꿔 봐 →",
-    strong:"너무 강해! 흠집이 나. 약한 도구로 바꿔 봐 ←", good:"딱 맞는 도구야! 그대로 닦아 봐.",
+    pick:"돌의 단단함에 맞는 도구를 골라 봐.", weak:"천천히 닦을 수 있어. 강한 도구를 사면 더 빨라져.",
+    strong:"강한 도구로도 닦을 수 있어. 딱 맞는 도구가 가장 빨라.", good:"딱 맞는 도구야! 그대로 닦아 봐.",
     worn:"도구가 낡았어! 한 번 더 눌러서 새것으로 바꿔 봐.", refreshed:"도구가 새것이 됐어!",
-    cracked:"흠집이 나서 조금 되돌아갔어!", collected:"컬렉션에 들어갔어!",
+    cracked:"조금 흠집이 났지만 괜찮아. 아주 조금만 되돌아갔어.", collected:"컬렉션에 들어갔어!",
     noTool:"도구: 아직 안 골랐어", selected:"{name}를 골랐어.",
-    count:"{n} / 10 모았어",
+    count:"{n} / 10 모았어", coin:"코인", buyFor:"🪙{n}에 사기", owned:"가지고 있어",
+    buyHint:"{name}를 🪙{n}에 사면 더 빨리 닦을 수 있어.", needMore:"🪙{n}가 더 필요해. 돌을 닦으면 코인을 받아.",
+    bought:"{name}를 샀어!", reward:"🪙+{n} 받았어!",
     collectionNote:"다 닦은 돌은 여기에 모여. 모은 돌을 누르면 다시 닦을 수 있어.",
-    how:"먼저 돌의 단단함에 맞는 도구를 골라 봐. 도구 버튼에 적힌 단단함 숫자를 봐. 고른 뒤에는 돌을 누른 채 크게 좌우로 문질러 봐. 도구가 낡으면 한 번 더 눌러서 새것으로 바꿔 봐.",
-    howDiamond:"다이아몬드는 가장 단단해. 단단함 9~10인 도구로만 닦을 수 있어. 크게, 많이 문질러 봐!" },
+    how:"천은 처음부터 쓸 수 있어. 다른 도구는 돌을 닦아서 받는 코인으로 사면 돼. 도구 버튼을 누르면 살 수 있어. 딱 맞는 도구가 가장 빠르지만, 다른 도구로도 천천히 닦을 수 있어. 다이아몬드만 다이아몬드 가루가 필요해.",
+    howDiamond:"다이아몬드는 가장 단단해서 다이아몬드 가루를 산 뒤에야 닦을 수 있어. 다른 도구는 다른 돌에 써 봐. 가루를 고르고 크게 문질러 봐!",
+    needDiamondBuy:"다이아몬드는 다이아몬드 가루로만 닦을 수 있어. 🪙{n}에 가루를 사 봐!", needDiamondPick:"다이아몬드 가루를 골라 봐. 다른 도구로는 닦을 수 없어." },
   es:{ tools:["Paño suave","Lija","Lija al agua","Polvo de pulir","Polvo de diamante"],
     hint:"¡Elige una herramienta y frota en grande!", toolTitle:"Elige una herramienta", toolsAria:"Herramientas",
     range:"Dureza {a}–{b}", wear:"Energía de la herramienta", scratch:"Arañazos",
     wearHint:"Cuando baje la energía, toca otra vez la herramienta elegida para renovarla.",
-    pick:"Elige una herramienta que vaya con la dureza de la piedra.", weak:"¡Demasiado débil! Cambia a una herramienta más fuerte →",
-    strong:"¡Demasiado fuerte! La va a arañar. Cambia a una más débil ←", good:"¡Es la herramienta perfecta! Sigue puliendo.",
+    pick:"Elige una herramienta que vaya con la dureza de la piedra.", weak:"Pule despacio. Compra una herramienta más fuerte para ir más rápido.",
+    strong:"Una herramienta más fuerte también sirve. La que encaja es la más rápida.", good:"¡Es la herramienta perfecta! Sigue puliendo.",
     worn:"¡La herramienta está gastada! Tócala otra vez para renovarla.", refreshed:"¡La herramienta está como nueva!",
-    cracked:"¡Se arañó y retrocedió un poco!", collected:"¡Entró en tu colección!",
+    cracked:"Un arañazo pequeño, pero no pasa nada: retrocedió solo un poquito.", collected:"¡Entró en tu colección!",
     noTool:"Herramienta: ninguna todavía", selected:"Elegiste: {name}.",
-    count:"{n} / 10 en tu colección",
+    count:"{n} / 10 en tu colección", coin:"monedas", buyFor:"Comprar 🪙{n}", owned:"Ya la tienes",
+    buyHint:"Compra {name} por 🪙{n} para pulir más rápido.", needMore:"Te faltan 🪙{n}. Pule piedras para ganar monedas.",
+    bought:"¡Compraste {name}!", reward:"¡Ganaste 🪙+{n}!",
     collectionNote:"Las piedras pulidas se juntan aquí. Toca una piedra de la colección para pulirla otra vez.",
-    how:"Primero elige una herramienta que vaya con la dureza de la piedra. Mira los números de dureza en los botones. Después pulsa y frota en grande, de izquierda a derecha. Cuando la herramienta se gaste, tócala otra vez para renovarla.",
-    howDiamond:"El diamante es lo más duro de todo. Solo una herramienta de dureza 9–10 puede pulirlo. ¡Frota en grande y frota mucho!" },
+    how:"El paño es tuyo desde el principio. Compra las demás herramientas con las monedas que ganas puliendo piedras: toca un botón para comprar. La herramienta que encaja es la más rápida, pero las demás también pulen despacio. Solo el diamante necesita polvo de diamante.",
+    howDiamond:"El diamante es lo más duro de todo: solo se puede pulir después de comprar polvo de diamante. Usa las demás herramientas en las demás piedras. ¡Elige el polvo y frota en grande!",
+    needDiamondBuy:"Solo el polvo de diamante puede pulir un diamante. ¡Cómpralo por 🪙{n}!", needDiamondPick:"Elige el polvo de diamante: las demás herramientas no pueden pulirlo." },
   fr:{ tools:["Chiffon doux","Papier de verre","Papier à l'eau","Poudre à polir","Poudre de diamant"],
     hint:"Choisis un outil, puis frotte en grand !", toolTitle:"Choisis un outil", toolsAria:"Outils",
     range:"Dureté {a}–{b}", wear:"Énergie de l'outil", scratch:"Rayures",
     wearHint:"Quand l'énergie baisse, touche encore l'outil choisi pour le renouveler.",
-    pick:"Choisis un outil qui va avec la dureté de la pierre.", weak:"Trop faible ! Prends un outil plus fort →",
-    strong:"Trop fort ! Il va la rayer. Prends un outil plus faible ←", good:"C'est l'outil parfait ! Continue à polir.",
+    pick:"Choisis un outil qui va avec la dureté de la pierre.", weak:"Il polit lentement. Achète un outil plus fort pour aller plus vite.",
+    strong:"Un outil plus fort marche aussi. L'outil adapté est le plus rapide.", good:"C'est l'outil parfait ! Continue à polir.",
     worn:"L'outil est usé ! Touche-le encore pour le renouveler.", refreshed:"L'outil est comme neuf !",
-    cracked:"Elle a été rayée et a un peu reculé !", collected:"Elle est entrée dans ta collection !",
+    cracked:"Une petite rayure, mais ce n'est pas grave : elle a reculé juste un tout petit peu.", collected:"Elle est entrée dans ta collection !",
     noTool:"Outil : aucun pour l'instant", selected:"Tu as choisi : {name}.",
-    count:"{n} / 10 dans ta collection",
+    count:"{n} / 10 dans ta collection", coin:"pièces", buyFor:"Acheter 🪙{n}", owned:"Tu l'as déjà",
+    buyHint:"Achète {name} pour 🪙{n} pour polir plus vite.", needMore:"Il te manque 🪙{n}. Polis des pierres pour gagner des pièces.",
+    bought:"Tu as acheté {name} !", reward:"Tu as gagné 🪙+{n} !",
     collectionNote:"Les pierres polies se rassemblent ici. Touche une pierre de la collection pour la polir encore.",
-    how:"D'abord, choisis un outil qui va avec la dureté de la pierre. Regarde les numéros de dureté sur les boutons. Ensuite, appuie et frotte en grand, de gauche à droite. Quand l'outil est usé, touche-le encore pour le renouveler.",
-    howDiamond:"Le diamant est le plus dur de tous. Seul un outil de dureté 9–10 peut le polir. Frotte en grand, et frotte beaucoup !" },
+    how:"Le chiffon est à toi dès le début. Achète les autres outils avec les pièces gagnées en polissant des pierres : touche un bouton pour acheter. L'outil adapté est le plus rapide, mais les autres polissent lentement aussi. Seul le diamant a besoin de poudre de diamant.",
+    howDiamond:"Le diamant est le plus dur de tous : on ne peut le polir qu'après avoir acheté de la poudre de diamant. Utilise les autres outils sur les autres pierres. Choisis la poudre et frotte en grand !",
+    needDiamondBuy:"Seule la poudre de diamant peut polir un diamant. Achète-la pour 🪙{n} !", needDiamondPick:"Choisis la poudre de diamant : les autres outils ne peuvent pas le polir." },
   pt:{ tools:["Pano macio","Lixa","Lixa d'água","Pó de polir","Pó de diamante"],
     hint:"Escolha uma ferramenta e esfregue em grande!", toolTitle:"Escolha uma ferramenta", toolsAria:"Ferramentas",
     range:"Dureza {a}–{b}", wear:"Energia da ferramenta", scratch:"Arranhões",
     wearHint:"Quando a energia baixar, toque de novo na ferramenta escolhida para renovar.",
-    pick:"Escolha uma ferramenta que combine com a dureza da pedra.", weak:"Fraca demais! Troque por uma ferramenta mais forte →",
-    strong:"Forte demais! Vai arranhar. Troque por uma mais fraca ←", good:"É a ferramenta perfeita! Continue polindo.",
+    pick:"Escolha uma ferramenta que combine com a dureza da pedra.", weak:"Pule devagar. Compre uma ferramenta mais forte para ir mais rápido.",
+    strong:"Uma ferramenta mais forte também serve. A certa é a mais rápida.", good:"É a ferramenta perfeita! Continue polindo.",
     worn:"A ferramenta gastou! Toque nela de novo para renovar.", refreshed:"A ferramenta ficou nova de novo!",
-    cracked:"Arranhou e voltou um pouquinho!", collected:"Entrou na sua coleção!",
+    cracked:"Um arranhãozinho, mas tudo bem: voltou só um pouquinho.", collected:"Entrou na sua coleção!",
     noTool:"Ferramenta: nenhuma ainda", selected:"Você escolheu: {name}.",
-    count:"{n} / 10 na sua coleção",
+    count:"{n} / 10 na sua coleção", coin:"moedas", buyFor:"Comprar 🪙{n}", owned:"Você já tem",
+    buyHint:"Compre {name} por 🪙{n} para polir mais rápido.", needMore:"Faltam 🪙{n}. Esfregue pedras para ganhar moedas.",
+    bought:"Você comprou {name}!", reward:"Você ganhou 🪙+{n}!",
     collectionNote:"As pedras polidas se juntam aqui. Toque numa pedra da coleção para polir de novo.",
-    how:"Primeiro escolha uma ferramenta que combine com a dureza da pedra. Olhe os números de dureza nos botões. Depois aperte e esfregue em grande, para a esquerda e para a direita. Quando a ferramenta gastar, toque nela de novo para renovar.",
-    howDiamond:"O diamante é o mais duro de todos. Só uma ferramenta de dureza 9–10 consegue polir. Esfregue em grande, e esfregue bastante!" }
+    how:"O pano é seu desde o começo. Compre as outras ferramentas com as moedas que você ganha polindo pedras: toque num botão para comprar. A ferramenta certa é a mais rápida, mas as outras também servem para polir devagar. Só o diamante precisa de pó de diamante.",
+    howDiamond:"O diamante é o mais duro de todos: só dá para polir depois de comprar pó de diamante. Use as outras ferramentas nas outras pedras. Escolha o pó e esfregue em grande!",
+    needDiamondBuy:"Só o pó de diamante consegue polir um diamante. Compre por 🪙{n}!", needDiamondPick:"Escolha o pó de diamante: as outras ferramentas não conseguem polir." }
 };
 function tm(key, params){
   var dict = UI_TEXT[curLang] || UI_TEXT.ja;
@@ -855,7 +891,7 @@ function initialLang(){
 }
 
 /* required rubbing distance (px) grows with hardness */
-function requiredFor(h){ return Math.round(1350 * Math.pow(1.40, h - 1)); }
+function requiredFor(h){ return Math.round(1000 * Math.pow(1.15, h - 1)); }
 
 /* ================= shape geometry ================= */
 function polyPoints(shape){
@@ -949,7 +985,8 @@ var state = {
   heat: 0, startedAt: null, elapsed: 0, timerId: null,
   discAngle: 0, sound: true, finished: false, milestoneStep: -1,
   tool: null, wear: 1, scratch: 0, wornWarned: false,
-  strokeKey: "", strokeRun: 0
+  coins: 0, owned: [true, false, false, false, false],
+  strokeKey: "", strokeRun: 0, gateWarnAt: 0
 };
 
 var $ = function(id){ return document.getElementById(id); };
@@ -1089,7 +1126,7 @@ function fmtTime(sec){
   return sec.toFixed(1).replace(".", t("decimal")) + t("secSuffix");
 }
 function starsFor(idx, sec){
-  var par = requiredFor(STAGES[idx].hardness) / 950; /* seconds at a brisk rub */
+  var par = requiredFor(STAGES[idx].hardness) / 600; /* seconds at a brisk rub */
   if(sec <= par) return 3;
   if(sec <= par * 1.9) return 2;
   return 1;
@@ -1155,7 +1192,11 @@ function loadStage(i){
   buildSlots();
   buildTools();
   updateToolUI();
-  setToolMsg(tm("pick"), "");
+  if(i === 9) setToolMsg(diamondGateMsg(), "");
+  else if(!state.owned[correctTool()])
+    setToolMsg(tm("buyHint", { name: toolName(correctTool()), n: TOOL_PRICES[correctTool()] }), "");
+  else
+    setToolMsg(tm("pick"), "");
   render();
 }
 
@@ -1163,8 +1204,13 @@ function loadStage(i){
 /* ================= tools ================= */
 function setToolMsg(text, kind){
   var el = $("toolMsg");
-  el.textContent = text;
-  el.className = "toolmsg" + (kind ? " " + kind : "");
+  if(el.textContent !== text) el.textContent = text;
+  var cls = "toolmsg" + (kind ? " " + kind : "");
+  if(el.className !== cls) el.className = cls;
+}
+function diamondGateMsg(){
+  return state.owned[4] ? tm("needDiamondPick")
+    : tm("needDiamondBuy", { n: TOOL_PRICES[4] });
 }
 function buildTools(){
   var html = "";
@@ -1172,12 +1218,16 @@ function buildTools(){
     var pips = "";
     for(var k = 0; k < 5; k++)
       pips += k <= i ? "●" : '<span class="off">●</span>';
-    html += '<button type="button" class="toolbtn" data-tool="' + i + '" aria-pressed="false" aria-label="' +
-      toolName(i) + " " + tm("range", { a: TOOL_RANGES[i][0], b: TOOL_RANGES[i][1] }) + '">' +
+    var owned = state.owned[i];
+    html += '<button type="button" class="toolbtn' + (owned ? "" : " locked") + '" data-tool="' + i + '" aria-pressed="false" aria-label="' +
+      toolName(i) + " " + tm("range", { a: TOOL_RANGES[i][0], b: TOOL_RANGES[i][1] }) +
+      (owned ? "" : " " + tm("buyFor", { n: TOOL_PRICES[i] })) + '">' +
       TOOL_ICONS[i] +
       '<span class="tname">' + toolName(i) + '</span>' +
       '<span class="trange">' + tm("range", { a: TOOL_RANGES[i][0], b: TOOL_RANGES[i][1] }) + '</span>' +
-      '<span class="pips" aria-hidden="true">' + pips + '</span></button>';
+      '<span class="pips" aria-hidden="true">' + pips + '</span>' +
+      '<span class="price' + (owned ? " owned" : "") + '">' +
+      (owned ? tm("owned") : tm("buyFor", { n: TOOL_PRICES[i] })) + '</span></button>';
   }
   $("tools").innerHTML = html;
   Array.prototype.forEach.call($("tools").querySelectorAll(".toolbtn"), function(btn){
@@ -1197,18 +1247,49 @@ function updateToolUI(){
     ? '<svg viewBox="0 0 64 64" aria-hidden="true"><text x="32" y="45" text-anchor="middle" font-size="38" font-weight="900" fill="#ffffff">?</text></svg>'
     : TOOL_ICONS[state.tool];
 }
+function updateCoins(popIt){
+  $("coinVal").textContent = state.coins;
+  if(popIt){
+    var pill = $("coinPill");
+    pill.classList.remove("pop"); void pill.offsetWidth; pill.classList.add("pop");
+  }
+}
 function selectTool(i){
   if(state.finished) return;
   ensureAudio();
+  if(!state.owned[i]){
+    var price = TOOL_PRICES[i];
+    if(state.coins < price){
+      setToolMsg(tm("needMore", { n: price - state.coins }), "bad");
+      var tray = $("tools");
+      tray.classList.remove("shake"); void tray.offsetWidth; tray.classList.add("shake");
+      return;
+    }
+    state.coins -= price;
+    state.owned[i] = true;
+    state.tool = i; state.wear = 1; state.wornWarned = false;
+    updateCoins(false);
+    buildTools();
+    updateStageTexts();
+    if(state.idx === 9 && i !== 4) setToolMsg(diamondGateMsg(), "bad");
+    else setToolMsg(tm("bought", { name: toolName(i) }), "good");
+    chime(false);
+    render();
+    return;
+  }
   var refresh = state.tool === i && state.wear < 0.99;
   state.tool = i; state.wear = 1; state.wornWarned = false;
   updateToolUI();
   updateStageTexts();
-  setToolMsg(refresh ? tm("refreshed") : tm("selected", { name: toolName(i) }), refresh ? "good" : "");
+  if(state.idx === 9 && i !== 4) setToolMsg(diamondGateMsg(), "bad");
+  else setToolMsg(refresh ? tm("refreshed") : tm("selected", { name: toolName(i) }), refresh ? "good" : "");
   render();
 }
 function setDefaultToolMsg(){
   if(state.finished) setToolMsg(tm("collected"), "good");
+  else if(state.idx === 9 && state.tool !== 4) setToolMsg(diamondGateMsg(), "");
+  else if(state.tool === null && !state.owned[correctTool()])
+    setToolMsg(tm("buyHint", { name: toolName(correctTool()), n: TOOL_PRICES[correctTool()] }), "");
   else if(state.tool === null) setToolMsg(tm("pick"), "");
   else setToolMsg(tm("selected", { name: toolName(state.tool) }), "");
 }
@@ -1228,6 +1309,17 @@ function crackSound(){
 /* ================= polishing ================= */
 function addPolish(distancePx){
   if(state.finished || distancePx <= 0) return;
+  /* diamond is the hardest of all: no diamond powder, no polishing */
+  if(state.idx === 9 && state.tool !== 4){
+    setToolMsg(diamondGateMsg(), "bad");
+    var nowMs = Date.now();
+    if(nowMs - state.gateWarnAt > 1400){
+      state.gateWarnAt = nowMs;
+      var tray0 = $("tools");
+      tray0.classList.remove("shake"); void tray0.offsetWidth; tray0.classList.add("shake");
+    }
+    return;
+  }
   if(state.tool === null){
     setToolMsg(tm("pick"), "bad");
     var tray = $("tools");
@@ -1240,15 +1332,15 @@ function addPolish(distancePx){
   var diff = state.tool - correctTool();
   var eff;
   if(diff < 0){
-    eff = 0.07; /* too weak: barely polishes */
-    setToolMsg(tm("weak"), "bad");
+    eff = diff === -1 ? 0.55 : 0.32; /* weaker tools still polish, just slowly */
+    setToolMsg(tm("weak"), "");
   } else if(diff > 0){
-    eff = 0.22; /* too strong: scratches build up */
-    setToolMsg(tm("strong"), "bad");
-    state.scratch += distancePx * diff / 650;
+    eff = diff === 1 ? 0.9 : 0.75; /* stronger tools work too, almost as well */
+    setToolMsg(tm("strong"), "");
+    if(diff >= 2) state.scratch += distancePx * (diff - 1) / 5200; /* scratches stay rare */
     if(state.scratch >= 1){
       state.scratch = 0;
-      state.progress = Math.max(0, state.progress - 0.06);
+      state.progress = Math.max(0, state.progress - 0.01);
       setToolMsg(tm("cracked"), "bad");
       stoneEl.classList.remove("shake"); void stoneEl.offsetWidth;
       stoneEl.classList.add("shake");
@@ -1259,9 +1351,9 @@ function addPolish(distancePx){
     if(!state.wornWarned) setToolMsg(tm("good"), "good");
   }
   /* the tool wears out as you rub; tap it again to renew it */
-  state.wear = Math.max(0, state.wear - distancePx / (required * 0.55));
-  var wearFactor = state.wear > 0.25 ? 1 : state.wear > 0 ? 0.45 : 0.12;
-  if(state.wear <= 0.25 && !state.wornWarned && diff === 0){
+  state.wear = Math.max(0, state.wear - distancePx / (required * 2.8));
+  var wearFactor = state.wear > 0.15 ? 1 : state.wear > 0 ? 0.85 : 0.65;
+  if(state.wear <= 0.15 && !state.wornWarned && diff === 0){
     state.wornWarned = true;
     setToolMsg(tm("worn"), "bad");
   }
@@ -1285,6 +1377,9 @@ function completeStage(){
   state.done[state.idx] = true;
   if(firstTime || !state.times[state.idx] || sec < state.times[state.idx])
     state.times[state.idx] = sec;
+  var reward = firstTime ? 30 + s.hardness * 10 : 10 + s.hardness * 2;
+  state.coins += reward;
+  updateCoins(true);
   renderStars(starsFor(state.idx, sec));
   updateStageTexts();
   var next = $("nextBtn");
@@ -1293,7 +1388,7 @@ function completeStage(){
   state.scratch = 0;
   buildSlots();
   updateToolUI();
-  setToolMsg(tm("collected"), "good");
+  setToolMsg(tm("collected") + " " + tm("reward", { n: reward }), "good");
   render();
   if(firstTime) flyToCollection();
   chime(state.idx === 9);
@@ -1410,13 +1505,13 @@ pad.addEventListener("pointermove", function(e){
   /* full credit on the stone, less out on the rim */
   var cx = p.w / 2, cy = p.h / 2;
   var fromCenter = Math.sqrt((p.x-cx)*(p.x-cx) + (p.y-cy)*(p.y-cy));
-  var factor = fromCenter < p.w * 0.38 ? 1 : 0.3;
+  var factor = fromCenter < p.w * 0.38 ? 1 : 0.6;
   /* big strokes polish well; tiny wiggles barely count */
   var key = Math.abs(dx) >= Math.abs(dy)
     ? "x" + (dx >= 0 ? "+" : "-") : "y" + (dy >= 0 ? "+" : "-");
   if(key === state.strokeKey) state.strokeRun += dist;
   else { state.strokeKey = key; state.strokeRun = dist; }
-  var strokeFactor = 0.3 + 0.7 * Math.min(1, state.strokeRun / 140);
+  var strokeFactor = 0.6 + 0.4 * Math.min(1, state.strokeRun / 140);
   /* heat from speed */
   var speed = dist / dt; /* px per ms */
   state.heat = Math.min(1, state.heat + speed * 0.10);
@@ -1476,8 +1571,13 @@ $("collectionBadge").addEventListener("click", function(){
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   $("collectionCard").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 });
-$("restartBtn").addEventListener("click", function(){
+function resetProgress(){
   state.done = {}; state.times = {};
+  state.coins = 0; state.owned = [true, false, false, false, false];
+  updateCoins(false);
+}
+$("restartBtn").addEventListener("click", function(){
+  resetProgress();
   $("overlay").classList.remove("show");
   loadStage(0);
 });
@@ -1505,7 +1605,7 @@ function showFinale(){
   confettiRain();
 }
 $("againBtn").addEventListener("click", function(){
-  state.done = {}; state.times = {};
+  resetProgress();
   $("overlay").classList.remove("show");
   loadStage(0);
 });
@@ -1546,6 +1646,8 @@ function applyLang(lang, remember){
   $("hardnessLabel").innerHTML = t("hardnessLabel");
   $("timeLabel").textContent = t("timeLabel");
   $("starsLabel").textContent = t("starsLabel");
+  $("coinLabel").textContent = tm("coin");
+  updateCoins(false);
   $("collectionTitle").textContent = t("collectionTitle");
   $("collectionNote").textContent = tm("collectionNote");
   $("finaleTitle").textContent = t("finaleTitle");
