@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="子どもが作った無料ゲームが8つあそべるゲームホーム。桜島の灰をよけるゲーム、鉱山掘り、森の狩り、スナイパー、日本刀、バトルゲーム、ブロック戦国バトル、超リアル鉱山掘り。" />
+    <meta name="description" content="子どもが作った無料ゲームが10こあそべるゲームホーム。桜島の灰をよけるゲーム、鉱山掘り、森の狩り、スナイパー、日本刀、バトルゲーム、ブロック戦国バトル、超リアル鉱山掘り、海賊船を倒すゲーム、鉱物を磨くゲーム。" />
     <link rel="icon" href="data:," />
     <title>ゲームホーム</title>
     <style>
@@ -31,6 +31,10 @@
         --sengoku-dark: #9a6708;
         --realmine: #6d4fa1;
         --realmine-dark: #573f85;
+        --pirate: #3d348b;
+        --pirate-dark: #2f2870;
+        --polish: #c2438f;
+        --polish-dark: #a13477;
         --notice: #2b3a6b;
         --notice-dark: #1d2950;
         --shadow: rgba(29, 43, 31, 0.16);
@@ -59,6 +63,10 @@
           --sengoku-dark: #c08f2e;
           --realmine: #9a7fd1;
           --realmine-dark: #8668bd;
+          --pirate: #7d74d8;
+          --pirate-dark: #655cc4;
+          --polish: #e06bab;
+          --polish-dark: #cd5297;
           --notice: #4a5f9e;
           --notice-dark: #3a4d86;
           --shadow: rgba(0, 0, 0, 0.45);
@@ -223,6 +231,10 @@
       .game-card:hover .play-sengoku, .game-card:focus-visible .play-sengoku { background: var(--sengoku-dark); }
       .play-realmine { background: var(--realmine); }
       .game-card:hover .play-realmine, .game-card:focus-visible .play-realmine { background: var(--realmine-dark); }
+      .play-pirate { background: var(--pirate); }
+      .game-card:hover .play-pirate, .game-card:focus-visible .play-pirate { background: var(--pirate-dark); }
+      .play-polish { background: var(--polish); }
+      .game-card:hover .play-polish, .game-card:focus-visible .play-polish { background: var(--polish-dark); }
       .play-btn .arrow { font-size: 20px; line-height: 1; }
       .play-count {
         align-self: flex-start;
@@ -278,7 +290,7 @@
       </nav>
       <p class="lang-hint" id="lang-hint">言葉を1回えらぶと、全部のゲームがその言葉で開くよ。</p>
       <h1>ゲームホーム</h1>
-      <p class="lead">あそびたいゲームを えらんでね。<br />8つのゲームが ここに そろっているよ。</p>
+      <p class="lead">あそびたいゲームを えらんでね。<br />10このゲームが ここに そろっているよ。</p>
 
       <div class="cards">
         <a class="game-card" href="https://youeven.github.io/games/hai-yokeru.html" target="_blank" rel="noopener">
@@ -699,6 +711,100 @@
             <span class="play-btn play-realmine">あそぶ <span class="arrow">▶</span></span>
           </div>
         </a>
+
+        <a class="game-card" href="https://youeven.github.io/games/kaizokusen.html" target="_blank" rel="noopener">
+          <svg class="art" viewBox="0 0 400 210" role="img" aria-label="海賊船と島の大砲の絵">
+            <rect width="400" height="210" fill="#bfe3f7"/>
+            <circle cx="52" cy="36" r="20" fill="#ffd94d"/>
+            <ellipse cx="316" cy="28" rx="38" ry="11" fill="#ffffff" opacity="0.85"/>
+            <!-- 海 -->
+            <rect y="160" width="400" height="50" fill="#3d9bd6"/>
+            <g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.7">
+              <path d="M20 184 q10 -7 20 0 q10 7 20 0"/>
+              <path d="M300 196 q10 -7 20 0 q10 7 20 0"/>
+              <path d="M150 198 q10 -7 20 0 q10 7 20 0"/>
+            </g>
+            <!-- 島と大砲 -->
+            <path d="M0 210 L0 168 Q60 138 128 162 L148 210 Z" fill="#e8cf8f"/>
+            <path d="M0 176 Q58 146 124 166 L128 176 Q60 156 0 186 Z" fill="#6aa84f"/>
+            <g>
+              <circle cx="66" cy="158" r="11" fill="#5a4632"/>
+              <circle cx="92" cy="158" r="11" fill="#5a4632"/>
+              <g transform="rotate(-24 80 146)">
+                <rect x="52" y="136" width="58" height="17" rx="8" fill="#2b3a4a"/>
+                <rect x="100" y="133" width="13" height="23" rx="5" fill="#46586a"/>
+              </g>
+            </g>
+            <!-- ねらいの点線と砲弾 -->
+            <path d="M118 118 Q190 62 262 104" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 12"/>
+            <circle cx="196" cy="84" r="9" fill="#2b2b2b"/>
+            <circle cx="193" cy="81" r="3" fill="#5a5a5a"/>
+            <!-- 海賊船 -->
+            <g>
+              <path d="M252 158 L356 158 L338 186 L272 186 Z" fill="#8a5a2b"/>
+              <rect x="252" y="150" width="104" height="10" rx="4" fill="#6b421e"/>
+              <rect x="300" y="66" width="7" height="88" fill="#6b421e"/>
+              <path d="M307 72 L348 96 L307 120 Z" fill="#ffffff"/>
+              <path d="M300 84 L268 104 L300 124 Z" fill="#f2efe8"/>
+              <!-- 海賊旗 -->
+              <rect x="307" y="40" width="38" height="24" rx="3" fill="#2b2b2b"/>
+              <circle cx="326" cy="50" r="6" fill="#ffffff"/>
+              <circle cx="323.5" cy="49" r="1.6" fill="#2b2b2b"/>
+              <circle cx="328.5" cy="49" r="1.6" fill="#2b2b2b"/>
+              <path d="M318 60 L334 56 M318 56 L334 60" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <div class="card-body">
+            <h2 class="game-name">海賊船を倒すゲーム</h2>
+            <p class="game-desc">島の大砲で 海賊船を やっつけよう。指で ドラッグして ねらって、はなすと 発射！ 海賊船が 島に 着く前に 全部 たおそう。</p>
+            <span class="play-btn play-pirate">あそぶ <span class="arrow">▶</span></span>
+          </div>
+        </a>
+
+        <a class="game-card" href="https://youeven.github.io/games/koubutsu-migaki.html" target="_blank" rel="noopener">
+          <svg class="art" viewBox="0 0 400 210" role="img" aria-label="ピカピカの青いダイヤモンドと鉱物の絵">
+            <rect width="400" height="210" fill="#fdeef6"/>
+            <circle cx="52" cy="36" r="20" fill="#ffd94d"/>
+            <ellipse cx="316" cy="28" rx="38" ry="11" fill="#ffffff" opacity="0.85"/>
+            <!-- ざらざらの石 -->
+            <path d="M52 178 L66 128 L104 106 L140 128 L146 178 Z" fill="#9a8f85"/>
+            <path d="M66 128 L104 106 L110 178 L74 178 Z" fill="#ada196" opacity="0.7"/>
+            <g fill="#7d7268">
+              <circle cx="92" cy="140" r="4"/>
+              <circle cx="120" cy="156" r="3.4"/>
+              <circle cx="82" cy="164" r="3"/>
+            </g>
+            <!-- 磨く布 -->
+            <path d="M96 92 q26 -16 44 2 q-8 22 -30 20 q-20 -2 -14 -22 Z" fill="#7ec8e3"/>
+            <!-- 青いダイヤモンド -->
+            <g>
+              <path d="M238 62 L322 62 L348 104 L280 178 L212 104 Z" fill="#7ee0ff"/>
+              <path d="M238 62 L280 104 L212 104 Z" fill="#b5efff"/>
+              <path d="M322 62 L348 104 L280 104 Z" fill="#4fc3e8"/>
+              <path d="M238 62 L322 62 L280 104 Z" fill="#dff7ff"/>
+              <path d="M212 104 L280 104 L280 178 Z" fill="#5cc8ee"/>
+              <path d="M348 104 L280 104 L280 178 Z" fill="#2fa8d8"/>
+            </g>
+            <!-- 小さい鉱物 -->
+            <g>
+              <path d="M168 178 L182 150 L196 178 Z" fill="#c9a7ff"/>
+              <path d="M182 150 L196 178 L182 178 Z" fill="#a87fe0"/>
+              <rect x="336" y="160" width="17" height="17" rx="3" transform="rotate(20 344 168)" fill="#ffd94d"/>
+            </g>
+            <!-- キラキラ -->
+            <g fill="#ffb703">
+              <path d="M216 44 l4 11 l11 4 l-11 4 l-4 11 l-4 -11 l-11 -4 l11 -4 Z"/>
+              <path d="M344 118 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 Z"/>
+              <path d="M262 30 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 Z"/>
+            </g>
+            <rect y="192" width="400" height="18" fill="#e8b7d4"/>
+          </svg>
+          <div class="card-body">
+            <h2 class="game-name">鉱物を磨くゲーム</h2>
+            <p class="game-desc">ざらざらの石を 押しながら こすって、ピカピカに 磨こう。一番やわらかい 滑石から 一番かたい 青いダイヤモンドまで、モース硬度の 順に 10個の鉱物が 出てくるよ。かたい石ほど たくさん こする必要があるよ。</p>
+            <span class="play-btn play-polish">あそぶ <span class="arrow">▶</span></span>
+          </div>
+        </a>
       </div>
     </main>
     <script>
@@ -709,7 +815,7 @@
             langLabel: "言語",
             hint: "言葉を1回えらぶと、全部のゲームがその言葉で開くよ。",
             title: "ゲームホーム",
-            lead: ["あそびたいゲームを えらんでね。", "8つのゲームが ここに そろっているよ。"],
+            lead: ["あそびたいゲームを えらんでね。", "10このゲームが ここに そろっているよ。"],
             play: "あそぶ",
             count: "あそんだ回数：{n}回",
             names: [
@@ -720,7 +826,9 @@
               "日本刀ゲーム",
               "バトルゲーム",
               "ブロック戦国バトル",
-              "超リアル鉱山掘りゲーム"
+              "超リアル鉱山掘りゲーム",
+              "海賊船を倒すゲーム",
+              "鉱物を磨くゲーム"
             ],
             descs: [
               "桜島から 灰が どんどん ふってくるよ。左右に うごいて よけながら、長く 生きのころう。だんだん 速くなるから むずかしいよ。チャンピオン記録は 2010点！",
@@ -730,7 +838,9 @@
               "飛んでくる 竹や わら、巻物、すいかを なぞって 斬ろう。真っ二つに なると 気持ちいいよ。でも 黒い鉄球は 斬っちゃダメ。ハートが 減っちゃうよ。60秒で どれだけ 斬れるかな。",
               "ロボットの敵を タップして 剣で 攻撃しよう。敵にも HPが あって、攻撃も してくるよ。ハートは 5つ。全部 なくなる前に 敵を たおそう。",
               "はじめは 素手で 何も 持っていないよ。木を 掘って 素材を 集めて、木の剣、石の剣、鉄の剣、ダイヤの剣の 順に 剣を 作って 強くなろう。右から 来る 足軽や 侍、大将から お城を 守って、大将を たおせば 勝ちだよ。",
-              "山の鉱山に 入って、つるはしで 掘って どんどん 地下の 奥へ 進もう。深くなるほど 岩は かたくなって、金が たくさん 出てくるよ。掘った鉱物は、地上の 市場まで 自分で 持って行って 売ろう。100mの 底には 巨大な ダイヤモンドが ねむっているよ。"
+              "山の鉱山に 入って、つるはしで 掘って どんどん 地下の 奥へ 進もう。深くなるほど 岩は かたくなって、金が たくさん 出てくるよ。掘った鉱物は、地上の 市場まで 自分で 持って行って 売ろう。100mの 底には 巨大な ダイヤモンドが ねむっているよ。",
+              "島の大砲で 海賊船を やっつけよう。指で ドラッグして ねらって、はなすと 発射！ 海賊船が 島に 着く前に 全部 たおそう。",
+              "ざらざらの石を 押しながら こすって、ピカピカに 磨こう。一番やわらかい 滑石から 一番かたい 青いダイヤモンドまで、モース硬度の 順に 10個の鉱物が 出てくるよ。かたい石ほど たくさん こする必要があるよ。"
             ],
             aria: [
               "桜島と ふってくる灰の絵",
@@ -740,7 +850,9 @@
               "日本刀で竹とすいかを斬る絵",
               "剣でロボットと戦う絵",
               "ブロックのお城と木と侍の絵",
-              "雪のある大きな山と鉱山の入口と地下の金の絵"
+              "雪のある大きな山と鉱山の入口と地下の金の絵",
+              "海賊船と島の大砲の絵",
+              "ピカピカの青いダイヤモンドと鉱物の絵"
             ]
           },
           en: {
@@ -748,7 +860,7 @@
             langLabel: "Language",
             hint: "Pick a language once, and every game will open in that language.",
             title: "Game Home",
-            lead: ["Pick a game to play.", "There are 8 games here for you."],
+            lead: ["Pick a game to play.", "There are 10 games here for you."],
             play: "Play",
             count: "Times played: {n}",
             names: [
@@ -759,7 +871,9 @@
               "Katana Game",
               "Battle Game",
               "Block Sengoku Battle",
-              "Super Realistic Mine Digging"
+              "Super Realistic Mine Digging",
+              "Sink the Pirate Ships",
+              "Mineral Polishing Game"
             ],
             descs: [
               "Ash keeps falling from Sakurajima. Move left and right to dodge it and survive as long as you can. It gets faster and faster, so it's tricky. The champion record is 2010 points!",
@@ -769,7 +883,9 @@
               "Swipe to slice the bamboo, straw, scrolls and watermelons that come flying. Cutting them clean in half feels great. But don't slice the black iron balls — you'll lose a heart. How many can you slice in 60 seconds?",
               "Tap the robot enemy to attack it with your sword. The enemy has HP too, and it attacks back. You have 5 hearts. Beat the enemy before they all run out.",
               "You start with bare hands and nothing else. Dig trees to gather materials and make swords in order — wooden, stone, iron, then diamond — to get stronger. Protect your castle from the foot soldiers, samurai and general coming from the right. Beat the general to win.",
-              "Go into the mountain mine and dig with your pickaxe, deeper and deeper underground. The deeper you go, the harder the rock and the more gold you find. Carry the minerals you dig to the market on the surface yourself and sell them. A giant diamond sleeps at the bottom, 100 m down."
+              "Go into the mountain mine and dig with your pickaxe, deeper and deeper underground. The deeper you go, the harder the rock and the more gold you find. Carry the minerals you dig to the market on the surface yourself and sell them. A giant diamond sleeps at the bottom, 100 m down.",
+              "Blast the pirate ships with the island cannon. Drag to aim, then let go to fire! Sink every ship before it reaches the island.",
+              "Rub the rough stones to polish them until they shine. There are 10 minerals in Mohs hardness order, from the softest talc to the hardest blue diamond. The harder the stone, the more rubbing it needs."
             ],
             aria: [
               "Picture of Sakurajima and falling ash",
@@ -779,7 +895,9 @@
               "Picture of slicing bamboo and a watermelon with a katana",
               "Picture of fighting a robot with a sword",
               "Picture of a block castle, a tree and a samurai",
-              "Picture of a big snowy mountain, a mine entrance and gold underground"
+              "Picture of a big snowy mountain, a mine entrance and gold underground",
+              "Picture of a pirate ship and the island cannon",
+              "Picture of a shiny blue diamond and minerals"
             ]
           },
           zh: {
@@ -787,7 +905,7 @@
             langLabel: "语言",
             hint: "选一次语言，全部游戏都会用那种语言打开。",
             title: "游戏之家",
-            lead: ["选择你想玩的游戏吧。", "这里有8个游戏等你来玩。"],
+            lead: ["选择你想玩的游戏吧。", "这里有10个游戏等你来玩。"],
             play: "开始玩",
             count: "玩过次数：{n}次",
             names: [
@@ -798,7 +916,9 @@
               "日本刀游戏",
               "战斗游戏",
               "方块战国大作战",
-              "超真实挖矿游戏"
+              "超真实挖矿游戏",
+              "打倒海盗船游戏",
+              "打磨矿物游戏"
             ],
             descs: [
               "樱岛的火山灰不停地落下来。左右移动躲开它，活得越久越好。速度会越来越快，很有挑战。冠军纪录是2010分！",
@@ -808,7 +928,9 @@
               "滑动屏幕，斩飞过来的竹子、稻草、卷轴和西瓜。一下子劈成两半的感觉太棒了。但是不要斩黑色的铁球，会减少爱心。60秒里你能斩多少个呢？",
               "点击机器人敌人，用剑攻击它。敌人也有血量，还会反击。你有5颗爱心，要在爱心全部用完之前打倒敌人。",
               "一开始你两手空空，什么都没有。砍树收集材料，依次做出木剑、石剑、铁剑、钻石剑，变得越来越强。保护城堡，挡住从右边来的士兵、武士和大将。打倒大将就赢了。",
-              "进入山里的矿洞，用镐子挖掘，不断向地下深处前进。越深岩石越硬，金子也越多。把挖到的矿物自己带到地面的市场去卖吧。100米深的底部，沉睡着一颗巨大的钻石。"
+              "进入山里的矿洞，用镐子挖掘，不断向地下深处前进。越深岩石越硬，金子也越多。把挖到的矿物自己带到地面的市场去卖吧。100米深的底部，沉睡着一颗巨大的钻石。",
+              "用岛上的大炮打倒海盗船。拖动瞄准，松手就发射！要在海盗船到达小岛之前把它们全部打沉。",
+              "按住粗糙的石头来回摩擦，把它打磨得闪闪发亮。从最软的滑石到最硬的蓝钻石，按照莫氏硬度的顺序，一共有10种矿物。石头越硬，需要摩擦的次数越多。"
             ],
             aria: [
               "樱岛和落下的火山灰的图画",
@@ -818,7 +940,9 @@
               "用日本刀斩竹子和西瓜的图画",
               "用剑和机器人战斗的图画",
               "方块城堡、树和武士的图画",
-              "雪山、矿洞入口和地下金子的图画"
+              "雪山、矿洞入口和地下金子的图画",
+              "海盗船和小岛大炮的图画",
+              "闪亮的蓝钻石和矿物的图画"
             ]
           },
           ko: {
@@ -826,7 +950,7 @@
             langLabel: "언어",
             hint: "언어를 한 번 고르면 모든 게임이 그 언어로 열려.",
             title: "게임 홈",
-            lead: ["놀고 싶은 게임을 골라 봐.", "여기에 게임 8개가 모여 있어."],
+            lead: ["놀고 싶은 게임을 골라 봐.", "여기에 게임 10개가 모여 있어."],
             play: "놀기",
             count: "플레이 횟수: {n}회",
             names: [
@@ -837,7 +961,9 @@
               "일본도 게임",
               "배틀 게임",
               "블록 센고쿠 배틀",
-              "초리얼 광산 파기 게임"
+              "초리얼 광산 파기 게임",
+              "해적선 물리치기 게임",
+              "광물 닦기 게임"
             ],
             descs: [
               "사쿠라지마에서 재가 계속 떨어져. 좌우로 움직여 피하면서 오래 살아남아 봐. 점점 빨라져서 어려워. 챔피언 기록은 2010점이야!",
@@ -847,7 +973,9 @@
               "날아오는 대나무나 짚, 두루마리, 수박을 그어서 베어 봐. 딱 반으로 갈라지면 기분이 좋아. 하지만 검은 쇠공은 베면 안 돼. 하트가 줄어들어. 60초 동안 몇 개나 벨 수 있을까?",
               "로봇 적을 탭해서 검으로 공격해 봐. 적에게도 HP가 있고, 공격도 해 와. 하트는 5개야. 전부 없어지기 전에 적을 쓰러뜨려 봐.",
               "처음에는 맨손으로 아무것도 없어. 나무를 파서 재료를 모으고, 나무 검, 돌 검, 철 검, 다이아 검 순서로 검을 만들어 강해져 봐. 오른쪽에서 오는 병사나 사무라이, 대장으로부터 성을 지키고, 대장을 쓰러뜨리면 승리야.",
-              "산의 광산에 들어가 곡괭이로 파면서 점점 지하 깊숙이 나아가 봐. 깊어질수록 바위는 단단해지고 금이 많이 나와. 캔 광물은 지상의 시장까지 직접 가져가서 팔아 봐. 100m 바닥에는 거대한 다이아몬드가 잠들어 있어."
+              "산의 광산에 들어가 곡괭이로 파면서 점점 지하 깊숙이 나아가 봐. 깊어질수록 바위는 단단해지고 금이 많이 나와. 캔 광물은 지상의 시장까지 직접 가져가서 팔아 봐. 100m 바닥에는 거대한 다이아몬드가 잠들어 있어.",
+              "섬의 대포로 해적선을 물리쳐 봐. 드래그해서 겨냥하고, 놓으면 발사! 해적선이 섬에 닿기 전에 전부 가라앉혀 봐.",
+              "거친 돌을 누른 채 문질러서 반짝반짝하게 닦아 봐. 가장 무른 활석부터 가장 단단한 파란 다이아몬드까지, 모스 경도 순서로 광물 10개가 나와. 단단한 돌일수록 많이 문질러야 해."
             ],
             aria: [
               "사쿠라지마와 떨어지는 재 그림",
@@ -857,7 +985,9 @@
               "일본도로 대나무와 수박을 베는 그림",
               "검으로 로봇과 싸우는 그림",
               "블록 성과 나무와 사무라이 그림",
-              "눈 덮인 큰 산과 광산 입구와 지하 금 그림"
+              "눈 덮인 큰 산과 광산 입구와 지하 금 그림",
+              "해적선과 섬의 대포 그림",
+              "반짝이는 파란 다이아몬드와 광물 그림"
             ]
           },
           es: {
@@ -865,7 +995,7 @@
             langLabel: "Idioma",
             hint: "Elige un idioma una vez y todos los juegos se abrirán en ese idioma.",
             title: "Casa de juegos",
-            lead: ["Elige el juego que quieres jugar.", "Aquí hay 8 juegos para ti."],
+            lead: ["Elige el juego que quieres jugar.", "Aquí hay 10 juegos para ti."],
             play: "Jugar",
             count: "Veces jugado: {n}",
             names: [
@@ -876,7 +1006,9 @@
               "Juego de la katana",
               "Juego de batalla",
               "Batalla Sengoku de bloques",
-              "Excavación de mina súper realista"
+              "Excavación de mina súper realista",
+              "Derrota los barcos piratas",
+              "Juego de pulir minerales"
             ],
             descs: [
               "La ceniza cae sin parar del Sakurajima. Muévete a izquierda y derecha para esquivarla y sobrevive todo lo que puedas. Cada vez va más rápido, así que es difícil. ¡El récord del campeón es de 2010 puntos!",
@@ -886,7 +1018,9 @@
               "Desliza para cortar el bambú, la paja, los pergaminos y las sandías que vuelan hacia ti. Partirlos justo por la mitad se siente genial. Pero no cortes las bolas negras de hierro: perderás un corazón. ¿Cuántos puedes cortar en 60 segundos?",
               "Toca al robot enemigo para atacarlo con tu espada. El enemigo también tiene puntos de vida y contraataca. Tienes 5 corazones. Derríbalo antes de que se te acaben.",
               "Empiezas con las manos vacías, sin nada. Excava árboles para reunir materiales y haz espadas en orden: de madera, de piedra, de hierro y de diamante, para volverte más fuerte. Protege tu castillo de los soldados, samuráis y el general que vienen por la derecha. Si derrotas al general, ganas.",
-              "Entra en la mina de la montaña y excava con tu pico, cada vez más hondo bajo tierra. Cuanto más profundo, más dura es la roca y más oro aparece. Lleva tú mismo los minerales excavados al mercado de la superficie y véndelos. En el fondo, a 100 m, duerme un diamante gigante."
+              "Entra en la mina de la montaña y excava con tu pico, cada vez más hondo bajo tierra. Cuanto más profundo, más dura es la roca y más oro aparece. Lleva tú mismo los minerales excavados al mercado de la superficie y véndelos. En el fondo, a 100 m, duerme un diamante gigante.",
+              "Derrota los barcos piratas con el cañón de la isla. Arrastra para apuntar y suelta para disparar. Hunde todos los barcos antes de que lleguen a la isla.",
+              "Frota las piedras ásperas para pulirlas hasta que brillen. Hay 10 minerales en orden de dureza de Mohs, desde el talco, el más blando, hasta el diamante azul, el más duro. Cuanto más dura es la piedra, más hay que frotarla."
             ],
             aria: [
               "Dibujo del Sakurajima y la ceniza que cae",
@@ -896,7 +1030,9 @@
               "Dibujo cortando bambú y una sandía con una katana",
               "Dibujo luchando contra un robot con una espada",
               "Dibujo de un castillo de bloques, un árbol y un samurái",
-              "Dibujo de una gran montaña con nieve, la entrada de una mina y oro bajo tierra"
+              "Dibujo de una gran montaña con nieve, la entrada de una mina y oro bajo tierra",
+              "Dibujo de un barco pirata y el cañón de la isla",
+              "Dibujo de un diamante azul brillante y minerales"
             ]
           },
           fr: {
@@ -904,7 +1040,7 @@
             langLabel: "Langue",
             hint: "Choisis une langue une fois, et tous les jeux s'ouvriront dans cette langue.",
             title: "Maison des jeux",
-            lead: ["Choisis le jeu auquel tu veux jouer.", "Il y a 8 jeux ici pour toi."],
+            lead: ["Choisis le jeu auquel tu veux jouer.", "Il y a 10 jeux ici pour toi."],
             play: "Jouer",
             count: "Parties jouées : {n}",
             names: [
@@ -915,7 +1051,9 @@
               "Jeu du katana",
               "Jeu de bataille",
               "Bataille Sengoku en blocs",
-              "Mine super réaliste"
+              "Mine super réaliste",
+              "Coule les bateaux pirates",
+              "Jeu de polissage de minéraux"
             ],
             descs: [
               "Les cendres tombent sans arrêt du Sakurajima. Bouge à gauche et à droite pour les éviter et survis le plus longtemps possible. Ça va de plus en plus vite, alors c'est difficile. Le record du champion est de 2010 points !",
@@ -925,7 +1063,9 @@
               "Glisse ton doigt pour couper le bambou, la paille, les rouleaux et les pastèques qui volent vers toi. Les couper net en deux, c'est très satisfaisant. Mais ne coupe pas les boules noires en fer : tu perdras un cœur. Combien peux-tu en couper en 60 secondes ?",
               "Touche le robot ennemi pour l'attaquer avec ton épée. L'ennemi a aussi des points de vie et il contre-attaque. Tu as 5 cœurs. Bats-le avant de les perdre tous.",
               "Au début, tu n'as rien, juste tes mains. Creuse les arbres pour rassembler des matériaux et fabrique des épées dans l'ordre : en bois, en pierre, en fer, puis en diamant, pour devenir plus fort. Protège ton château des soldats, des samouraïs et du général qui arrivent par la droite. Bats le général pour gagner.",
-              "Entre dans la mine de la montagne et creuse avec ta pioche, de plus en plus profond sous terre. Plus tu descends, plus la roche est dure et plus il y a d'or. Apporte toi-même les minéraux creusés au marché à la surface pour les vendre. Au fond, à 100 m, dort un diamant géant."
+              "Entre dans la mine de la montagne et creuse avec ta pioche, de plus en plus profond sous terre. Plus tu descends, plus la roche est dure et plus il y a d'or. Apporte toi-même les minéraux creusés au marché à la surface pour les vendre. Au fond, à 100 m, dort un diamant géant.",
+              "Bats les bateaux pirates avec le canon de l'île. Fais glisser pour viser, puis relâche pour tirer ! Coule tous les bateaux avant qu'ils atteignent l'île.",
+              "Frotte les pierres rugueuses pour les polir jusqu'à ce qu'elles brillent. Il y a 10 minéraux dans l'ordre de dureté de Mohs, du talc, le plus tendre, au diamant bleu, le plus dur. Plus la pierre est dure, plus il faut la frotter."
             ],
             aria: [
               "Dessin du Sakurajima et des cendres qui tombent",
@@ -935,7 +1075,9 @@
               "Dessin coupant du bambou et une pastèque avec un katana",
               "Dessin combattant un robot avec une épée",
               "Dessin d'un château en blocs, d'un arbre et d'un samouraï",
-              "Dessin d'une grande montagne enneigée, de l'entrée d'une mine et d'or sous terre"
+              "Dessin d'une grande montagne enneigée, de l'entrée d'une mine et d'or sous terre",
+              "Dessin d'un bateau pirate et du canon de l'île",
+              "Dessin d'un diamant bleu brillant et de minéraux"
             ]
           },
           pt: {
@@ -943,7 +1085,7 @@
             langLabel: "Idioma",
             hint: "Escolha um idioma uma vez e todos os jogos abrirão nesse idioma.",
             title: "Casa dos jogos",
-            lead: ["Escolha o jogo que você quer jogar.", "Aqui há 8 jogos para você."],
+            lead: ["Escolha o jogo que você quer jogar.", "Aqui há 10 jogos para você."],
             play: "Jogar",
             count: "Vezes jogado: {n}",
             names: [
@@ -954,7 +1096,9 @@
               "Jogo da katana",
               "Jogo de batalha",
               "Batalha Sengoku de blocos",
-              "Mina super realista"
+              "Mina super realista",
+              "Derrube os navios piratas",
+              "Jogo de polir minerais"
             ],
             descs: [
               "As cinzas caem sem parar do Sakurajima. Mova-se para a esquerda e para a direita para desviar e sobreviva o máximo que puder. Fica cada vez mais rápido, então é difícil. O recorde do campeão é de 2010 pontos!",
@@ -964,7 +1108,9 @@
               "Deslize para cortar o bambu, a palha, os pergaminhos e as melancias que voam na sua direção. Cortar bem no meio é muito satisfatório. Mas não corte as bolas pretas de ferro: você perde um coração. Quantos você consegue cortar em 60 segundos?",
               "Toque no robô inimigo para atacá-lo com sua espada. O inimigo também tem HP e contra-ataca. Você tem 5 corações. Derrube-o antes que eles acabem.",
               "Você começa de mãos vazias, sem nada. Cave árvores para juntar materiais e faça espadas na ordem: de madeira, de pedra, de ferro e de diamante, para ficar mais forte. Proteja seu castelo dos soldados, samurais e do general que vêm da direita. Derrote o general para vencer.",
-              "Entre na mina da montanha e cave com sua picareta, cada vez mais fundo debaixo da terra. Quanto mais fundo, mais dura é a rocha e mais ouro aparece. Leve você mesmo os minerais cavados ao mercado na superfície e venda-os. No fundo, a 100 m, dorme um diamante gigante."
+              "Entre na mina da montanha e cave com sua picareta, cada vez mais fundo debaixo da terra. Quanto mais fundo, mais dura é a rocha e mais ouro aparece. Leve você mesmo os minerais cavados ao mercado na superfície e venda-os. No fundo, a 100 m, dorme um diamante gigante.",
+              "Derrube os navios piratas com o canhão da ilha. Arraste para mirar e solte para atirar! Afunde todos os navios antes que cheguem à ilha.",
+              "Esfregue as pedras ásperas para poli-las até brilharem. São 10 minerais na ordem de dureza de Mohs, do talco, o mais macio, até o diamante azul, o mais duro. Quanto mais dura a pedra, mais precisa esfregar."
             ],
             aria: [
               "Desenho do Sakurajima e das cinzas caindo",
@@ -974,7 +1120,9 @@
               "Desenho cortando bambu e uma melancia com uma katana",
               "Desenho lutando contra um robô com uma espada",
               "Desenho de um castelo de blocos, uma árvore e um samurai",
-              "Desenho de uma grande montanha com neve, a entrada de uma mina e ouro debaixo da terra"
+              "Desenho de uma grande montanha com neve, a entrada de uma mina e ouro debaixo da terra",
+              "Desenho de um navio pirata e do canhão da ilha",
+              "Desenho de um diamante azul brilhante e minerais"
             ]
           }
         };
@@ -1035,7 +1183,7 @@
             if (playBtns[i].firstChild) playBtns[i].firstChild.nodeValue = t.play + " ";
           }
           for (i = 0; i < countEls.length; i++) renderCount(countEls[i]);
-          /* 選んだ言葉を、8つのゲーム全部のリンクに渡す（ゲームごとに押し直さなくてよい） */
+          /* 選んだ言葉を、全部のゲームのリンクに渡す（ゲームごとに押し直さなくてよい） */
           for (i = 0; i < cards.length; i++) {
             var base = cards[i].getAttribute("data-base-href");
             if (!base) {
