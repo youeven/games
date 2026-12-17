@@ -891,7 +891,7 @@ function initialLang(){
 }
 
 /* required rubbing distance (px) grows with hardness */
-function requiredFor(h){ return Math.round(1000 * Math.pow(1.15, h - 1)); }
+function requiredFor(h){ return Math.round(620 * Math.pow(1.11, h - 1)); }
 
 /* ================= shape geometry ================= */
 function polyPoints(shape){
@@ -1126,7 +1126,7 @@ function fmtTime(sec){
   return sec.toFixed(1).replace(".", t("decimal")) + t("secSuffix");
 }
 function starsFor(idx, sec){
-  var par = requiredFor(STAGES[idx].hardness) / 600; /* seconds at a brisk rub */
+  var par = requiredFor(STAGES[idx].hardness) / 320; /* seconds at a brisk rub */
   if(sec <= par) return 3;
   if(sec <= par * 1.9) return 2;
   return 1;
@@ -1332,15 +1332,15 @@ function addPolish(distancePx){
   var diff = state.tool - correctTool();
   var eff;
   if(diff < 0){
-    eff = diff === -1 ? 0.55 : 0.32; /* weaker tools still polish, just slowly */
+    eff = diff === -1 ? 0.8 : 0.6; /* weaker tools still polish, just a bit slowly */
     setToolMsg(tm("weak"), "");
   } else if(diff > 0){
-    eff = diff === 1 ? 0.9 : 0.75; /* stronger tools work too, almost as well */
+    eff = diff === 1 ? 0.95 : 0.9; /* stronger tools work too, almost as well */
     setToolMsg(tm("strong"), "");
-    if(diff >= 2) state.scratch += distancePx * (diff - 1) / 5200; /* scratches stay rare */
+    if(diff >= 2) state.scratch += distancePx * (diff - 1) / 9000; /* scratches stay rare */
     if(state.scratch >= 1){
       state.scratch = 0;
-      state.progress = Math.max(0, state.progress - 0.01);
+      state.progress = Math.max(0, state.progress - 0.005);
       setToolMsg(tm("cracked"), "bad");
       stoneEl.classList.remove("shake"); void stoneEl.offsetWidth;
       stoneEl.classList.add("shake");
@@ -1351,8 +1351,8 @@ function addPolish(distancePx){
     if(!state.wornWarned) setToolMsg(tm("good"), "good");
   }
   /* the tool wears out as you rub; tap it again to renew it */
-  state.wear = Math.max(0, state.wear - distancePx / (required * 2.8));
-  var wearFactor = state.wear > 0.15 ? 1 : state.wear > 0 ? 0.85 : 0.65;
+  state.wear = Math.max(0, state.wear - distancePx / (required * 4.5));
+  var wearFactor = state.wear > 0.15 ? 1 : state.wear > 0 ? 0.95 : 0.85;
   if(state.wear <= 0.15 && !state.wornWarned && diff === 0){
     state.wornWarned = true;
     setToolMsg(tm("worn"), "bad");
@@ -1489,7 +1489,7 @@ pad.addEventListener("pointerdown", function(e){
   state.lastX = p.x; state.lastY = p.y; state.lastT = performance.now();
   cloth.style.left = p.x + "px"; cloth.style.top = p.y + "px";
   state.strokeKey = ""; state.strokeRun = 0;
-  addPolish(10); /* a tap polishes a tiny bit too */
+  addPolish(16); /* a tap polishes a tiny bit too */
   spawnParticle(p.x, p.y, false);
 });
 pad.addEventListener("pointermove", function(e){
@@ -1505,13 +1505,13 @@ pad.addEventListener("pointermove", function(e){
   /* full credit on the stone, less out on the rim */
   var cx = p.w / 2, cy = p.h / 2;
   var fromCenter = Math.sqrt((p.x-cx)*(p.x-cx) + (p.y-cy)*(p.y-cy));
-  var factor = fromCenter < p.w * 0.38 ? 1 : 0.6;
+  var factor = fromCenter < p.w * 0.38 ? 1 : 0.85;
   /* big strokes polish well; tiny wiggles barely count */
   var key = Math.abs(dx) >= Math.abs(dy)
     ? "x" + (dx >= 0 ? "+" : "-") : "y" + (dy >= 0 ? "+" : "-");
   if(key === state.strokeKey) state.strokeRun += dist;
   else { state.strokeKey = key; state.strokeRun = dist; }
-  var strokeFactor = 0.6 + 0.4 * Math.min(1, state.strokeRun / 140);
+  var strokeFactor = 0.85 + 0.15 * Math.min(1, state.strokeRun / 90);
   /* heat from speed */
   var speed = dist / dt; /* px per ms */
   state.heat = Math.min(1, state.heat + speed * 0.10);
