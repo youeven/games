@@ -997,8 +997,23 @@ var state = {
   discAngle: 0, sound: true, finished: false, milestoneStep: -1,
   tool: null, wear: 1, scratch: 0, wornWarned: false,
   coins: 0, owned: [true, false, false, false, false],
-  strokeKey: "", strokeRun: 0, gateWarnAt: 0, lastPolishAt: 0
+  strokeKey: "", strokeRun: 0, gateWarnAt: 0, lastPolishAt: 0,
+  playCounted: false
 };
+
+/* ===== 遊ばれた回数（裏側で静かに数えるだけ・画面には出さない） =====
+   カウンター: CountAPI (countapi.mileshilliard.com)
+   キー: koubutsu-migaki-plays-2026
+   合計の読み取り（増やさずに見る）:
+   https://countapi.mileshilliard.com/api/v1/get/koubutsu-migaki-plays-2026 */
+var PLAYS_HIT_URL = "https://countapi.mileshilliard.com/api/v1/hit/koubutsu-migaki-plays-2026";
+function countPlay(){
+  try{
+    fetch(PLAYS_HIT_URL, { keepalive: true }).catch(function(){});
+  }catch(e){
+    /* 数えられなくてもゲームは止めない */
+  }
+}
 
 var $ = function(id){ return document.getElementById(id); };
 var pad = $("pad"), stoneEl = $("stone"), disc = $("disc"), cloth = $("cloth");
@@ -1356,6 +1371,10 @@ function addPolish(distancePx){
     return;
   }
   startTimer();
+  if(!state.playCounted){
+    state.playCounted = true;
+    countPlay(); /* 遊び始めたら遊ばれた回数を +1（裏側だけ） */
+  }
   $("hint").style.display = "none";
   var required = requiredFor(STAGES[state.idx].hardness);
   var diff = state.tool - correctTool();
@@ -1616,6 +1635,7 @@ $("collectionBadge").addEventListener("click", function(){
 });
 function resetProgress(){
   state.done = {}; state.times = {};
+  state.playCounted = false; /* 最初から遊び直したら、もう1回として数える */
   state.coins = 0; state.owned = [true, false, false, false, false];
   updateCoins(false);
 }
