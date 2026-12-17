@@ -890,13 +890,19 @@ function initialLang(){
   return { lang: "ja", remember: false };
 }
 
-/* required rubbing distance (px) grows a little with hardness.
-   Kept small so every stone shaves down easily: even the diamond
-   needs only about 740px of rubbing with the right tool. */
-function requiredFor(h){ return Math.round(340 * Math.pow(1.09, h - 1)); }
-/* slowest pace while actively rubbing: the softest stone finishes in
-   about 8 seconds of gentle rubbing, the hardest in about 20 */
-function targetMsFor(h){ return 8000 + (h - 1) * 1300; }
+/* Middle difficulty: neither instant nor a slog. With the right tool
+   and normal rubbing the softest stone takes about 10 seconds with
+   the cloth, and each harder stone takes a little longer, up to the
+   diamond in the mid-20s. requiredFor is the rubbing distance (px)
+   that sets that pace for ordinary strokes. */
+function requiredFor(h){ return Math.round(10000 * Math.pow(1.13, h - 1)); }
+/* slowest pace while actively rubbing, so small gentle strokes still
+   finish: about 12.5 seconds for the softest stone, about 30 for
+   the diamond */
+function targetMsFor(h){ return 12500 + (h - 1) * 1900; }
+/* fastest possible pace, so even very vigorous rubbing cannot finish
+   the softest stone in much under 9 seconds (diamond: about 22) */
+function minMsFor(h){ return 8500 + (h - 1) * 1500; }
 
 /* ================= shape geometry ================= */
 function polyPoints(shape){
@@ -1131,9 +1137,11 @@ function fmtTime(sec){
   return sec.toFixed(1).replace(".", t("decimal")) + t("secSuffix");
 }
 function starsFor(idx, sec){
-  var par = 5 + STAGES[idx].hardness * 1.1; /* brisk but relaxed pace */
+  /* par matches the middle-difficulty pace: about 10 seconds for the
+     softest stone, mid-20s for the diamond */
+  var par = 10 + (STAGES[idx].hardness - 1) * 1.8;
   if(sec <= par) return 3;
-  if(sec <= par * 1.6) return 2; /* about 20 seconds still earns 2 stars */
+  if(sec <= par * 1.5) return 2;
   return 1;
 }
 function renderStars(n){
@@ -1358,7 +1366,7 @@ function addPolish(distancePx){
   } else if(diff > 0){
     eff = 1; /* stronger tools work just as well */
     setToolMsg(tm("strong"), "");
-    if(diff >= 2) state.scratch += distancePx * (diff - 1) / 16000; /* scratches stay rare */
+    if(diff >= 2) state.scratch += distancePx * (diff - 1) / (required * 47); /* scratches stay rare */
     if(state.scratch >= 1){
       state.scratch = 0;
       state.progress = Math.max(0, state.progress - 0.003);
@@ -1379,16 +1387,22 @@ function addPolish(distancePx){
     setToolMsg(tm("worn"), "bad");
   }
   var bonus = 1 + state.heat * 0.5;
-  /* while the finger keeps moving, progress also advances at a steady
-     gentle pace, so no stone takes more than about 20 seconds of
-     rubbing no matter how small or slow the strokes are */
+  /* Middle difficulty, held from both sides: while the finger keeps
+     moving, progress advances at least at a steady gentle pace (so
+     small slow strokes still finish), but never faster than the
+     minMsFor cap (so big fast strokes cannot finish in a blink).
+     Ordinary rubbing lands between the two, about 10 seconds for
+     the softest stone with the cloth. */
   var nowPolish = Date.now();
   var activeMs = state.lastPolishAt
-    ? Math.min(250, nowPolish - state.lastPolishAt) : 0;
+    ? Math.min(250, nowPolish - state.lastPolishAt) : 50;
   state.lastPolishAt = nowPolish;
+  var hardness = STAGES[state.idx].hardness;
   var distGain = (distancePx * eff * wearFactor * bonus) / required;
-  var paceGain = activeMs / targetMsFor(STAGES[state.idx].hardness);
-  state.progress = Math.min(1, state.progress + Math.max(distGain, paceGain));
+  var paceGain = (activeMs / targetMsFor(hardness)) * eff * wearFactor;
+  var capGain = activeMs / minMsFor(hardness);
+  var gain = Math.min(Math.max(distGain, paceGain), capGain);
+  state.progress = Math.min(1, state.progress + gain);
   state.discAngle += distancePx * 0.35;
   disc.style.transform = "rotate(" + state.discAngle.toFixed(1) + "deg)";
   render();
@@ -1583,7 +1597,7 @@ pad.addEventListener("keydown", function(e){
     cloth.style.left = (r.width / 2 + (e.key === "ArrowLeft" ? -60 : 60)) + "px";
     cloth.style.top = (r.height / 2) + "px";
     pad.classList.add("rubbing");
-    addPolish(95);
+    addPolish(220); /* one key press is one good stroke; the pace cap still applies */
     spawnParticle(r.width / 2, r.height / 2, false);
     clearTimeout(pad._keyT);
     pad._keyT = setTimeout(function(){ pad.classList.remove("rubbing"); setScratch(0); }, 260);
