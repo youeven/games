@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="子どもが作った無料ゲームが10こあそべるゲームホーム。桜島の灰をよけるゲーム、鉱山掘り、森の狩り、スナイパー、日本刀、バトルゲーム、ブロック戦国バトル、超リアル鉱山掘り、海賊船を倒すゲーム、鉱物を磨くゲーム。" />
+    <meta name="description" content="子どもが作った無料ゲームが10こあそべるゲームホーム。桜島の灰をよけるゲーム、鉱山掘り、森の狩り、スナイパー、日本刀、バトルゲーム、家を作るゲーム、超リアル鉱山掘り、海賊船を倒すゲーム、鉱物を磨くゲーム。" />
     <link rel="icon" href="data:," />
     <title>ゲームホーム</title>
     <style>
@@ -27,8 +27,8 @@
         --katana-dark: #9c2b1f;
         --battle: #0f766e;
         --battle-dark: #115e59;
-        --sengoku: #b97e10;
-        --sengoku-dark: #9a6708;
+        --house: #c65a3a;
+        --house-dark: #a34428;
         --realmine: #6d4fa1;
         --realmine-dark: #573f85;
         --pirate: #3d348b;
@@ -59,8 +59,8 @@
           --katana-dark: #c94a3c;
           --battle: #2dd4bf;
           --battle-dark: #14b8a6;
-          --sengoku: #d9a441;
-          --sengoku-dark: #c08f2e;
+          --house: #e07a52;
+          --house-dark: #c65a3a;
           --realmine: #9a7fd1;
           --realmine-dark: #8668bd;
           --pirate: #7d74d8;
@@ -227,8 +227,8 @@
       .game-card:hover .play-katana, .game-card:focus-visible .play-katana { background: var(--katana-dark); }
       .play-battle { background: var(--battle); }
       .game-card:hover .play-battle, .game-card:focus-visible .play-battle { background: var(--battle-dark); }
-      .play-sengoku { background: var(--sengoku); }
-      .game-card:hover .play-sengoku, .game-card:focus-visible .play-sengoku { background: var(--sengoku-dark); }
+      .play-house { background: var(--house); }
+      .game-card:hover .play-house, .game-card:focus-visible .play-house { background: var(--house-dark); }
       .play-realmine { background: var(--realmine); }
       .game-card:hover .play-realmine, .game-card:focus-visible .play-realmine { background: var(--realmine-dark); }
       .play-pirate { background: var(--pirate); }
@@ -275,6 +275,213 @@
       }
       .notice:active { transform: translateY(0); }
       .notice .arrow { font-size: 20px; line-height: 1; }
+      /* ---- 家を作るゲーム（ホームの中で開く） ---- */
+      .house-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: none;
+        flex-direction: column;
+        background: var(--bg);
+        color: var(--ink);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .house-overlay.open { display: flex; }
+      .house-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 14px 16px 8px;
+      }
+      .house-title {
+        font-size: clamp(20px, 4.6vw, 27px);
+        font-weight: 800;
+        margin: 0;
+        margin-right: auto;
+      }
+      .house-res {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 2px solid var(--card-edge);
+        font-size: 16px;
+        font-weight: 800;
+      }
+      .house-res .dot { width: 15px; height: 15px; border-radius: 5px; flex: none; }
+      .dot-wood { background: #a9743f; }
+      .dot-stone { background: #8d99a6; }
+      .dot-leaf { background: #5da24a; }
+      .house-btn {
+        appearance: none;
+        min-height: 44px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 2px solid var(--card-edge);
+        background: var(--card);
+        color: var(--ink);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 4px 12px var(--shadow);
+      }
+      .house-btn:hover, .house-btn:focus-visible { border-color: var(--house); outline: none; }
+      .house-btn.is-active { background: var(--house); border-color: var(--house); color: #fff; }
+      .house-btn.danger-arm { background: var(--katana); border-color: var(--katana); color: #fff; }
+      .house-stage {
+        width: 100%;
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 4px 16px 0;
+      }
+      .house-canvas-wrap {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 3px solid var(--card-edge);
+        box-shadow: 0 12px 28px var(--shadow);
+        background: #79b657;
+      }
+      #house-canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        touch-action: none;
+        cursor: pointer;
+      }
+      .house-banner {
+        position: absolute;
+        left: 50%;
+        top: 16px;
+        transform: translateX(-50%) scale(0.9);
+        max-width: 92%;
+        padding: 12px 22px;
+        border-radius: 999px;
+        background: #fff7d6;
+        color: #7a4b00;
+        border: 3px solid #ffd94d;
+        font-size: clamp(17px, 4vw, 23px);
+        font-weight: 800;
+        text-align: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+      .house-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+      .house-panel {
+        width: 100%;
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 12px 16px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .house-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .house-hint {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.6;
+        color: var(--ink-soft);
+      }
+      .house-palette {
+        display: none;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .house-palette.show { display: flex; }
+      .part-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 7px 13px;
+        border-radius: 14px;
+        border: 2px solid var(--card-edge);
+        background: var(--card);
+        color: var(--ink);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 800;
+        cursor: pointer;
+        text-align: left;
+      }
+      .part-btn .swatch {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        flex: none;
+        border: 2px solid rgba(0,0,0,0.14);
+      }
+      .part-btn .cost {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        line-height: 1.35;
+      }
+      .part-btn.is-active { border-color: var(--house); box-shadow: 0 0 0 2px var(--house) inset; }
+      .part-btn.cant { opacity: 0.55; }
+      .part-btn.shake { animation: house-shake 0.3s ease; }
+      @keyframes house-shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-4px); }
+        75% { transform: translateX(4px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .part-btn.shake { animation: none; }
+        .house-banner { transition: none; }
+      }
+      .house-quests {
+        background: var(--card);
+        border: 2px solid var(--card-edge);
+        border-radius: 16px;
+        padding: 12px 16px;
+      }
+      .house-quests h3 { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
+      .house-quests ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px 18px;
+      }
+      @media (max-width: 620px) {
+        .house-quests ul { grid-template-columns: 1fr; }
+      }
+      .house-quests li {
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.55;
+        color: var(--ink-soft);
+        padding-left: 26px;
+        position: relative;
+      }
+      .house-quests li::before {
+        content: "○";
+        position: absolute;
+        left: 2px;
+        font-weight: 800;
+      }
+      .house-quests li.done { color: var(--mine-dark); }
+      .house-quests li.done::before { content: "✓"; }
     </style>
   </head>
   <body>
@@ -595,78 +802,70 @@
           </div>
         </a>
 
-        <a class="game-card" href="https://youeven.github.io/games/sengoku.html" target="_blank" rel="noopener">
-          <svg class="art" viewBox="0 0 400 210" role="img" aria-label="ブロックのお城と木と侍の絵">
+        <a class="game-card" href="#house-game" data-house="1" id="house-card">
+          <svg class="art" viewBox="0 0 400 210" role="img" aria-label="家と木と丸太を運ぶ子どもの絵">
             <rect width="400" height="210" fill="#bfe3f7"/>
-            <!-- 四角い太陽と雲（ブロック風） -->
-            <rect x="338" y="16" width="34" height="34" fill="#ffd94d"/>
-            <g fill="#ffffff" opacity="0.9">
-              <rect x="36" y="22" width="52" height="14"/>
-              <rect x="48" y="10" width="28" height="12"/>
-              <rect x="238" y="18" width="44" height="12"/>
-            </g>
-            <!-- お城 -->
+            <circle cx="52" cy="36" r="20" fill="#ffd94d"/>
+            <ellipse cx="316" cy="28" rx="38" ry="11" fill="#ffffff" opacity="0.85"/>
+            <!-- 木 -->
             <g>
-              <rect x="52" y="60" width="34" height="10" fill="#3a4a5a"/>
-              <rect x="58" y="70" width="22" height="30" fill="#f2efe8"/>
-              <rect x="64" y="80" width="10" height="12" fill="#3a4a5a"/>
-              <rect x="30" y="100" width="78" height="13" fill="#46586a"/>
-              <rect x="38" y="113" width="62" height="83" fill="#e8e4da"/>
-              <rect x="60" y="156" width="18" height="40" fill="#5a4632"/>
-              <rect x="46" y="122" width="10" height="10" fill="#3a4a5a"/>
-              <rect x="82" y="122" width="10" height="10" fill="#3a4a5a"/>
+              <rect x="42" y="128" width="14" height="52" rx="5" fill="#8a6844"/>
+              <circle cx="49" cy="102" r="34" fill="#5da24a"/>
+              <circle cx="28" cy="120" r="22" fill="#6fb85a"/>
+              <circle cx="72" cy="120" r="22" fill="#4c8c3e"/>
+              <circle cx="40" cy="96" r="4" fill="#e0483e"/>
+              <circle cx="62" cy="112" r="4" fill="#e0483e"/>
             </g>
-            <!-- ブロックの木 -->
+            <!-- 家 -->
             <g>
-              <rect x="168" y="146" width="16" height="50" fill="#8a6844"/>
-              <rect x="146" y="96" width="60" height="52" fill="#5da24a"/>
-              <rect x="158" y="76" width="36" height="22" fill="#6fb85a"/>
-              <rect x="196" y="112" width="22" height="24" fill="#4c8c3e"/>
+              <rect x="150" y="108" width="128" height="74" fill="#f2d8a7"/>
+              <g stroke="#d9b978" stroke-width="3">
+                <line x1="182" y1="108" x2="182" y2="182"/>
+                <line x1="214" y1="108" x2="214" y2="182"/>
+                <line x1="246" y1="108" x2="246" y2="182"/>
+              </g>
+              <path d="M132 112 L214 52 L296 112 L278 112 L214 68 L150 112 Z" fill="#c65a3a"/>
+              <rect x="238" y="62" width="16" height="26" fill="#9a8f85"/>
+              <rect x="196" y="136" width="36" height="46" rx="14" fill="#8a5a2b"/>
+              <circle cx="224" cy="160" r="3.5" fill="#ffd94d"/>
+              <rect x="158" y="122" width="26" height="26" rx="4" fill="#bfe3f7" stroke="#8a5a2b" stroke-width="4"/>
+              <rect x="244" y="122" width="26" height="26" rx="4" fill="#bfe3f7" stroke="#8a5a2b" stroke-width="4"/>
+              <!-- ランプ -->
+              <circle cx="290" cy="132" r="9" fill="#ffd94d"/>
+              <rect x="286" y="116" width="8" height="8" fill="#5a4632"/>
             </g>
-            <!-- 侍（自分） -->
+            <!-- 丸太を運ぶ子ども -->
             <g>
-              <rect x="240" y="104" width="36" height="12" fill="#3a4a5a"/>
-              <rect x="254" y="94" width="8" height="10" fill="#c9a227"/>
-              <rect x="244" y="116" width="28" height="28" fill="#ffcf9e"/>
-              <rect x="250" y="128" width="4" height="4" fill="#2b2b2b"/>
-              <rect x="262" y="128" width="4" height="4" fill="#2b2b2b"/>
-              <rect x="242" y="144" width="32" height="34" fill="#2e6da4"/>
-              <rect x="246" y="178" width="9" height="18" fill="#3a4a5a"/>
-              <rect x="261" y="178" width="9" height="18" fill="#3a4a5a"/>
-              <!-- 剣 -->
-              <g transform="rotate(-30 282 152)">
-                <rect x="278" y="118" width="7" height="36" fill="#dfe9f2" stroke="#9fb3c8" stroke-width="1"/>
-                <rect x="274" y="154" width="15" height="6" fill="#c9a227"/>
-                <rect x="278" y="160" width="7" height="12" fill="#5a4632"/>
+              <circle cx="104" cy="140" r="11" fill="#ffcf9e"/>
+              <path d="M92 136 Q104 122 116 136 L116 132 Q104 126 92 132 Z" fill="#e0483e"/>
+              <rect x="94" y="150" width="20" height="24" rx="7" fill="#0f766e"/>
+              <rect x="96" y="174" width="7" height="16" fill="#3a4a5a"/>
+              <rect x="106" y="174" width="7" height="16" fill="#3a4a5a"/>
+              <g transform="rotate(-16 122 146)">
+                <rect x="104" y="138" width="42" height="15" rx="7" fill="#a9743f"/>
+                <ellipse cx="146" cy="145.5" rx="5" ry="7.5" fill="#e8cf8f"/>
+                <ellipse cx="146" cy="145.5" rx="2.2" ry="3.6" fill="#c9a86a"/>
               </g>
             </g>
-            <!-- 足軽（敵） -->
+            <!-- 石と花 -->
             <g>
-              <path d="M318 112 L346 112 L332 98 Z" fill="#c9a86a"/>
-              <rect x="320" y="112" width="24" height="24" fill="#ffcf9e"/>
-              <rect x="326" y="122" width="4" height="4" fill="#2b2b2b"/>
-              <rect x="336" y="122" width="4" height="4" fill="#2b2b2b"/>
-              <rect x="318" y="136" width="28" height="32" fill="#8a4b2a"/>
-              <rect x="322" y="168" width="8" height="28" fill="#5a4632"/>
-              <rect x="334" y="168" width="8" height="28" fill="#5a4632"/>
-              <!-- やり -->
-              <line x1="352" y1="96" x2="352" y2="182" stroke="#8a6844" stroke-width="5" stroke-linecap="round"/>
-              <path d="M352 82 L346 98 L358 98 Z" fill="#9fb3c8"/>
+              <path d="M322 182 L334 162 L356 158 L368 182 Z" fill="#8d99a6"/>
+              <path d="M334 162 L356 158 L352 182 L338 182 Z" fill="#a7b4c2"/>
+              <g>
+                <circle cx="120" cy="192" r="5" fill="#ff8fb3"/>
+                <circle cx="306" cy="194" r="5" fill="#ffd94d"/>
+                <circle cx="86" cy="196" r="4.5" fill="#ffffff"/>
+              </g>
             </g>
-            <!-- 地面（ブロック風） -->
-            <rect y="196" width="400" height="14" fill="#6aa84f"/>
-            <g fill="#5b9c42">
-              <rect x="24" y="196" width="18" height="7"/>
-              <rect x="130" y="196" width="18" height="7"/>
-              <rect x="228" y="196" width="18" height="7"/>
-              <rect x="330" y="196" width="18" height="7"/>
-            </g>
+            <!-- 地面 -->
+            <rect y="182" width="400" height="28" fill="#6aa84f"/>
+            <rect y="182" width="400" height="5" fill="#5b9c42"/>
           </svg>
           <div class="card-body">
-            <h2 class="game-name">ブロック戦国バトル</h2>
-            <p class="game-desc">はじめは 素手で 何も 持っていないよ。木を 掘って 素材を 集めて、木の剣、石の剣、鉄の剣、ダイヤの剣の 順に 剣を 作って 強くなろう。右から 来る 足軽や 侍、大将から お城を 守って、大将を たおせば 勝ちだよ。</p>
-            <p class="play-count" data-key="blokku-sengoku-batoru-plays-2026" hidden></p>
-            <span class="play-btn play-sengoku">あそぶ <span class="arrow">▶</span></span>
+            <h2 class="game-name">家を作るゲーム</h2>
+            <p class="game-desc">森を歩き回って木や石、葉っぱを集めて、自分だけの家や秘密基地を作ろう。ゆか、かべ、やね、ドア、ベッドまで自由に置けるよ。夜にするとランプが光るよ。</p>
+            <p class="play-count" data-key="ie-tsukuri-plays-2026" hidden></p>
+            <span class="play-btn play-house">あそぶ <span class="arrow">▶</span></span>
           </div>
         </a>
 
@@ -809,6 +1008,38 @@
         </a>
       </div>
     </main>
+    <!-- 家を作るゲーム：ホームの中で開く -->
+    <section class="house-overlay" id="house-game" aria-label="家を作るゲーム" aria-hidden="true">
+      <div class="house-top">
+        <h2 class="house-title" id="house-title">家を作るゲーム</h2>
+        <span class="house-res"><span class="dot dot-wood"></span><span id="res-wood-name">木</span> <span id="res-wood">0</span></span>
+        <span class="house-res"><span class="dot dot-stone"></span><span id="res-stone-name">石</span> <span id="res-stone">0</span></span>
+        <span class="house-res"><span class="dot dot-leaf"></span><span id="res-leaf-name">葉っぱ</span> <span id="res-leaf">0</span></span>
+        <button type="button" class="house-btn" id="house-close">✕ <span id="house-close-text">とじる</span></button>
+      </div>
+      <div class="house-stage">
+        <div class="house-canvas-wrap">
+          <canvas id="house-canvas" width="800" height="600" role="img" aria-label="家を作るゲームの画面"></canvas>
+          <div class="house-banner" id="house-banner" role="status"></div>
+        </div>
+      </div>
+      <div class="house-panel">
+        <div class="house-row">
+          <button type="button" class="house-btn is-active" id="mode-gather"><span id="mode-gather-text">あつめる</span></button>
+          <button type="button" class="house-btn" id="mode-build"><span id="mode-build-text">つくる</span></button>
+          <button type="button" class="house-btn" id="house-night"><span id="house-night-text">よるにする</span></button>
+          <button type="button" class="house-btn" id="house-roof"><span id="house-roof-text">やねをかくす</span></button>
+          <button type="button" class="house-btn" id="house-photo"><span id="house-photo-text">しゃしん</span></button>
+          <button type="button" class="house-btn" id="house-clear"><span id="house-clear-text">ぜんぶけす</span></button>
+        </div>
+        <p class="house-hint" id="house-hint" aria-live="polite"></p>
+        <div class="house-palette" id="house-palette"></div>
+        <div class="house-quests">
+          <h3 id="house-quest-title">秘密基地ミッション</h3>
+          <ul id="house-quest-list"></ul>
+        </div>
+      </div>
+    </section>
     <script>
       (function () {
         var I18N = {
@@ -827,7 +1058,7 @@
               "スナイパーゲーム",
               "日本刀ゲーム",
               "バトルゲーム",
-              "ブロック戦国バトル",
+              "家を作るゲーム",
               "超リアル鉱山掘りゲーム",
               "海賊船を倒すゲーム",
               "鉱物を磨くゲーム"
@@ -839,7 +1070,7 @@
               "スコープを うごかして 敵ロボットを ねらって、タップで うとう。遠い敵や 速い敵ほど 点数が 高いよ。3発 当てないと たおせない 強いロボットも 出てくるよ。ロボットも 攻撃してくるから、ハートが なくなる前に たおそう。",
               "飛んでくる 竹や わら、巻物、すいかを なぞって 斬ろう。真っ二つに なると 気持ちいいよ。でも 黒い鉄球は 斬っちゃダメ。ハートが 減っちゃうよ。60秒で どれだけ 斬れるかな。",
               "ロボットの敵を タップして 剣で 攻撃しよう。敵にも HPが あって、攻撃も してくるよ。ハートは 5つ。全部 なくなる前に 敵を たおそう。",
-              "はじめは 素手で 何も 持っていないよ。木を 掘って 素材を 集めて、木の剣、石の剣、鉄の剣、ダイヤの剣の 順に 剣を 作って 強くなろう。右から 来る 足軽や 侍、大将から お城を 守って、大将を たおせば 勝ちだよ。",
+              "森を歩き回って木や石、葉っぱを集めて、自分だけの家や秘密基地を作ろう。ゆか、かべ、やね、ドア、ベッドまで自由に置けるよ。夜にするとランプが光るよ。",
               "山の鉱山に 入って、つるはしで 掘って どんどん 地下の 奥へ 進もう。深くなるほど 岩は かたくなって、金が たくさん 出てくるよ。掘った鉱物は、地上の 市場まで 自分で 持って行って 売ろう。100mの 底には 巨大な ダイヤモンドが ねむっているよ。",
               "島の大砲で 海賊船を やっつけよう。指で ドラッグして ねらって、はなすと 発射！ 海賊船が 島に 着く前に 全部 たおそう。",
               "ざらざらの石を 押しながら こすって、ピカピカに 磨こう。一番やわらかい 滑石から 一番かたい ダイヤモンドまで、モース硬度の 順に 10個の鉱物が 出てくるよ。かたい石ほど たくさん こする必要があるよ。"
@@ -851,7 +1082,7 @@
               "スコープでロボットをねらう絵",
               "日本刀で竹とすいかを斬る絵",
               "剣でロボットと戦う絵",
-              "ブロックのお城と木と侍の絵",
+              "家と木と丸太を運ぶ子どもの絵",
               "雪のある大きな山と鉱山の入口と地下の金の絵",
               "海賊船と島の大砲の絵",
               "ピカピカのダイヤモンドと鉱物の絵"
@@ -872,7 +1103,7 @@
               "Sniper Game",
               "Katana Game",
               "Battle Game",
-              "Block Sengoku Battle",
+              "Build-a-House Game",
               "Super Realistic Mine Digging",
               "Sink the Pirate Ships",
               "Mineral Polishing Game"
@@ -884,7 +1115,7 @@
               "Move the scope to aim at enemy robots, then tap to shoot. Farther and faster enemies are worth more points. Some strong robots take 3 hits to beat. The robots attack too, so beat them before your hearts run out.",
               "Swipe to slice the bamboo, straw, scrolls and watermelons that come flying. Cutting them clean in half feels great. But don't slice the black iron balls — you'll lose a heart. How many can you slice in 60 seconds?",
               "Tap the robot enemy to attack it with your sword. The enemy has HP too, and it attacks back. You have 5 hearts. Beat the enemy before they all run out.",
-              "You start with bare hands and nothing else. Dig trees to gather materials and make swords in order — wooden, stone, iron, then diamond — to get stronger. Protect your castle from the foot soldiers, samurai and general coming from the right. Beat the general to win.",
+              "Walk around the forest gathering wood, stones and leaves, then build your very own house or secret base. Place floors, walls, roofs, doors and even a bed, any way you like. Switch to night and your lamps will glow.",
               "Go into the mountain mine and dig with your pickaxe, deeper and deeper underground. The deeper you go, the harder the rock and the more gold you find. Carry the minerals you dig to the market on the surface yourself and sell them. A giant diamond sleeps at the bottom, 100 m down.",
               "Blast the pirate ships with the island cannon. Drag to aim, then let go to fire! Sink every ship before it reaches the island.",
               "Rub the rough stones to polish them until they shine. There are 10 minerals in Mohs hardness order, from the softest talc to the hardest diamond. The harder the stone, the more rubbing it needs."
@@ -896,7 +1127,7 @@
               "Picture of aiming at a robot through a scope",
               "Picture of slicing bamboo and a watermelon with a katana",
               "Picture of fighting a robot with a sword",
-              "Picture of a block castle, a tree and a samurai",
+              "Picture of a house, a tree and a child carrying a log",
               "Picture of a big snowy mountain, a mine entrance and gold underground",
               "Picture of a pirate ship and the island cannon",
               "Picture of a shiny diamond and minerals"
@@ -917,7 +1148,7 @@
               "狙击手游戏",
               "日本刀游戏",
               "战斗游戏",
-              "方块战国大作战",
+              "建造小屋游戏",
               "超真实挖矿游戏",
               "打倒海盗船游戏",
               "打磨矿物游戏"
@@ -929,7 +1160,7 @@
               "移动瞄准镜瞄准敌方机器人，点击射击。敌人越远、越快，分数越高。还有要打中3次才能打倒的强力机器人。机器人也会攻击你，要在爱心用完之前打倒它们。",
               "滑动屏幕，斩飞过来的竹子、稻草、卷轴和西瓜。一下子劈成两半的感觉太棒了。但是不要斩黑色的铁球，会减少爱心。60秒里你能斩多少个呢？",
               "点击机器人敌人，用剑攻击它。敌人也有血量，还会反击。你有5颗爱心，要在爱心全部用完之前打倒敌人。",
-              "一开始你两手空空，什么都没有。砍树收集材料，依次做出木剑、石剑、铁剑、钻石剑，变得越来越强。保护城堡，挡住从右边来的士兵、武士和大将。打倒大将就赢了。",
+              "在森林里走来走去，收集木头、石头和树叶，建造属于你自己的房子或秘密基地。地板、墙壁、屋顶、门，甚至床，都可以自由摆放。切换到夜晚，灯还会发光哦。",
               "进入山里的矿洞，用镐子挖掘，不断向地下深处前进。越深岩石越硬，金子也越多。把挖到的矿物自己带到地面的市场去卖吧。100米深的底部，沉睡着一颗巨大的钻石。",
               "用岛上的大炮打倒海盗船。拖动瞄准，松手就发射！要在海盗船到达小岛之前把它们全部打沉。",
               "按住粗糙的石头来回摩擦，把它打磨得闪闪发亮。从最软的滑石到最硬的钻石，按照莫氏硬度的顺序，一共有10种矿物。石头越硬，需要摩擦的次数越多。"
@@ -941,7 +1172,7 @@
               "用瞄准镜瞄准机器人的图画",
               "用日本刀斩竹子和西瓜的图画",
               "用剑和机器人战斗的图画",
-              "方块城堡、树和武士的图画",
+              "房子、树和抱着木头的孩子的图画",
               "雪山、矿洞入口和地下金子的图画",
               "海盗船和小岛大炮的图画",
               "闪亮的钻石和矿物的图画"
@@ -962,7 +1193,7 @@
               "스나이퍼 게임",
               "일본도 게임",
               "배틀 게임",
-              "블록 센고쿠 배틀",
+              "집 짓기 게임",
               "초리얼 광산 파기 게임",
               "해적선 물리치기 게임",
               "광물 닦기 게임"
@@ -974,7 +1205,7 @@
               "스코프를 움직여 적 로봇을 겨냥하고, 탭해서 쏴 봐. 멀리 있는 적이나 빠른 적일수록 점수가 높아. 3번 맞춰야 쓰러지는 강한 로봇도 나와. 로봇도 공격하니까 하트가 없어지기 전에 쓰러뜨려 봐.",
               "날아오는 대나무나 짚, 두루마리, 수박을 그어서 베어 봐. 딱 반으로 갈라지면 기분이 좋아. 하지만 검은 쇠공은 베면 안 돼. 하트가 줄어들어. 60초 동안 몇 개나 벨 수 있을까?",
               "로봇 적을 탭해서 검으로 공격해 봐. 적에게도 HP가 있고, 공격도 해 와. 하트는 5개야. 전부 없어지기 전에 적을 쓰러뜨려 봐.",
-              "처음에는 맨손으로 아무것도 없어. 나무를 파서 재료를 모으고, 나무 검, 돌 검, 철 검, 다이아 검 순서로 검을 만들어 강해져 봐. 오른쪽에서 오는 병사나 사무라이, 대장으로부터 성을 지키고, 대장을 쓰러뜨리면 승리야.",
+              "숲을 돌아다니며 나무와 돌, 잎을 모아 나만의 집이나 비밀 기지를 지어 봐. 바닥, 벽, 지붕, 문, 침대까지 마음대로 놓을 수 있어. 밤으로 바꾸면 램프가 빛나.",
               "산의 광산에 들어가 곡괭이로 파면서 점점 지하 깊숙이 나아가 봐. 깊어질수록 바위는 단단해지고 금이 많이 나와. 캔 광물은 지상의 시장까지 직접 가져가서 팔아 봐. 100m 바닥에는 거대한 다이아몬드가 잠들어 있어.",
               "섬의 대포로 해적선을 물리쳐 봐. 드래그해서 겨냥하고, 놓으면 발사! 해적선이 섬에 닿기 전에 전부 가라앉혀 봐.",
               "거친 돌을 누른 채 문질러서 반짝반짝하게 닦아 봐. 가장 무른 활석부터 가장 단단한 다이아몬드까지, 모스 경도 순서로 광물 10개가 나와. 단단한 돌일수록 많이 문질러야 해."
@@ -986,7 +1217,7 @@
               "스코프로 로봇을 겨냥하는 그림",
               "일본도로 대나무와 수박을 베는 그림",
               "검으로 로봇과 싸우는 그림",
-              "블록 성과 나무와 사무라이 그림",
+              "집과 나무와 통나무를 나르는 아이 그림",
               "눈 덮인 큰 산과 광산 입구와 지하 금 그림",
               "해적선과 섬의 대포 그림",
               "반짝이는 다이아몬드와 광물 그림"
@@ -1007,7 +1238,7 @@
               "Juego de francotirador",
               "Juego de la katana",
               "Juego de batalla",
-              "Batalla Sengoku de bloques",
+              "Juego de construir una casa",
               "Excavación de mina súper realista",
               "Derrota los barcos piratas",
               "Juego de pulir minerales"
@@ -1019,7 +1250,7 @@
               "Mueve la mira para apuntar a los robots enemigos y toca para disparar. Los enemigos más lejanos y rápidos dan más puntos. Hay robots fuertes que necesitan 3 disparos para caer. Los robots también atacan, así que derríbalos antes de que se te acaben los corazones.",
               "Desliza para cortar el bambú, la paja, los pergaminos y las sandías que vuelan hacia ti. Partirlos justo por la mitad se siente genial. Pero no cortes las bolas negras de hierro: perderás un corazón. ¿Cuántos puedes cortar en 60 segundos?",
               "Toca al robot enemigo para atacarlo con tu espada. El enemigo también tiene puntos de vida y contraataca. Tienes 5 corazones. Derríbalo antes de que se te acaben.",
-              "Empiezas con las manos vacías, sin nada. Excava árboles para reunir materiales y haz espadas en orden: de madera, de piedra, de hierro y de diamante, para volverte más fuerte. Protege tu castillo de los soldados, samuráis y el general que vienen por la derecha. Si derrotas al general, ganas.",
+              "Camina por el bosque recogiendo madera, piedras y hojas, y construye tu propia casa o base secreta. Coloca suelos, paredes, tejados, puertas y hasta una cama como quieras. Ponlo de noche y tus lámparas brillarán.",
               "Entra en la mina de la montaña y excava con tu pico, cada vez más hondo bajo tierra. Cuanto más profundo, más dura es la roca y más oro aparece. Lleva tú mismo los minerales excavados al mercado de la superficie y véndelos. En el fondo, a 100 m, duerme un diamante gigante.",
               "Derrota los barcos piratas con el cañón de la isla. Arrastra para apuntar y suelta para disparar. Hunde todos los barcos antes de que lleguen a la isla.",
               "Frota las piedras ásperas para pulirlas hasta que brillen. Hay 10 minerales en orden de dureza de Mohs, desde el talco, el más blando, hasta el diamante, el más duro. Cuanto más dura es la piedra, más hay que frotarla."
@@ -1031,7 +1262,7 @@
               "Dibujo apuntando a un robot con una mira",
               "Dibujo cortando bambú y una sandía con una katana",
               "Dibujo luchando contra un robot con una espada",
-              "Dibujo de un castillo de bloques, un árbol y un samurái",
+              "Dibujo de una casa, un árbol y un niño llevando un tronco",
               "Dibujo de una gran montaña con nieve, la entrada de una mina y oro bajo tierra",
               "Dibujo de un barco pirata y el cañón de la isla",
               "Dibujo de un diamante brillante y minerales"
@@ -1052,7 +1283,7 @@
               "Jeu de sniper",
               "Jeu du katana",
               "Jeu de bataille",
-              "Bataille Sengoku en blocs",
+              "Jeu de construction de maison",
               "Mine super réaliste",
               "Coule les bateaux pirates",
               "Jeu de polissage de minéraux"
@@ -1064,7 +1295,7 @@
               "Bouge la lunette pour viser les robots ennemis, puis touche pour tirer. Les ennemis lointains et rapides rapportent plus de points. Certains robots très forts demandent 3 tirs pour tomber. Les robots attaquent aussi, alors bats-les avant de perdre tous tes cœurs.",
               "Glisse ton doigt pour couper le bambou, la paille, les rouleaux et les pastèques qui volent vers toi. Les couper net en deux, c'est très satisfaisant. Mais ne coupe pas les boules noires en fer : tu perdras un cœur. Combien peux-tu en couper en 60 secondes ?",
               "Touche le robot ennemi pour l'attaquer avec ton épée. L'ennemi a aussi des points de vie et il contre-attaque. Tu as 5 cœurs. Bats-le avant de les perdre tous.",
-              "Au début, tu n'as rien, juste tes mains. Creuse les arbres pour rassembler des matériaux et fabrique des épées dans l'ordre : en bois, en pierre, en fer, puis en diamant, pour devenir plus fort. Protège ton château des soldats, des samouraïs et du général qui arrivent par la droite. Bats le général pour gagner.",
+              "Promène-toi dans la forêt pour ramasser du bois, des pierres et des feuilles, puis construis ta propre maison ou base secrète. Pose sols, murs, toits, portes et même un lit, comme tu veux. Passe en mode nuit et tes lampes brilleront.",
               "Entre dans la mine de la montagne et creuse avec ta pioche, de plus en plus profond sous terre. Plus tu descends, plus la roche est dure et plus il y a d'or. Apporte toi-même les minéraux creusés au marché à la surface pour les vendre. Au fond, à 100 m, dort un diamant géant.",
               "Bats les bateaux pirates avec le canon de l'île. Fais glisser pour viser, puis relâche pour tirer ! Coule tous les bateaux avant qu'ils atteignent l'île.",
               "Frotte les pierres rugueuses pour les polir jusqu'à ce qu'elles brillent. Il y a 10 minéraux dans l'ordre de dureté de Mohs, du talc, le plus tendre, au diamant, le plus dur. Plus la pierre est dure, plus il faut la frotter."
@@ -1076,7 +1307,7 @@
               "Dessin visant un robot avec une lunette",
               "Dessin coupant du bambou et une pastèque avec un katana",
               "Dessin combattant un robot avec une épée",
-              "Dessin d'un château en blocs, d'un arbre et d'un samouraï",
+              "Dessin d'une maison, d'un arbre et d'un enfant portant un tronc",
               "Dessin d'une grande montagne enneigée, de l'entrée d'une mine et d'or sous terre",
               "Dessin d'un bateau pirate et du canon de l'île",
               "Dessin d'un diamant brillant et de minéraux"
@@ -1097,7 +1328,7 @@
               "Jogo de atirador",
               "Jogo da katana",
               "Jogo de batalha",
-              "Batalha Sengoku de blocos",
+              "Jogo de construir uma casa",
               "Mina super realista",
               "Derrube os navios piratas",
               "Jogo de polir minerais"
@@ -1109,7 +1340,7 @@
               "Mova a mira para apontar nos robôs inimigos e toque para atirar. Inimigos mais longe e mais rápidos valem mais pontos. Há robôs fortes que precisam de 3 tiros para cair. Os robôs também atacam, então derrube-os antes que seus corações acabem.",
               "Deslize para cortar o bambu, a palha, os pergaminhos e as melancias que voam na sua direção. Cortar bem no meio é muito satisfatório. Mas não corte as bolas pretas de ferro: você perde um coração. Quantos você consegue cortar em 60 segundos?",
               "Toque no robô inimigo para atacá-lo com sua espada. O inimigo também tem HP e contra-ataca. Você tem 5 corações. Derrube-o antes que eles acabem.",
-              "Você começa de mãos vazias, sem nada. Cave árvores para juntar materiais e faça espadas na ordem: de madeira, de pedra, de ferro e de diamante, para ficar mais forte. Proteja seu castelo dos soldados, samurais e do general que vêm da direita. Derrote o general para vencer.",
+              "Ande pela floresta juntando madeira, pedras e folhas, e construa sua própria casa ou base secreta. Coloque pisos, paredes, telhados, portas e até uma cama do seu jeito. Mude para a noite e suas lâmpadas vão brilhar.",
               "Entre na mina da montanha e cave com sua picareta, cada vez mais fundo debaixo da terra. Quanto mais fundo, mais dura é a rocha e mais ouro aparece. Leve você mesmo os minerais cavados ao mercado na superfície e venda-os. No fundo, a 100 m, dorme um diamante gigante.",
               "Derrube os navios piratas com o canhão da ilha. Arraste para mirar e solte para atirar! Afunde todos os navios antes que cheguem à ilha.",
               "Esfregue as pedras ásperas para poli-las até brilharem. São 10 minerais na ordem de dureza de Mohs, do talco, o mais macio, até o diamante, o mais duro. Quanto mais dura a pedra, mais precisa esfregar."
@@ -1121,7 +1352,7 @@
               "Desenho mirando em um robô com uma mira",
               "Desenho cortando bambu e uma melancia com uma katana",
               "Desenho lutando contra um robô com uma espada",
-              "Desenho de um castelo de blocos, uma árvore e um samurai",
+              "Desenho de uma casa, uma árvore e uma criança carregando um tronco",
               "Desenho de uma grande montanha com neve, a entrada de uma mina e ouro debaixo da terra",
               "Desenho de um navio pirata e do canhão da ilha",
               "Desenho de um diamante brilhante e minerais"
@@ -1165,6 +1396,9 @@
           var t = I18N[lang];
           if (!t) return;
           currentLang = lang;
+          window.__homeLang = lang;
+          window.__homeCountText = function (n) { return I18N[currentLang].count.replace("{n}", n); };
+          if (window.__onHomeLang) window.__onHomeLang(lang);
           if (remember) rememberLang(lang);
           document.documentElement.lang = t.htmlLang;
           document.title = t.title;
@@ -1187,6 +1421,7 @@
           for (i = 0; i < countEls.length; i++) renderCount(countEls[i]);
           /* 選んだ言葉を、全部のゲームのリンクに渡す（ゲームごとに押し直さなくてよい） */
           for (i = 0; i < cards.length; i++) {
+            if (cards[i].hasAttribute("data-house")) continue; /* 家を作るゲームはホームの中で開く */
             var base = cards[i].getAttribute("data-base-href");
             if (!base) {
               base = (cards[i].getAttribute("href") || "").split("?")[0];
@@ -1238,6 +1473,844 @@
               });
           })(countEls[i]);
         }
+      })();
+    </script>
+    <script>
+      /* ===== 家を作るゲーム =====
+         森を歩き回って木・石・葉っぱを集め、まん中の土地に
+         自分だけの家や秘密基地を作るゲーム。ホームの中で開く。 */
+      (function () {
+        var T = {
+          ja: { title:"家を作るゲーム", close:"とじる", gather:"あつめる", build:"つくる", night:"よるにする", day:"ひるにする", roofHide:"やねをかくす", roofShow:"やねをみせる", photo:"しゃしん", clear:"ぜんぶけす", clearSure:"ほんとにけす？ もう1回おしてね", cleared:"ぜんぶけしたよ。材料はもどってきたよ。", questTitle:"秘密基地ミッション", complete:"秘密基地かんせい！ すごい！", freeBuild:"かんせいしたね！ あとは自由に作ってね。", need:"材料がたりないよ。{what}を集めよう。", placed:"", hintGather:"木や石、葉っぱをタップすると、歩いて行って集めるよ。地面をタップしても歩けるよ。", hintBuild:"作りたいものをえらんで、土地のマスをタップして置こう。けす道具で置いたものは材料がもどるよ。", res:{wood:"木",stone:"石",leaf:"葉っぱ"}, parts:{floor:"ゆか",wall:"木のかべ",stonewall:"石のかべ",roof:"やね",door:"ドア",window:"まど",bed:"ベッド",table:"テーブル",lamp:"ランプ",fence:"さく",flower:"花",erase:"けす"}, quests:["木を5こ集める","ゆかを4まいしく","かべを4つ立てる","ドアをつける","やねを4まいのせる","ベッドを置く"], sign:"ここに家をたてよう" },
+          en: { title:"Build-a-House Game", close:"Close", gather:"Gather", build:"Build", night:"Make it night", day:"Make it day", roofHide:"Hide the roof", roofShow:"Show the roof", photo:"Photo", clear:"Clear all", clearSure:"Really clear? Tap once more", cleared:"All cleared. Your materials came back.", questTitle:"Secret Base Missions", complete:"Your secret base is complete! Amazing!", freeBuild:"It's complete! Now build anything you like.", need:"Not enough materials. Go gather some {what}.", placed:"", hintGather:"Tap a tree, rock or grass and you'll walk over and gather it. Tap the ground to walk there.", hintBuild:"Pick what to build, then tap a square on your land to place it. Erasing gives your materials back.", res:{wood:"Wood",stone:"Stone",leaf:"Leaves"}, parts:{floor:"Floor",wall:"Wood wall",stonewall:"Stone wall",roof:"Roof",door:"Door",window:"Window",bed:"Bed",table:"Table",lamp:"Lamp",fence:"Fence",flower:"Flowers",erase:"Erase"}, quests:["Gather 5 wood","Lay 4 floors","Build 4 walls","Add a door","Put on 4 roof tiles","Place a bed"], sign:"Build your house here" },
+          zh: { title:"建造小屋游戏", close:"关闭", gather:"收集", build:"建造", night:"变成夜晚", day:"变成白天", roofHide:"隐藏屋顶", roofShow:"显示屋顶", photo:"拍照", clear:"全部清除", clearSure:"真的要清除吗？再点一次", cleared:"全部清除了，材料都回来了。", questTitle:"秘密基地任务", complete:"秘密基地完成了！太棒了！", freeBuild:"完成了！接下来自由建造吧。", need:"材料不够哦，去收集一些{what}吧。", placed:"", hintGather:"点击树、石头或草，你就会走过去收集。点击地面也可以走过去。", hintBuild:"先选择想造的东西，再点击土地上的格子放下去。用清除工具，材料会回来哦。", res:{wood:"木头",stone:"石头",leaf:"树叶"}, parts:{floor:"地板",wall:"木墙",stonewall:"石墙",roof:"屋顶",door:"门",window:"窗户",bed:"床",table:"桌子",lamp:"灯",fence:"栅栏",flower:"花",erase:"清除"}, quests:["收集5个木头","铺4块地板","建4面墙","装一扇门","放4块屋顶","放一张床"], sign:"在这里建房子吧" },
+          ko: { title:"집 짓기 게임", close:"닫기", gather:"모으기", build:"짓기", night:"밤으로 하기", day:"낮으로 하기", roofHide:"지붕 숨기기", roofShow:"지붕 보이기", photo:"사진", clear:"전부 지우기", clearSure:"정말 지울까? 한 번 더 눌러 봐", cleared:"전부 지웠어. 재료는 돌아왔어.", questTitle:"비밀 기지 미션", complete:"비밀 기지 완성! 대단해!", freeBuild:"완성했네! 이제 자유롭게 지어 봐.", need:"재료가 모자라. {what}을(를) 모아 봐.", placed:"", hintGather:"나무나 돌, 풀을 탭하면 걸어가서 모아 와. 땅을 탭해도 걸어갈 수 있어.", hintBuild:"짓고 싶은 것을 고르고, 땅의 칸을 탭해서 놓아 봐. 지우면 재료가 돌아와.", res:{wood:"나무",stone:"돌",leaf:"잎"}, parts:{floor:"바닥",wall:"나무 벽",stonewall:"돌 벽",roof:"지붕",door:"문",window:"창문",bed:"침대",table:"테이블",lamp:"램프",fence:"울타리",flower:"꽃",erase:"지우기"}, quests:["나무 5개 모으기","바닥 4장 깔기","벽 4개 세우기","문 달기","지붕 4장 얹기","침대 놓기"], sign:"여기에 집을 짓자" },
+          es: { title:"Juego de construir una casa", close:"Cerrar", gather:"Recoger", build:"Construir", night:"Hacer de noche", day:"Hacer de día", roofHide:"Ocultar el tejado", roofShow:"Mostrar el tejado", photo:"Foto", clear:"Borrar todo", clearSure:"¿Seguro? Toca otra vez", cleared:"Todo borrado. Tus materiales han vuelto.", questTitle:"Misiones de la base secreta", complete:"¡Tu base secreta está completa! ¡Increíble!", freeBuild:"¡Está completa! Ahora construye lo que quieras.", need:"No hay materiales suficientes. Recoge {what}.", placed:"", hintGather:"Toca un árbol, una piedra o la hierba y caminarás hasta allí para recogerlo. Toca el suelo para caminar.", hintBuild:"Elige qué construir y toca una casilla de tu terreno para colocarlo. Al borrar, recuperas los materiales.", res:{wood:"Madera",stone:"Piedra",leaf:"Hojas"}, parts:{floor:"Suelo",wall:"Pared de madera",stonewall:"Pared de piedra",roof:"Tejado",door:"Puerta",window:"Ventana",bed:"Cama",table:"Mesa",lamp:"Lámpara",fence:"Valla",flower:"Flores",erase:"Borrar"}, quests:["Recoge 5 de madera","Pon 4 suelos","Levanta 4 paredes","Pon una puerta","Pon 4 tejas de tejado","Coloca una cama"], sign:"Construye tu casa aquí" },
+          fr: { title:"Jeu de construction de maison", close:"Fermer", gather:"Ramasser", build:"Construire", night:"Passer en nuit", day:"Passer en jour", roofHide:"Cacher le toit", roofShow:"Montrer le toit", photo:"Photo", clear:"Tout effacer", clearSure:"Vraiment effacer ? Touche encore une fois", cleared:"Tout est effacé. Tes matériaux sont revenus.", questTitle:"Missions de la base secrète", complete:"Ta base secrète est terminée ! Bravo !", freeBuild:"C'est terminé ! Construis ce que tu veux maintenant.", need:"Pas assez de matériaux. Va ramasser : {what}.", placed:"", hintGather:"Touche un arbre, un rocher ou l'herbe et tu iras le ramasser. Touche le sol pour marcher.", hintBuild:"Choisis quoi construire, puis touche une case de ton terrain pour le poser. Effacer rend les matériaux.", res:{wood:"Bois",stone:"Pierre",leaf:"Feuilles"}, parts:{floor:"Sol",wall:"Mur en bois",stonewall:"Mur en pierre",roof:"Toit",door:"Porte",window:"Fenêtre",bed:"Lit",table:"Table",lamp:"Lampe",fence:"Clôture",flower:"Fleurs",erase:"Effacer"}, quests:["Ramasse 5 bois","Pose 4 sols","Monte 4 murs","Ajoute une porte","Pose 4 tuiles de toit","Place un lit"], sign:"Construis ta maison ici" },
+          pt: { title:"Jogo de construir uma casa", close:"Fechar", gather:"Juntar", build:"Construir", night:"Fazer noite", day:"Fazer dia", roofHide:"Esconder o telhado", roofShow:"Mostrar o telhado", photo:"Foto", clear:"Apagar tudo", clearSure:"Apagar mesmo? Toque de novo", cleared:"Tudo apagado. Seus materiais voltaram.", questTitle:"Missões da base secreta", complete:"Sua base secreta ficou pronta! Incrível!", freeBuild:"Ficou pronta! Agora construa o que quiser.", need:"Materiais insuficientes. Junte {what}.", placed:"", hintGather:"Toque numa árvore, pedra ou grama e você vai andar até lá para juntar. Toque no chão para andar.", hintBuild:"Escolha o que construir e toque num quadrado do seu terreno para colocar. Apagar devolve os materiais.", res:{wood:"Madeira",stone:"Pedra",leaf:"Folhas"}, parts:{floor:"Piso",wall:"Parede de madeira",stonewall:"Parede de pedra",roof:"Telhado",door:"Porta",window:"Janela",bed:"Cama",table:"Mesa",lamp:"Lâmpada",fence:"Cerca",flower:"Flores",erase:"Apagar"}, quests:["Junte 5 madeiras","Coloque 4 pisos","Levante 4 paredes","Coloque uma porta","Coloque 4 telhas","Coloque uma cama"], sign:"Construa sua casa aqui" }
+        };
+        function lang() { return T[window.__homeLang] ? window.__homeLang : "ja"; }
+        function t() { return T[lang()]; }
+
+        var W = 800, H = 600;
+        var COLS = 8, ROWS = 6, CELL = 56;
+        var PX = (W - COLS * CELL) / 2, PY = 138;
+        var PARTS = [
+          { id:"floor",     layer:"base", cost:{wood:1},            color:"#e3c188" },
+          { id:"wall",      layer:"item", cost:{wood:2},            color:"#b07a45" },
+          { id:"stonewall", layer:"item", cost:{stone:2},           color:"#8d99a6" },
+          { id:"roof",      layer:"roof", cost:{wood:2, leaf:2},    color:"#c65a3a" },
+          { id:"door",      layer:"item", cost:{wood:3},            color:"#8a5a2b" },
+          { id:"window",    layer:"item", cost:{wood:1, stone:1},   color:"#7ec8e3" },
+          { id:"bed",       layer:"item", cost:{wood:3, leaf:2},    color:"#e0483e" },
+          { id:"table",     layer:"item", cost:{wood:2},            color:"#c9a86a" },
+          { id:"lamp",      layer:"item", cost:{wood:1, stone:1},   color:"#ffd94d" },
+          { id:"fence",     layer:"item", cost:{wood:1},            color:"#a9743f" },
+          { id:"flower",    layer:"item", cost:{leaf:1},            color:"#ff8fb3" },
+          { id:"erase",     layer:"tool", cost:{},                   color:"#ffffff" }
+        ];
+        var partById = {};
+        PARTS.forEach(function (p) { partById[p.id] = p; });
+
+        var overlay = document.getElementById("house-game");
+        var canvas = document.getElementById("house-canvas");
+        var ctx = canvas.getContext("2d");
+        var card = document.getElementById("house-card");
+        if (!overlay || !canvas || !card) return;
+
+        var inv = { wood: 0, stone: 0, leaf: 0 };
+        var gathered = { wood: 0, stone: 0, leaf: 0 };
+        var grid = []; /* {base, item, roof} */
+        for (var i = 0; i < COLS * ROWS; i++) grid.push({ base: null, item: null, roof: null });
+
+        var player = { x: 400, y: 540, tx: 400, ty: 540, moving: false, face: 1, walkPhase: 0, chopPhase: 0 };
+        var targetRes = null;
+        var mode = "gather";
+        var selected = "floor";
+        var night = false;
+        var roofVisible = true;
+        var hoverCell = null;
+        var particles = [], floaters = [], confetti = [];
+        var completed = false;
+        var open_ = false, rafId = null, lastTs = 0, chopTimer = 0, counted = false;
+        var clearArmed = false, clearTimer = null;
+        var keys = {};
+
+        /* 材料の場所：土地のまわりに置く */
+        var resources = [];
+        function addRes(kind, x, y) { resources.push({ kind: kind, x: x, y: y, hp: 3, alive: true, respawn: 0, shake: 0, seed: Math.random() * 10 }); }
+        [[70,90],[150,64],[660,64],[736,96],[56,240],[748,250],[64,420],[740,430],[120,540],[690,540],[250,58],[556,58]].forEach(function (p) { addRes("wood", p[0], p[1]); });
+        [[116,168],[688,168],[100,332],[704,336],[210,552],[596,552]].forEach(function (p) { addRes("stone", p[0], p[1]); });
+        [[196,96],[612,96],[84,512],[720,512],[330,556],[472,556],[150,452],[656,452]].forEach(function (p) { addRes("leaf", p[0], p[1]); });
+
+        /* 飾りの花・草（決まった場所） */
+        var deco = [];
+        (function () {
+          var s = 42;
+          function rnd() { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }
+          for (var k = 0; k < 90; k++) {
+            var x = 16 + rnd() * (W - 32), y = 16 + rnd() * (H - 32);
+            if (x > PX - 18 && x < PX + COLS * CELL + 18 && y > PY - 18 && y < PY + ROWS * CELL + 18) continue;
+            deco.push({ x: x, y: y, kind: rnd(), c: ["#ff8fb3", "#ffd94d", "#ffffff", "#c9a7ff"][Math.floor(rnd() * 4)] });
+          }
+        })();
+
+        /* ---- 音（小さな効果音） ---- */
+        var audioCtx = null;
+        function tone(freq, dur, type, vol, delay) {
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            var start = audioCtx.currentTime + (delay || 0);
+            o.type = type || "sine"; o.frequency.value = freq;
+            g.gain.setValueAtTime(vol || 0.08, start);
+            g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(start); o.stop(start + dur);
+          } catch (e) { /* 音が出なくても遊べる */ }
+        }
+
+        /* ---- 画面の文字 ---- */
+        var el = {};
+        ["house-title","house-close-text","mode-gather-text","mode-build-text","house-night-text","house-roof-text","house-photo-text","house-clear-text","house-hint","house-quest-title","res-wood-name","res-stone-name","res-leaf-name","res-wood","res-stone","res-leaf","house-banner"].forEach(function (id) { el[id] = document.getElementById(id); });
+        var paletteEl = document.getElementById("house-palette");
+        var questListEl = document.getElementById("house-quest-list");
+
+        function costText(part) {
+          var bits = [];
+          ["wood","stone","leaf"].forEach(function (r) {
+            if (part.cost[r]) bits.push(t().res[r] + "×" + part.cost[r]);
+          });
+          return bits.join(" ");
+        }
+        function canAfford(part) {
+          return ["wood","stone","leaf"].every(function (r) { return inv[r] >= (part.cost[r] || 0); });
+        }
+        function buildPalette() {
+          paletteEl.textContent = "";
+          PARTS.forEach(function (part) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "part-btn" + (selected === part.id ? " is-active" : "") + (!canAfford(part) && part.id !== "erase" ? " cant" : "");
+            b.setAttribute("data-part", part.id);
+            var sw = document.createElement("span"); sw.className = "swatch"; sw.style.background = part.color;
+            var label = document.createElement("span");
+            label.textContent = t().parts[part.id];
+            var cost = document.createElement("span"); cost.className = "cost"; cost.textContent = costText(part);
+            label.appendChild(cost);
+            b.appendChild(sw); b.appendChild(label);
+            b.addEventListener("click", function () {
+              selected = part.id;
+              buildPalette();
+              tone(660, 0.07, "sine", 0.05);
+            });
+            paletteEl.appendChild(b);
+          });
+        }
+        function counts() {
+          var c = { floor: 0, wall: 0, door: 0, roof: 0, bed: 0 };
+          grid.forEach(function (cell) {
+            if (cell.base === "floor") c.floor++;
+            if (cell.item === "wall" || cell.item === "stonewall") c.wall++;
+            if (cell.item === "door") c.door++;
+            if (cell.item === "bed") c.bed++;
+            if (cell.roof === "roof") c.roof++;
+          });
+          return c;
+        }
+        function questDone() {
+          var c = counts();
+          return [gathered.wood >= 5, c.floor >= 4, c.wall >= 4, c.door >= 1, c.roof >= 4, c.bed >= 1];
+        }
+        function renderQuests() {
+          var done = questDone();
+          questListEl.textContent = "";
+          t().quests.forEach(function (q, idx) {
+            var li = document.createElement("li");
+            li.textContent = q;
+            if (done[idx]) li.className = "done";
+            questListEl.appendChild(li);
+          });
+          if (!completed && done.every(Boolean)) {
+            completed = true;
+            el["house-banner"].textContent = t().complete;
+            el["house-banner"].classList.add("show");
+            setTimeout(function () { el["house-banner"].classList.remove("show"); }, 4200);
+            spawnConfetti();
+            [523, 659, 784, 1047].forEach(function (f, k) { tone(f, 0.22, "triangle", 0.09, k * 0.13); });
+            setHint(t().freeBuild);
+          }
+        }
+        function setHint(msg) { el["house-hint"].textContent = msg; }
+        function defaultHint() { setHint(completed ? t().freeBuild : (mode === "gather" ? t().hintGather : t().hintBuild)); }
+        function renderInv() {
+          el["res-wood"].textContent = inv.wood;
+          el["res-stone"].textContent = inv.stone;
+          el["res-leaf"].textContent = inv.leaf;
+        }
+        function renderTexts() {
+          el["house-title"].textContent = t().title;
+          overlay.setAttribute("aria-label", t().title);
+          canvas.setAttribute("aria-label", t().title);
+          el["house-close-text"].textContent = t().close;
+          el["mode-gather-text"].textContent = t().gather;
+          el["mode-build-text"].textContent = t().build;
+          el["house-night-text"].textContent = night ? t().day : t().night;
+          el["house-roof-text"].textContent = roofVisible ? t().roofHide : t().roofShow;
+          el["house-photo-text"].textContent = t().photo;
+          el["house-clear-text"].textContent = clearArmed ? t().clearSure : t().clear;
+          el["house-quest-title"].textContent = t().questTitle;
+          el["res-wood-name"].textContent = t().res.wood;
+          el["res-stone-name"].textContent = t().res.stone;
+          el["res-leaf-name"].textContent = t().res.leaf;
+          renderInv(); buildPalette(); renderQuests(); defaultHint();
+        }
+        window.__onHomeLang = function () { if (open_) renderTexts(); else renderTexts(); };
+
+        function setMode(m) {
+          mode = m;
+          document.getElementById("mode-gather").classList.toggle("is-active", m === "gather");
+          document.getElementById("mode-build").classList.toggle("is-active", m === "build");
+          paletteEl.classList.toggle("show", m === "build");
+          defaultHint();
+        }
+        document.getElementById("mode-gather").addEventListener("click", function () { setMode("gather"); });
+        document.getElementById("mode-build").addEventListener("click", function () { setMode("build"); });
+        document.getElementById("house-night").addEventListener("click", function () {
+          night = !night; renderTexts(); tone(night ? 392 : 587, 0.12, "sine", 0.06);
+        });
+        document.getElementById("house-roof").addEventListener("click", function () {
+          roofVisible = !roofVisible; renderTexts();
+        });
+        document.getElementById("house-photo").addEventListener("click", function () {
+          draw(0);
+          if (canvas.toBlob) {
+            canvas.toBlob(function (blob) {
+              if (!blob) return;
+              var a = document.createElement("a");
+              a.href = URL.createObjectURL(blob);
+              a.download = "ie-tsukuri.png";
+              document.body.appendChild(a); a.click(); a.remove();
+              setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+            }, "image/png");
+          }
+          tone(880, 0.1, "sine", 0.06);
+        });
+        document.getElementById("house-clear").addEventListener("click", function () {
+          var btn = this;
+          if (!clearArmed) {
+            clearArmed = true;
+            btn.classList.add("danger-arm");
+            renderTexts();
+            clearTimer = setTimeout(function () { clearArmed = false; btn.classList.remove("danger-arm"); renderTexts(); }, 3500);
+            return;
+          }
+          clearTimeout(clearTimer);
+          clearArmed = false; btn.classList.remove("danger-arm");
+          grid.forEach(function (cell) {
+            ["base","item","roof"].forEach(function (layer) {
+              if (cell[layer]) {
+                var cost = partById[cell[layer]].cost;
+                ["wood","stone","leaf"].forEach(function (r) { inv[r] += cost[r] || 0; });
+                cell[layer] = null;
+              }
+            });
+          });
+          renderTexts();
+          setHint(t().cleared);
+          tone(330, 0.15, "triangle", 0.07);
+        });
+
+        /* ---- 置く・けす ---- */
+        function cellAt(x, y) {
+          var c = Math.floor((x - PX) / CELL), r = Math.floor((y - PY) / CELL);
+          if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return null;
+          return { c: c, r: r, idx: r * COLS + c };
+        }
+        function place(cellInfo) {
+          var cell = grid[cellInfo.idx];
+          if (selected === "erase") {
+            var layers = ["roof", "item", "base"];
+            for (var k = 0; k < layers.length; k++) {
+              if (cell[layers[k]]) {
+                var cost = partById[cell[layers[k]]].cost;
+                ["wood","stone","leaf"].forEach(function (r) { inv[r] += cost[r] || 0; });
+                cell[layers[k]] = null;
+                tone(440, 0.09, "triangle", 0.06);
+                renderTexts();
+                return;
+              }
+            }
+            return;
+          }
+          var part = partById[selected];
+          if (cell[part.layer] === part.id) return;
+          if (!canAfford(part)) {
+            var missing = ["wood","stone","leaf"].filter(function (r) { return inv[r] < (part.cost[r] || 0); })[0];
+            setHint(t().need.replace("{what}", t().res[missing]));
+            var btn = paletteEl.querySelector('[data-part="' + part.id + '"]');
+            if (btn) { btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake"); }
+            tone(196, 0.14, "square", 0.04);
+            return;
+          }
+          if (cell[part.layer]) { /* 置きかえ：前の材料はもどる */
+            var old = partById[cell[part.layer]].cost;
+            ["wood","stone","leaf"].forEach(function (r) { inv[r] += old[r] || 0; });
+          }
+          ["wood","stone","leaf"].forEach(function (r) { inv[r] -= part.cost[r] || 0; });
+          cell[part.layer] = part.id;
+          burst(PX + cellInfo.c * CELL + CELL / 2, PY + cellInfo.r * CELL + CELL / 2, "#ffd94d", 7);
+          tone(523, 0.1, "triangle", 0.07);
+          renderTexts();
+        }
+
+        /* ---- 入力 ---- */
+        function canvasPos(ev) {
+          var rect = canvas.getBoundingClientRect();
+          return {
+            x: (ev.clientX - rect.left) * W / rect.width,
+            y: (ev.clientY - rect.top) * H / rect.height
+          };
+        }
+        canvas.addEventListener("pointerdown", function (ev) {
+          ev.preventDefault();
+          var p = canvasPos(ev);
+          if (mode === "build") {
+            var ci = cellAt(p.x, p.y);
+            if (ci) { place(ci); return; }
+          }
+          var best = null, bestD = 52;
+          resources.forEach(function (r) {
+            if (!r.alive) return;
+            var d = Math.hypot(r.x - p.x, r.y - p.y);
+            if (d < bestD) { bestD = d; best = r; }
+          });
+          if (best) {
+            targetRes = best;
+            player.tx = best.x; player.ty = best.y + 34;
+          } else {
+            targetRes = null;
+            player.tx = p.x; player.ty = p.y;
+          }
+          player.moving = true;
+        });
+        canvas.addEventListener("pointermove", function (ev) {
+          var p = canvasPos(ev);
+          hoverCell = cellAt(p.x, p.y);
+        });
+        canvas.addEventListener("pointerleave", function () { hoverCell = null; });
+        window.addEventListener("keydown", function (ev) {
+          if (!open_) return;
+          keys[ev.key.toLowerCase()] = true;
+          if (ev.key === "Escape") closeGame();
+          if (ev.key === " ") {
+            ev.preventDefault();
+            var best = null, bestD = 90;
+            resources.forEach(function (r) {
+              if (!r.alive) return;
+              var d = Math.hypot(r.x - player.x, r.y - player.y);
+              if (d < bestD) { bestD = d; best = r; }
+            });
+            if (best) { targetRes = best; player.tx = best.x; player.ty = best.y + 34; player.moving = true; }
+          }
+        });
+        window.addEventListener("keyup", function (ev) { keys[ev.key.toLowerCase()] = false; });
+
+        /* ---- 動き ---- */
+        function burst(x, y, color, n) {
+          for (var k = 0; k < n; k++) {
+            particles.push({ x: x, y: y, vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 130 - 20, life: 0.55, color: color, size: 3 + Math.random() * 4 });
+          }
+        }
+        function spawnConfetti() {
+          var colors = ["#e0483e", "#ffd94d", "#5da24a", "#3a7bd5", "#ff8fb3"];
+          for (var k = 0; k < 130; k++) {
+            confetti.push({ x: Math.random() * W, y: -20 - Math.random() * 180, vy: 90 + Math.random() * 130, vx: (Math.random() - 0.5) * 50, rot: Math.random() * 6.28, color: colors[k % colors.length] });
+          }
+        }
+        var BLOCKING = { wall: 1, stonewall: 1, window: 1, fence: 1, bed: 1, table: 1 };
+        function blocked(x, y) {
+          var ci = cellAt(x, y + 14);
+          if (!ci) return false;
+          var item = grid[ci.idx].item;
+          return !!(item && BLOCKING[item]);
+        }
+        function update(dt) {
+          var dx = 0, dy = 0;
+          if (keys["arrowleft"] || keys["a"]) dx -= 1;
+          if (keys["arrowright"] || keys["d"]) dx += 1;
+          if (keys["arrowup"] || keys["w"]) dy -= 1;
+          if (keys["arrowdown"] || keys["s"]) dy += 1;
+          var speed = 205;
+          if (dx || dy) {
+            targetRes = null; player.moving = false;
+            var len = Math.hypot(dx, dy);
+            moveBy(dx / len * speed * dt, dy / len * speed * dt);
+            player.walkPhase += dt * 11;
+            if (dx) player.face = dx > 0 ? 1 : -1;
+          } else if (player.moving) {
+            var mx = player.tx - player.x, my = player.ty - player.y;
+            var dist = Math.hypot(mx, my);
+            if (dist < 6) { player.moving = false; }
+            else {
+              moveBy(mx / dist * speed * dt, my / dist * speed * dt);
+              player.walkPhase += dt * 11;
+              if (Math.abs(mx) > 4) player.face = mx > 0 ? 1 : -1;
+            }
+          }
+          player.x = Math.max(24, Math.min(W - 24, player.x));
+          player.y = Math.max(36, Math.min(H - 18, player.y));
+
+          /* 集める */
+          if (targetRes && targetRes.alive) {
+            var rd = Math.hypot(targetRes.x - player.x, targetRes.y + 20 - player.y);
+            if (rd < 58) {
+              player.moving = false;
+              player.face = targetRes.x >= player.x ? 1 : -1;
+              chopTimer += dt;
+              player.chopPhase += dt * 9;
+              if (chopTimer >= 0.42) {
+                chopTimer = 0;
+                targetRes.hp--;
+                targetRes.shake = 1;
+                burst(targetRes.x, targetRes.y - 14, targetRes.kind === "wood" ? "#a9743f" : targetRes.kind === "stone" ? "#a7b4c2" : "#6fb85a", 6);
+                tone(targetRes.kind === "stone" ? 240 : 170, 0.07, "square", 0.045);
+                if (targetRes.hp <= 0) {
+                  targetRes.alive = false;
+                  targetRes.respawn = 11;
+                  var gain = targetRes.kind === "leaf" ? 2 : 3;
+                  inv[targetRes.kind] += gain;
+                  gathered[targetRes.kind] += gain;
+                  floaters.push({ x: targetRes.x, y: targetRes.y - 46, text: "+" + gain + " " + t().res[targetRes.kind], life: 1.15 });
+                  tone(784, 0.12, "triangle", 0.07);
+                  targetRes = null;
+                  renderTexts();
+                }
+              }
+            }
+          } else {
+            player.chopPhase = 0;
+            chopTimer = 0;
+          }
+          resources.forEach(function (r) {
+            if (r.shake > 0) r.shake = Math.max(0, r.shake - dt * 4);
+            if (!r.alive) {
+              r.respawn -= dt;
+              if (r.respawn <= 0) { r.alive = true; r.hp = 3; }
+            }
+          });
+          particles = particles.filter(function (p) {
+            p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt;
+            return p.life > 0;
+          });
+          floaters = floaters.filter(function (f) { f.life -= dt; f.y -= dt * 34; return f.life > 0; });
+          confetti = confetti.filter(function (c) {
+            c.y += c.vy * dt; c.x += c.vx * dt; c.rot += dt * 5;
+            return c.y < H + 24;
+          });
+        }
+        function moveBy(mx, my) {
+          if (!blocked(player.x + mx, player.y)) player.x += mx;
+          if (!blocked(player.x, player.y + my)) player.y += my;
+        }
+
+        /* ---- 絵 ---- */
+        function rr(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+        function drawGround() {
+          var g = ctx.createLinearGradient(0, 0, 0, H);
+          g.addColorStop(0, "#8cc96a"); g.addColorStop(1, "#6db356");
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = "rgba(255,255,255,0.07)";
+          [[130,120,150,44],[660,150,170,50],[180,500,190,46],[620,500,180,44],[400,60,220,40]].forEach(function (e) {
+            ctx.beginPath(); ctx.ellipse(e[0], e[1], e[2], e[3], 0, 0, 6.29); ctx.fill();
+          });
+          deco.forEach(function (d) {
+            if (d.kind < 0.55) {
+              ctx.strokeStyle = "#4c8c3e"; ctx.lineWidth = 2; ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 4, d.y - 9);
+              ctx.moveTo(d.x + 4, d.y); ctx.lineTo(d.x + 5, d.y - 10);
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = d.c;
+              for (var k = 0; k < 5; k++) {
+                var a = k / 5 * 6.283;
+                ctx.beginPath(); ctx.arc(d.x + Math.cos(a) * 4, d.y + Math.sin(a) * 4, 3.4, 0, 6.29); ctx.fill();
+              }
+              ctx.fillStyle = "#ffb703";
+              ctx.beginPath(); ctx.arc(d.x, d.y, 2.6, 0, 6.29); ctx.fill();
+            }
+          });
+          /* 土地 */
+          ctx.fillStyle = "#e8d9ae";
+          rr(PX - 12, PY - 12, COLS * CELL + 24, ROWS * CELL + 24, 18); ctx.fill();
+          ctx.strokeStyle = "rgba(138,104,68,0.55)"; ctx.lineWidth = 3;
+          ctx.setLineDash([9, 7]);
+          rr(PX - 12, PY - 12, COLS * CELL + 24, ROWS * CELL + 24, 18); ctx.stroke();
+          ctx.setLineDash([]);
+          var anyBuilt = grid.some(function (c) { return c.base || c.item || c.roof; });
+          if (!anyBuilt) {
+            ctx.fillStyle = "rgba(122,90,43,0.75)";
+            ctx.font = "800 21px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(t().sign, W / 2, PY + ROWS * CELL / 2);
+          }
+          if (mode === "build") {
+            ctx.strokeStyle = "rgba(122,90,43,0.35)"; ctx.lineWidth = 1.5;
+            for (var c = 0; c <= COLS; c++) { ctx.beginPath(); ctx.moveTo(PX + c * CELL, PY); ctx.lineTo(PX + c * CELL, PY + ROWS * CELL); ctx.stroke(); }
+            for (var r = 0; r <= ROWS; r++) { ctx.beginPath(); ctx.moveTo(PX, PY + r * CELL); ctx.lineTo(PX + COLS * CELL, PY + r * CELL); ctx.stroke(); }
+            if (hoverCell) {
+              ctx.fillStyle = "rgba(255,217,77,0.4)";
+              ctx.fillRect(PX + hoverCell.c * CELL, PY + hoverCell.r * CELL, CELL, CELL);
+            }
+          }
+        }
+        function drawPart(id, x, y, s) {
+          var cx = x + s / 2, cy = y + s / 2;
+          ctx.save();
+          if (id === "floor") {
+            ctx.fillStyle = "#e3c188"; ctx.fillRect(x, y, s, s);
+            ctx.strokeStyle = "#c49a5c"; ctx.lineWidth = 2;
+            [0.25, 0.5, 0.75].forEach(function (f) { ctx.beginPath(); ctx.moveTo(x, y + s * f); ctx.lineTo(x + s, y + s * f); ctx.stroke(); });
+            ctx.strokeStyle = "rgba(138,104,68,0.5)"; ctx.strokeRect(x + 1, y + 1, s - 2, s - 2);
+          } else if (id === "wall" || id === "stonewall" || id === "window" || id === "door") {
+            if (id === "stonewall") {
+              ctx.fillStyle = "#9aa7b5"; ctx.fillRect(x + 2, y + 6, s - 4, s - 6);
+              ctx.strokeStyle = "#76848f"; ctx.lineWidth = 2;
+              [0.38, 0.68].forEach(function (f) { ctx.beginPath(); ctx.moveTo(x + 2, y + s * f); ctx.lineTo(x + s - 2, y + s * f); ctx.stroke(); });
+              ctx.beginPath(); ctx.moveTo(cx, y + 6); ctx.lineTo(cx, y + s * 0.38); ctx.moveTo(x + s * 0.28, y + s * 0.38); ctx.lineTo(x + s * 0.28, y + s * 0.68); ctx.moveTo(x + s * 0.72, y + s * 0.38); ctx.lineTo(x + s * 0.72, y + s * 0.68); ctx.moveTo(cx, y + s * 0.68); ctx.lineTo(cx, y + s); ctx.stroke();
+              ctx.fillStyle = "#b9c6d3"; ctx.fillRect(x, y, s, 9);
+            } else {
+              ctx.fillStyle = "#c98f55"; ctx.fillRect(x + 2, y + 6, s - 4, s - 6);
+              ctx.strokeStyle = "#a9743f"; ctx.lineWidth = 2;
+              [0.28, 0.5, 0.72].forEach(function (f) { ctx.beginPath(); ctx.moveTo(x + s * f, y + 8); ctx.lineTo(x + s * f, y + s); ctx.stroke(); });
+              ctx.fillStyle = "#8a5a2b"; ctx.fillRect(x, y, s, 10);
+              if (id === "window") {
+                ctx.fillStyle = "#bfe3f7"; rr(x + 12, y + 16, s - 24, s - 28, 5); ctx.fill();
+                ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = 3.5; rr(x + 12, y + 16, s - 24, s - 28, 5); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx, y + 16); ctx.lineTo(cx, y + s - 12); ctx.moveTo(x + 12, cy + 2); ctx.lineTo(x + s - 12, cy + 2); ctx.stroke();
+                ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(x + 18, y + s - 18); ctx.lineTo(x + 28, y + 20); ctx.stroke();
+              }
+              if (id === "door") {
+                ctx.fillStyle = "#7a4b21";
+                ctx.beginPath();
+                ctx.moveTo(x + 13, y + s); ctx.lineTo(x + 13, y + 24);
+                ctx.quadraticCurveTo(cx, y + 8, x + s - 13, y + 24);
+                ctx.lineTo(x + s - 13, y + s); ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = "#5d3a17"; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(cx, y + 15); ctx.lineTo(cx, y + s); ctx.stroke();
+                ctx.fillStyle = "#ffd94d";
+                ctx.beginPath(); ctx.arc(x + s - 19, cy + 6, 3.6, 0, 6.29); ctx.fill();
+              }
+            }
+          } else if (id === "roof") {
+            ctx.fillStyle = "#c65a3a"; ctx.fillRect(x - 2, y - 4, s + 4, s + 6);
+            ctx.strokeStyle = "#a34428"; ctx.lineWidth = 2.5;
+            [0.22, 0.46, 0.7, 0.94].forEach(function (f) {
+              ctx.beginPath(); ctx.moveTo(x - 2, y + s * f); ctx.lineTo(x + s + 2, y + s * f); ctx.stroke();
+            });
+            ctx.strokeStyle = "rgba(163,68,40,0.6)"; ctx.lineWidth = 2;
+            [0.25, 0.5, 0.75].forEach(function (f) { ctx.beginPath(); ctx.moveTo(x + s * f, y - 4); ctx.lineTo(x + s * f, y + s + 2); ctx.stroke(); });
+            ctx.fillStyle = "#e07a52"; ctx.fillRect(x - 2, y - 4, s + 4, 7);
+          } else if (id === "bed") {
+            ctx.fillStyle = "#8a5a2b"; rr(x + 5, y + 8, s - 10, s - 13, 7); ctx.fill();
+            ctx.fillStyle = "#ffffff"; rr(x + 9, y + 12, s - 18, s - 21, 6); ctx.fill();
+            ctx.fillStyle = "#e0483e"; rr(x + 9, y + s * 0.44, s - 18, s * 0.44, 6); ctx.fill();
+            ctx.fillStyle = "#fff3f3"; rr(x + 13, y + 14, s - 26, 13, 6); ctx.fill();
+          } else if (id === "table") {
+            ctx.fillStyle = "rgba(0,0,0,0.14)";
+            ctx.beginPath(); ctx.ellipse(cx, y + s - 8, s * 0.36, 7, 0, 0, 6.29); ctx.fill();
+            ctx.fillStyle = "#8a5a2b";
+            ctx.fillRect(x + 11, cy + 4, 6, s * 0.34); ctx.fillRect(x + s - 17, cy + 4, 6, s * 0.34);
+            ctx.fillStyle = "#c9a86a";
+            ctx.beginPath(); ctx.ellipse(cx, cy, s * 0.42, s * 0.3, 0, 0, 6.29); ctx.fill();
+            ctx.strokeStyle = "#a9743f"; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.ellipse(cx, cy, s * 0.42, s * 0.3, 0, 0, 6.29); ctx.stroke();
+            ctx.fillStyle = "#3a7bd5"; rr(cx - 6, cy - 12, 12, 10, 3); ctx.fill();
+          } else if (id === "lamp") {
+            ctx.fillStyle = "#5a4632"; ctx.fillRect(cx - 3, cy + 2, 6, s * 0.36);
+            ctx.fillRect(cx - 10, y + s - 7, 20, 5);
+            ctx.fillStyle = "#ffd94d";
+            ctx.beginPath(); ctx.arc(cx, cy - 8, 13, 0, 6.29); ctx.fill();
+            ctx.strokeStyle = "#c9930a"; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(cx, cy - 8, 13, 0, 6.29); ctx.stroke();
+            ctx.fillStyle = "#5a4632"; rr(cx - 9, cy - 26, 18, 7, 3); ctx.fill();
+          } else if (id === "fence") {
+            ctx.fillStyle = "#a9743f";
+            [0.14, 0.44, 0.74].forEach(function (f) {
+              ctx.beginPath();
+              ctx.moveTo(x + s * f, y + s - 6); ctx.lineTo(x + s * f, y + 16);
+              ctx.lineTo(x + s * f + 6, y + 8); ctx.lineTo(x + s * f + 12, y + 16);
+              ctx.lineTo(x + s * f + 12, y + s - 6); ctx.closePath(); ctx.fill();
+            });
+            ctx.fillStyle = "#8a5a2b";
+            ctx.fillRect(x + 2, y + 24, s - 4, 6); ctx.fillRect(x + 2, y + 40, s - 4, 6);
+          } else if (id === "flower") {
+            ctx.strokeStyle = "#4c8c3e"; ctx.lineWidth = 3; ctx.lineCap = "round";
+            [[-13, 4], [0, -6], [13, 4]].forEach(function (o) {
+              ctx.beginPath(); ctx.moveTo(cx + o[0], y + s - 8); ctx.lineTo(cx + o[0], cy + o[1]); ctx.stroke();
+            });
+            [["#ff8fb3", -13, 0], ["#ffd94d", 0, -10], ["#c9a7ff", 13, 0]].forEach(function (f) {
+              ctx.fillStyle = f[0];
+              for (var k = 0; k < 5; k++) {
+                var a = k / 5 * 6.283;
+                ctx.beginPath(); ctx.arc(cx + f[1] + Math.cos(a) * 6, cy + f[2] + Math.sin(a) * 6, 5, 0, 6.29); ctx.fill();
+              }
+              ctx.fillStyle = "#ffb703";
+              ctx.beginPath(); ctx.arc(cx + f[1], cy + f[2], 3.6, 0, 6.29); ctx.fill();
+            });
+          }
+          ctx.restore();
+        }
+        function drawResource(r, time) {
+          var shakeX = r.shake > 0 ? Math.sin(time * 55 + r.seed) * 4 * r.shake : 0;
+          ctx.save();
+          ctx.translate(r.x + shakeX, r.y);
+          ctx.fillStyle = "rgba(0,0,0,0.16)";
+          ctx.beginPath(); ctx.ellipse(0, 16, 24, 7, 0, 0, 6.29); ctx.fill();
+          if (!r.alive) {
+            if (r.kind === "wood") {
+              ctx.fillStyle = "#a9743f"; rr(-11, 2, 22, 14, 4); ctx.fill();
+              ctx.fillStyle = "#e8cf8f"; ctx.beginPath(); ctx.ellipse(0, 3, 11, 4.5, 0, 0, 6.29); ctx.fill();
+            } else {
+              ctx.strokeStyle = "#4c8c3e"; ctx.lineWidth = 3; ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(-6, 14); ctx.lineTo(-9, 2); ctx.moveTo(0, 14); ctx.lineTo(0, 0); ctx.moveTo(6, 14); ctx.lineTo(9, 2);
+              ctx.stroke();
+            }
+            ctx.restore();
+            return;
+          }
+          if (r.kind === "wood") {
+            ctx.fillStyle = "#8a6844"; rr(-7, -14, 14, 32, 5); ctx.fill();
+            ctx.fillStyle = "#5da24a";
+            ctx.beginPath(); ctx.arc(0, -38, 27, 0, 6.29); ctx.fill();
+            ctx.fillStyle = "#6fb85a";
+            ctx.beginPath(); ctx.arc(-19, -24, 18, 0, 6.29); ctx.fill();
+            ctx.fillStyle = "#4c8c3e";
+            ctx.beginPath(); ctx.arc(19, -24, 18, 0, 6.29); ctx.fill();
+            ctx.fillStyle = "#e0483e";
+            [[-12, -42], [10, -50], [16, -28], [-18, -26]].forEach(function (p) {
+              ctx.beginPath(); ctx.arc(p[0], p[1], 3.6, 0, 6.29); ctx.fill();
+            });
+          } else if (r.kind === "stone") {
+            ctx.fillStyle = "#8d99a6";
+            ctx.beginPath();
+            ctx.moveTo(-26, 16); ctx.lineTo(-18, -12); ctx.lineTo(2, -24); ctx.lineTo(24, -8); ctx.lineTo(27, 16);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "#a7b4c2";
+            ctx.beginPath();
+            ctx.moveTo(-18, -12); ctx.lineTo(2, -24); ctx.lineTo(6, 16); ctx.lineTo(-12, 16);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = "rgba(84,99,111,0.6)"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(2, -24); ctx.lineTo(6, 16); ctx.stroke();
+          } else {
+            ctx.strokeStyle = "#4c8c3e"; ctx.lineWidth = 4; ctx.lineCap = "round";
+            for (var k = -2; k <= 2; k++) {
+              ctx.beginPath();
+              ctx.moveTo(k * 8, 16);
+              ctx.quadraticCurveTo(k * 10, -2, k * 12, -16 - Math.abs(2 - Math.abs(k)) * 4);
+              ctx.stroke();
+            }
+            ctx.fillStyle = "#ff8fb3";
+            ctx.beginPath(); ctx.arc(-14, -14, 4.5, 0, 6.29); ctx.fill();
+            ctx.fillStyle = "#ffd94d";
+            ctx.beginPath(); ctx.arc(15, -12, 4.5, 0, 6.29); ctx.fill();
+          }
+          if (r.hp < 3) {
+            ctx.fillStyle = "rgba(255,255,255,0.85)"; rr(-18, -78, 36, 7, 3.5); ctx.fill();
+            ctx.fillStyle = "#5da24a"; rr(-17, -77, 34 * r.hp / 3, 5, 2.5); ctx.fill();
+          }
+          ctx.restore();
+        }
+        function drawPlayer(time) {
+          var bob = player.moving || keys["arrowleft"] || keys["arrowright"] || keys["arrowup"] || keys["arrowdown"] ? Math.abs(Math.sin(player.walkPhase)) * 3 : Math.sin(time * 2.4) * 1.2;
+          ctx.save();
+          ctx.translate(player.x, player.y - bob);
+          ctx.fillStyle = "rgba(0,0,0,0.2)";
+          ctx.beginPath(); ctx.ellipse(0, 20 + bob, 15, 5, 0, 0, 6.29); ctx.fill();
+          var legSwing = Math.sin(player.walkPhase) * 7;
+          ctx.fillStyle = "#3a4a5a";
+          rr(-9 + legSwing * 0.4, 6, 7, 15, 3); ctx.fill();
+          rr(2 - legSwing * 0.4, 6, 7, 15, 3); ctx.fill();
+          ctx.fillStyle = "#0f766e"; rr(-12, -16, 24, 25, 8); ctx.fill();
+          ctx.fillStyle = "#ffcf9e";
+          ctx.beginPath(); ctx.arc(0, -27, 12, 0, 6.29); ctx.fill();
+          ctx.fillStyle = "#e0483e";
+          ctx.beginPath(); ctx.arc(0, -30, 12.5, Math.PI, 6.29); ctx.fill();
+          ctx.fillRect(player.face > 0 ? 2 : -17, -32, 15, 4.5);
+          ctx.fillStyle = "#2b2b2b";
+          ctx.beginPath(); ctx.arc(player.face * 4.5, -26, 1.9, 0, 6.29); ctx.fill();
+          ctx.strokeStyle = "#b5651d"; ctx.lineWidth = 2; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.arc(player.face * 3, -21.5, 3.6, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+          /* うでと斧 */
+          var chopping = targetRes && targetRes.alive && Math.hypot(targetRes.x - player.x, targetRes.y + 20 - player.y) < 58;
+          ctx.save();
+          ctx.translate(player.face * 11, -10);
+          if (chopping) {
+            var swing = Math.sin(player.chopPhase) * 0.95;
+            ctx.rotate(player.face * (0.5 + swing));
+            ctx.strokeStyle = "#ffcf9e"; ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(player.face * 13, 5); ctx.stroke();
+            ctx.translate(player.face * 13, 5);
+            ctx.rotate(player.face * 0.7);
+            ctx.fillStyle = "#a9743f"; rr(-2.5, -4, 5, 27, 2.5); ctx.fill();
+            ctx.fillStyle = "#9fb3c8";
+            ctx.beginPath();
+            ctx.moveTo(0, -6); ctx.lineTo(player.face * 15, -1); ctx.lineTo(player.face * 15, 11); ctx.lineTo(0, 7);
+            ctx.closePath(); ctx.fill();
+          } else {
+            ctx.strokeStyle = "#ffcf9e"; ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(player.face * 6, 13); ctx.stroke();
+          }
+          ctx.restore();
+          ctx.restore();
+        }
+        function draw(time) {
+          ctx.clearRect(0, 0, W, H);
+          drawGround();
+          var r, c, idx;
+          for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
+            idx = r * COLS + c;
+            if (grid[idx].base) drawPart(grid[idx].base, PX + c * CELL, PY + r * CELL, CELL);
+          }
+          var drawables = [];
+          resources.forEach(function (res) { drawables.push({ y: res.y + 16, fn: function () { drawResource(res, time); } }); });
+          for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
+            (function (cc, rrow) {
+              var cell = grid[rrow * COLS + cc];
+              if (cell.item) drawables.push({ y: PY + (rrow + 1) * CELL, fn: function () { drawPart(cell.item, PX + cc * CELL, PY + rrow * CELL, CELL); } });
+            })(c, r);
+          }
+          drawables.push({ y: player.y + 20, fn: function () { drawPlayer(time); } });
+          drawables.sort(function (a, b) { return a.y - b.y; });
+          drawables.forEach(function (d) { d.fn(); });
+
+          if (roofVisible) {
+            ctx.save();
+            ctx.globalAlpha = mode === "build" ? 0.62 : 0.96;
+            for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
+              idx = r * COLS + c;
+              if (grid[idx].roof) drawPart(grid[idx].roof, PX + c * CELL, PY + r * CELL, CELL);
+            }
+            ctx.restore();
+          }
+          if (night) {
+            ctx.fillStyle = "rgba(18,28,72,0.52)";
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "#ffffff";
+            for (var s = 0; s < 60; s++) {
+              var sx = (s * 137.5) % W, sy = (s * 89.3) % (H * 0.6);
+              ctx.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(time * 1.6 + s));
+              ctx.beginPath(); ctx.arc(sx, sy, 1.7, 0, 6.29); ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = "#fdf6d8";
+            ctx.beginPath(); ctx.arc(726, 58, 24, 0, 6.29); ctx.fill();
+            ctx.fillStyle = "rgba(18,28,72,0.9)";
+            ctx.beginPath(); ctx.arc(714, 50, 21, 0, 6.29); ctx.fill();
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            function glow(x, y, rad, alpha) {
+              var gg = ctx.createRadialGradient(x, y, 4, x, y, rad);
+              gg.addColorStop(0, "rgba(255,214,90," + alpha + ")");
+              gg.addColorStop(1, "rgba(255,214,90,0)");
+              ctx.fillStyle = gg;
+              ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.29); ctx.fill();
+            }
+            for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
+              if (grid[r * COLS + c].item === "lamp") glow(PX + c * CELL + CELL / 2, PY + r * CELL + CELL / 2 - 8, 105, 0.75);
+            }
+            glow(player.x, player.y - 14, 72, 0.4);
+            ctx.restore();
+          }
+          particles.forEach(function (p) {
+            ctx.globalAlpha = Math.max(0, p.life * 1.8);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+          });
+          ctx.globalAlpha = 1;
+          floaters.forEach(function (f) {
+            ctx.globalAlpha = Math.min(1, f.life);
+            ctx.font = "800 21px sans-serif";
+            ctx.textAlign = "center";
+            ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,0.9)";
+            ctx.strokeText(f.text, f.x, f.y);
+            ctx.fillStyle = "#2e6b1e";
+            ctx.fillText(f.text, f.x, f.y);
+          });
+          ctx.globalAlpha = 1;
+          confetti.forEach(function (cf) {
+            ctx.save();
+            ctx.translate(cf.x, cf.y); ctx.rotate(cf.rot);
+            ctx.fillStyle = cf.color;
+            ctx.fillRect(-5, -3, 10, 6);
+            ctx.restore();
+          });
+        }
+        function loop(ts) {
+          if (!open_) return;
+          var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+          lastTs = ts;
+          update(dt);
+          draw(ts / 1000);
+          rafId = requestAnimationFrame(loop);
+        }
+
+        /* ---- 開く・閉じる ---- */
+        function countPlay() {
+          if (counted) return;
+          counted = true;
+          var key = "ie-tsukuri-plays-2026";
+          fetch("https://countapi.mileshilliard.com/api/v1/hit/" + key)
+            .then(function (res) { return res.ok ? res.json() : Promise.reject(new Error("hit")); })
+            .then(function (data) {
+              var n = data && typeof data.value === "number" ? data.value : null;
+              var countEl = card.querySelector(".play-count");
+              if (n !== null && countEl) {
+                countEl.setAttribute("data-count", String(n));
+                countEl.textContent = (window.__homeCountText ? window.__homeCountText(n) : n);
+                countEl.hidden = false;
+              }
+            })
+            .catch(function () { /* 回数が数えられなくても遊べる */ });
+        }
+        function openGame(ev) {
+          if (ev) ev.preventDefault();
+          open_ = true;
+          overlay.classList.add("open");
+          overlay.setAttribute("aria-hidden", "false");
+          document.body.style.overflow = "hidden";
+          renderTexts();
+          countPlay();
+          lastTs = performance.now();
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(loop);
+          document.getElementById("house-close").focus();
+        }
+        function closeGame() {
+          open_ = false;
+          overlay.classList.remove("open");
+          overlay.setAttribute("aria-hidden", "true");
+          document.body.style.overflow = "";
+          cancelAnimationFrame(rafId);
+          keys = {};
+          card.focus();
+        }
+        card.addEventListener("click", openGame);
+        document.getElementById("house-close").addEventListener("click", closeGame);
+        renderTexts();
+        draw(0);
       })();
     </script>
   </body>
