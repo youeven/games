@@ -53,6 +53,50 @@
         -webkit-user-select: none;
       }
       ruby rt { font-size: .52em; font-weight: 400; }
+
+      /* ---- 遊んでいる間は画面を固定する ----
+         大きくスワイプしたり連打したりしても、スクロール・引っぱって更新・
+         ピンチ拡大でゲームから抜けないようにする。終わったら元に戻る。 */
+      html.screen-locked, html.screen-locked body {
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      html.screen-locked body {
+        position: fixed; inset: 0; width: 100%;
+        touch-action: none;
+        -webkit-touch-callout: none;
+      }
+      /* 固定中は、掘るのに必要なもの（山・スコア・時間・ツルハシ）だけを見せる */
+      html.screen-locked .langbar,
+      html.screen-locked h1,
+      html.screen-locked .sub,
+      html.screen-locked #materialsPanel,
+      html.screen-locked #housePanel,
+      html.screen-locked #collectionTitle,
+      html.screen-locked #collection,
+      html.screen-locked .foot,
+      html.screen-locked .stat.champion,
+      html.screen-locked #startBtn,
+      html.screen-locked .up-note { display: none !important; }
+      html.screen-locked .wrap { padding-top: 10px; padding-bottom: 10px; }
+      html.screen-locked .controls { margin: 6px 0 2px; }
+      html.screen-locked .scene {
+        /* 画面の高さに合わせて山を少し小さくし、ツルハシのボタンまで全部見えるように */
+        width: min(100%, max(230px, calc((100vh - 430px) * 4 / 3)));
+        width: min(100%, max(230px, calc((100dvh - 430px) * 4 / 3)));
+        margin: 0 auto;
+        touch-action: none;
+      }
+      html.screen-locked button { touch-action: none; -webkit-touch-callout: none; }
+      @media (max-height: 560px) {
+        html.screen-locked .mountain-banner { display: none; }
+        html.screen-locked .status { grid-template-columns: repeat(4, 1fr); }
+        html.screen-locked .stat .value { font-size: 20px; }
+        html.screen-locked .scene {
+          width: min(72%, max(200px, calc((100vh - 300px) * 4 / 3)));
+          width: min(72%, max(200px, calc((100dvh - 300px) * 4 / 3)));
+        }
+      }
       .langbar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 2px 0 12px; }
       .langbtn {
         font-family: inherit; font-size: 14.5px; font-weight: 800;
@@ -1255,6 +1299,41 @@
       $("resultHouseBtn").addEventListener("click", openHouse);
       $("houseCloseBtn").addEventListener("click", function () { houseOverlay.classList.remove("show"); });
 
+      // ---------- 遊んでいる間の画面固定 ----------
+      // 大きく揺らす・スワイプする・連打しても、スクロールや拡大で抜けないようにする
+      var screenLocked = false, scrollBeforeLock = 0;
+      function lockScreen() {
+        if (screenLocked) return;
+        scrollBeforeLock = window.scrollY || document.documentElement.scrollTop || 0;
+        window.scrollTo(0, 0);
+        document.documentElement.classList.add("screen-locked");
+        screenLocked = true;
+      }
+      function unlockScreen() {
+        if (!screenLocked) return;
+        document.documentElement.classList.remove("screen-locked");
+        screenLocked = false;
+        window.scrollTo(0, scrollBeforeLock);
+      }
+      function preventWhileLocked(ev) { if (screenLocked) ev.preventDefault(); }
+      // 指のスワイプ（スクロール／引っぱって更新／戻るジェスチャーのきっかけ）を止める
+      document.addEventListener("touchmove", preventWhileLocked, { passive: false });
+      // ピンチ拡大（iOSのジェスチャー）を止める
+      document.addEventListener("gesturestart", preventWhileLocked, { passive: false });
+      document.addEventListener("gesturechange", preventWhileLocked, { passive: false });
+      // マウスホイールと長押しメニューも止める
+      window.addEventListener("wheel", preventWhileLocked, { passive: false });
+      document.addEventListener("contextmenu", preventWhileLocked);
+      // キーボードのスクロールキーも止める（ボタンの上のスペース＝掘る、はそのまま）
+      document.addEventListener("keydown", function (ev) {
+        if (!screenLocked) return;
+        var k = ev.key;
+        if (k === "ArrowUp" || k === "ArrowDown" || k === "ArrowLeft" || k === "ArrowRight" ||
+            k === "PageUp" || k === "PageDown" || k === "Home" || k === "End") {
+          ev.preventDefault();
+        }
+      });
+
       // ---------- game flow ----------
       function updateTimerUI() {
         timeVal.textContent = Math.max(0, Math.ceil(timeLeft));
@@ -1278,6 +1357,7 @@
         newRecord.classList.remove("show");
         playing = true;
         hintState = "playing";
+        lockScreen(); // 遊んでいる間は画面を固定する
         mountainBtn.disabled = false;
         startBtn.disabled = true;
         refreshHintAndStart();
@@ -1311,6 +1391,7 @@
       function endGame() {
         playing = false;
         hintState = "thanks";
+        unlockScreen(); // 時間切れで固定を外し、結果や家をスクロールして見られるようにする
         clearInterval(timerId);
         mountainBtn.disabled = true;
         startBtn.disabled = false;

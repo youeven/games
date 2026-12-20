@@ -21,6 +21,24 @@
   }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 10px 12px 16px; }
 
+  /* ===== 遊んでいる間は画面を固定（大きくスワイプしてもスクロールで抜けない） ===== */
+  html.playing-lock { overflow: hidden; overscroll-behavior: none; }
+  body.playing-lock {
+    position: fixed; inset: 0; width: 100%;
+    overflow: hidden; overscroll-behavior: none;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none; user-select: none;
+  }
+  body.playing-lock .wrap { height: 100dvh; display: flex; flex-direction: column; }
+  /* 遊んでいる間は言語ボタンと遊び方を隠して、ゲーム画面だけを画面内に収める */
+  body.playing-lock .langbar, body.playing-lock .howto { display: none; }
+  body.playing-lock .hud { flex: 0 0 auto; }
+  body.playing-lock .stage {
+    flex: 0 1 auto; margin: auto;
+    width: min(100%, calc((100dvh - 96px) * 16 / 9));
+  }
+
   /* ===== Language buttons (same 7 as the game home) ===== */
   .langbar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 2px 0 10px; }
   .langbar button {
@@ -117,6 +135,8 @@
     .chip { font-size: 15px; padding: 4px 11px 5px; border-width: 2.5px; }
     .icon-btn { font-size: 14px; padding: 6px 11px; }
     .stage { border-width: 3px; border-radius: 14px; }
+    /* 狭い画面ではHUDが2段になる分、ゲーム画面を少し小さくして全部収める */
+    body.playing-lock .stage { width: min(100%, calc((100dvh - 160px) * 16 / 9)); }
   }
 </style>
 </head>
@@ -678,6 +698,7 @@
     bestScore = Math.max(bestScore, score);
     renderOver();
     overlayOver.hidden = false;
+    setScreenLock(false); // 遊び終わったら画面の固定を外す
   }
 
   /* ---------- update ---------- */
@@ -1416,12 +1437,41 @@
     } catch (e) { /* 数えられなくてもゲームはそのまま */ }
   }
 
+  /* ---------- 遊んでいる間の画面固定 ----------
+     スタートで固定し、ゲームオーバーで外す（休憩中は固定したまま）。
+     大きくスワイプしてもページがスクロールしたり引っ張って更新されたりしない。 */
+  var screenLocked = false;
+  function setScreenLock(on) {
+    if (on === screenLocked) return;
+    screenLocked = on;
+    document.documentElement.classList.toggle("playing-lock", on);
+    document.body.classList.toggle("playing-lock", on);
+    if (on) {
+      window.scrollTo(0, 0);
+    } else {
+      // 固定を外したあとも「もういちど」ボタンが見える位置にゲーム画面を合わせる
+      var stage = document.querySelector(".stage");
+      if (stage) requestAnimationFrame(function () { stage.scrollIntoView({ block: "center" }); });
+    }
+  }
+  // 固定中は指の動きでページ側が動かないように止める（ゲームの操作は pointer イベントで受ける）
+  document.addEventListener("touchmove", function (e) {
+    if (screenLocked) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("wheel", function (e) {
+    if (screenLocked) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("gesturestart", function (e) {
+    if (screenLocked) e.preventDefault(); // ピンチで拡大してずれるのも止める
+  });
+
   /* ---------- buttons ---------- */
   function startGame() {
     ensureAudio();
     countPlay();
     resetGame();
     state = "playing";
+    setScreenLock(true);
     overlayReady.hidden = true;
     overlayOver.hidden = true;
     overlayPause.hidden = true;

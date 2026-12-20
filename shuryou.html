@@ -56,6 +56,19 @@
       }
       .wrap { max-width: 880px; margin: 0 auto; padding: 14px 14px 40px; }
 
+      /* ---------- 遊んでいる間の画面固定 ----------
+         狩りの間だけ body に .screen-locked が付く。大きくスワイプしても
+         画面がスクロールしたり、引っぱられて抜けたりしないようにする。
+         終わったら外れて、また下までスクロールできる。 */
+      html.screen-locked { overflow: hidden; overscroll-behavior: none; }
+      body.screen-locked {
+        position: fixed; left: 0; right: 0; width: 100%;
+        overflow: hidden; overscroll-behavior: none;
+        touch-action: none;
+        user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      }
+      body.screen-locked * { touch-action: none; }
+
       h1 {
         font-size: 1.55rem; margin: 4px 0 2px; letter-spacing: 0.02em;
       }
@@ -1303,10 +1316,60 @@
           state.raf = requestAnimationFrame(loop);
         }
 
+        /* ---------------- 遊んでいる間の画面固定 ----------------
+           狩りが始まったら画面を固定して、大きくスワイプしても
+           スクロールや引っぱりで抜けないようにする。狩りが終わったら
+           固定を外して、元の場所に戻す（お店や家づくりへスクロールできる）。 */
+        var screenLocked = false;
+        var lockedScrollY = 0;
+        function lockScreen() {
+          if (screenLocked) return;
+          /* 固定する前に、スコアと森とポーズボタンが見える場所へ寄せる。
+             半分しか見えないまま固定されると困るため。全部見えていれば動かさない。 */
+          var hud = document.getElementById("hudBar");
+          var controls = document.querySelector(".controls");
+          if (hud && controls) {
+            var hudRect = hud.getBoundingClientRect();
+            var controlsRect = controls.getBoundingClientRect();
+            if (hudRect.top < 0 || controlsRect.bottom > window.innerHeight) {
+              window.scrollTo(0, Math.max(0, (window.pageYOffset || 0) + hudRect.top - 8));
+            }
+          }
+          lockedScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+          document.body.style.top = (-lockedScrollY) + "px";
+          document.documentElement.classList.add("screen-locked");
+          document.body.classList.add("screen-locked");
+          screenLocked = true;
+        }
+        function unlockScreen() {
+          if (!screenLocked) return;
+          screenLocked = false;
+          document.body.classList.remove("screen-locked");
+          document.documentElement.classList.remove("screen-locked");
+          document.body.style.top = "";
+          window.scrollTo(0, lockedScrollY);
+        }
+        /* 固定中は、指のスワイプ・ピンチ・ホイール・キーでも画面を動かさない */
+        document.addEventListener("touchmove", function (evt) {
+          if (screenLocked) evt.preventDefault();
+        }, { passive: false });
+        document.addEventListener("gesturestart", function (evt) {
+          if (screenLocked) evt.preventDefault();
+        });
+        document.addEventListener("wheel", function (evt) {
+          if (screenLocked) evt.preventDefault();
+        }, { passive: false });
+        document.addEventListener("keydown", function (evt) {
+          if (!screenLocked) return;
+          var scrollKeys = [" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End"];
+          if (scrollKeys.indexOf(evt.key) !== -1) evt.preventDefault();
+        });
+
         function startHunt() {
           ensureAudio();
           clearAnimals();
           state.playing = true; state.paused = false;
+          lockScreen();
           state.timeLeft = 60; state.spawnTimer = 0.2; state.lastTs = 0;
           state.huntScore = 0; state.huntCaught = 0; state.huntCoins = 0;
           startOverlay.classList.add("hidden");
@@ -1323,6 +1386,7 @@
 
         function endHunt() {
           state.playing = false;
+          unlockScreen();
           cancelAnimationFrame(state.raf);
           clearAnimals();
           els.pauseBtn.disabled = true;

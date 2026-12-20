@@ -276,19 +276,40 @@
       .notice:active { transform: translateY(0); }
       .notice .arrow { font-size: 20px; line-height: 1; }
       /* ---- 戦国・城作りゲーム（ホームの中で開く） ---- */
+      /* 遊んでいる間は画面を固定する：大きくドラッグしても
+         ページがスクロールしたり、引っぱって抜けたりしない */
+      body.game-locked {
+        position: fixed;
+        left: 0;
+        right: 0;
+        width: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
       .house-overlay {
         position: fixed;
         inset: 0;
+        height: 100dvh;
         z-index: 60;
         display: none;
         flex-direction: column;
         background: var(--bg);
         color: var(--ink);
-        overflow-y: auto;
-        overscroll-behavior: contain;
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: manipulation;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
       }
       .house-overlay.open { display: flex; }
+      .house-overlay input {
+        -webkit-user-select: text;
+        user-select: text;
+        touch-action: auto;
+      }
       .house-top {
+        flex: none;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -342,23 +363,32 @@
       .house-btn.is-active { background: var(--house); border-color: var(--house); color: #fff; }
       .house-btn.danger-arm { background: var(--katana); border-color: var(--katana); color: #fff; }
       .house-stage {
+        flex: 1 1 auto;
+        min-height: 0;
         width: 100%;
         max-width: 920px;
         margin: 0 auto;
         padding: 4px 16px 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       .house-canvas-wrap {
         position: relative;
+        flex: none;
+        width: 100%;
+        aspect-ratio: 4 / 3;
         border-radius: 20px;
         overflow: hidden;
         border: 3px solid var(--card-edge);
         box-shadow: 0 12px 28px var(--shadow);
         background: #a8d8f5;
+        touch-action: none;
       }
       #house-canvas {
         display: block;
         width: 100%;
-        height: auto;
+        height: 100%;
         touch-action: none;
         cursor: pointer;
       }
@@ -381,7 +411,15 @@
         transition: opacity 0.25s ease, transform 0.25s ease;
       }
       .house-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+      /* ボタン置き場だけは中でスクロールできる（画面全体は動かない） */
       .house-panel {
+        flex: 0 1 auto;
+        min-height: 0;
+        max-height: 38dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
         width: 100%;
         max-width: 920px;
         margin: 0 auto;
@@ -389,6 +427,12 @@
         display: flex;
         flex-direction: column;
         gap: 10px;
+      }
+      @media (max-height: 520px) {
+        .house-top { padding-top: 8px; gap: 6px; }
+        .house-title { font-size: 18px; }
+        .house-res { min-height: 32px; padding: 3px 10px; font-size: 14px; }
+        .house-panel { max-height: 38dvh; padding-top: 8px; }
       }
       .house-row {
         display: flex;
@@ -1615,6 +1659,68 @@
         if (!overlay || !canvas || !card) return;
         var ctx = canvas.getContext("2d");
 
+        /* ---- 遊んでいる間は画面を固定する ----
+           大きくドラッグ・ピンチ・引っぱっても、スクロールや
+           ズームでゲームから抜けないようにする。ボタン置き場
+           （.house-panel）の中だけはスクロールできる。 */
+        var stageEl = overlay.querySelector(".house-stage");
+        var wrapEl = overlay.querySelector(".house-canvas-wrap");
+        var panelEl = overlay.querySelector(".house-panel");
+        var savedScrollY = 0;
+        var viewportMeta = document.querySelector('meta[name="viewport"]');
+        var savedViewport = viewportMeta ? viewportMeta.getAttribute("content") : null;
+        function fitCanvas() {
+          if (!stageEl || !wrapEl) return;
+          var availW = stageEl.clientWidth - 32;
+          var availH = stageEl.clientHeight - 4;
+          if (availW <= 0 || availH <= 0) return;
+          wrapEl.style.width = Math.floor(Math.min(availW, availH * 4 / 3)) + "px";
+        }
+        if (window.ResizeObserver && stageEl) new ResizeObserver(fitCanvas).observe(stageEl);
+        window.addEventListener("resize", fitCanvas);
+        window.addEventListener("orientationchange", fitCanvas);
+        function lockScreen() {
+          savedScrollY = window.scrollY || window.pageYOffset || 0;
+          document.body.style.top = (-savedScrollY) + "px";
+          document.body.classList.add("game-locked");
+          document.documentElement.style.overflow = "hidden";
+          document.documentElement.style.overscrollBehavior = "none";
+          if (viewportMeta) {
+            viewportMeta.setAttribute("content",
+              "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+          }
+          overlay.scrollTop = 0;
+          if (panelEl) panelEl.scrollTop = 0;
+          fitCanvas();
+        }
+        function unlockScreen() {
+          document.body.classList.remove("game-locked");
+          document.body.style.top = "";
+          document.documentElement.style.overflow = "";
+          document.documentElement.style.overscrollBehavior = "";
+          if (viewportMeta && savedViewport) viewportMeta.setAttribute("content", savedViewport);
+          window.scrollTo(0, savedScrollY);
+        }
+        function inPanel(ev) {
+          return !!(panelEl && ev.target && panelEl.contains(ev.target));
+        }
+        overlay.addEventListener("touchmove", function (ev) {
+          if (!open_ || inPanel(ev)) return;
+          ev.preventDefault();
+        }, { passive: false });
+        overlay.addEventListener("wheel", function (ev) {
+          if (!open_) return;
+          if (ev.ctrlKey || !inPanel(ev)) ev.preventDefault();
+        }, { passive: false });
+        ["gesturestart", "gesturechange", "gestureend"].forEach(function (name) {
+          document.addEventListener(name, function (ev) {
+            if (open_) ev.preventDefault();
+          }, { passive: false });
+        });
+        overlay.addEventListener("dblclick", function (ev) {
+          if (open_ && !inPanel(ev)) ev.preventDefault();
+        });
+
         var inv = { wood: 5, stone: 4, bamboo: 3, rice: 3, gold: 0 };
         var gathered = { wood: 0, stone: 0, bamboo: 0, rice: 0, gold: 0 };
         var grid = [];
@@ -2337,9 +2443,11 @@
         canvas.addEventListener("pointerleave", function () { hoverCell = null; });
         window.addEventListener("keydown", function (ev) {
           if (!open_) return;
+          if (ev.target && ev.target.tagName === "INPUT") return;
           var k = ev.key.toLowerCase();
           keys[k] = true;
-          if (k.indexOf("arrow") === 0 || k === " ") ev.preventDefault();
+          if (k.indexOf("arrow") === 0 || k === " " ||
+              k === "pageup" || k === "pagedown" || k === "home" || k === "end") ev.preventDefault();
           if (ev.key === "Escape") closeGame();
           if (k === " ") {
             var foe = null, foeD = 110;
@@ -4051,19 +4159,20 @@
           open_ = true;
           overlay.classList.add("open");
           overlay.setAttribute("aria-hidden", "false");
-          document.body.style.overflow = "hidden";
+          lockScreen();
           renderTexts();
+          fitCanvas();
           countPlay();
           lastTs = performance.now();
           cancelAnimationFrame(rafId);
           rafId = requestAnimationFrame(loop);
-          document.getElementById("house-close").focus();
+          document.getElementById("house-close").focus({ preventScroll: true });
         }
         function closeGame() {
           open_ = false;
           overlay.classList.remove("open");
           overlay.setAttribute("aria-hidden", "true");
-          document.body.style.overflow = "";
+          unlockScreen();
           cancelAnimationFrame(rafId);
           keys = {};
           card.focus();

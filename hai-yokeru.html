@@ -42,20 +42,23 @@
         -webkit-text-size-adjust: 100%;
       }
       .wrap {
-        max-width: 520px;
+        /* ゲーム画面が、遊ぶ前も画面固定中も同じ大きさで
+           1画面におさまる幅にする（高さが足りないときだけ細くなる） */
+        width: min(100%, 700px, calc((100vh - 222px - var(--bottom-padding, 0px)) * 0.75 + 28px));
+        width: min(100%, 700px, calc((100svh - 222px - var(--bottom-padding, 0px)) * 0.75 + 28px));
         margin: 0 auto;
-        padding: 16px 14px 28px;
+        padding: 18px 14px 32px;
       }
       h1 {
-        font-size: 1.55rem;
+        font-size: clamp(1.55rem, 6.8vw, 2rem);
         line-height: 1.3;
         margin: 4px 0 2px;
         letter-spacing: 0.02em;
       }
       .sub {
-        margin: 0 0 12px;
+        margin: 0 0 14px;
         color: var(--ink-soft);
-        font-size: 0.95rem;
+        font-size: 1.05rem;
         line-height: 1.6;
       }
       ruby rt { font-size: 0.55em; }
@@ -64,8 +67,8 @@
       .lang-bar {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 12px;
+        gap: 8px;
+        margin-bottom: 14px;
       }
       .lang-btn {
         border: 2px solid var(--line);
@@ -74,9 +77,9 @@
         border-radius: 999px;
         font: inherit;
         font-weight: 700;
-        font-size: 0.85rem;
-        padding: 5px 12px;
-        min-height: 36px;
+        font-size: 0.95rem;
+        padding: 8px 16px;
+        min-height: 46px;
         cursor: pointer;
       }
       .lang-btn:active { transform: translateY(1px); }
@@ -88,40 +91,55 @@
 
       /* スコア表示 */
       .hud {
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.25fr 0.95fr 1.15fr;
         gap: 8px;
         align-items: stretch;
-        margin-bottom: 10px;
+        margin-bottom: 8px;
       }
       .hud .box {
         background: var(--panel);
         border: 2px solid var(--line);
-        border-radius: 12px;
-        padding: 6px 12px;
-        min-height: 44px;
+        border-radius: 14px;
+        padding: 8px 6px;
+        min-height: 62px;
         display: flex;
+        flex-direction: column;
         align-items: center;
-        gap: 6px;
+        justify-content: center;
+        gap: 2px;
         font-weight: 700;
+        min-width: 0;
+        text-align: center;
       }
-      .hud .box .label { font-size: 0.78rem; color: var(--ink-soft); font-weight: 600; }
-      .hud .box .num { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
-      .hearts { font-size: 1.15rem; letter-spacing: 2px; color: var(--heart); }
+      .hud .box .label { font-size: 0.82rem; line-height: 1.3; color: var(--ink-soft); font-weight: 700; }
+      .hud .box .num { font-size: 1.5rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+      .hearts { font-size: 1.3rem; line-height: 1.15; letter-spacing: 2px; color: var(--heart); white-space: nowrap; }
       .hearts .lost { opacity: 0.22; filter: grayscale(1); }
-      .hud .spacer { flex: 1 1 auto; }
+      .hud .spacer { display: none; }
+      @media (max-width: 560px) {
+        .hud { grid-template-columns: 0.95fr 0.95fr 1.35fr 1fr 1.25fr; gap: 6px; }
+        .hud .box { padding: 8px 2px; }
+        .hud .box .label { font-size: 0.76rem; overflow-wrap: anywhere; }
+        .hud .tool-btn { font-size: 0.88rem; padding: 8px 2px; }
+      }
       .tool-btn {
         border: 2px solid var(--line);
         background: var(--panel);
         color: var(--ink);
-        border-radius: 12px;
+        border-radius: 14px;
         font: inherit;
         font-weight: 700;
-        font-size: 0.9rem;
-        padding: 6px 14px;
-        min-height: 44px;
-        min-width: 44px;
+        font-size: 1rem;
+        line-height: 1.25;
+        padding: 8px 6px;
+        min-height: 62px;
+        min-width: 0;
         cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid var(--sky-btn);
+        outline-offset: 2px;
       }
       .tool-btn:active { transform: translateY(1px); }
 
@@ -133,18 +151,18 @@
         gap: 6px;
         background: #fff3c4;
         border: 2px solid var(--gold);
-        border-radius: 12px;
-        padding: 8px 12px;
+        border-radius: 14px;
+        padding: 10px 12px;
         margin-bottom: 10px;
         font-weight: 800;
-        font-size: 1.05rem;
+        font-size: 1.15rem;
         text-align: center;
       }
       @media (prefers-color-scheme: dark) {
         .champion-bar { background: #3a2f14; }
       }
       .champion-bar .champion-value {
-        font-size: 1.25rem;
+        font-size: 1.4rem;
         font-variant-numeric: tabular-nums;
       }
       .overlay .champion-line {
@@ -152,14 +170,14 @@
         color: #5c4300;
         font-weight: 800;
         border-radius: 999px;
-        padding: 6px 16px;
+        padding: 8px 18px;
         margin-bottom: 14px;
-        font-size: 1rem;
+        font-size: 1.05rem;
       }
       .overlay .champion-msg {
         color: #ffd166;
         font-weight: 900;
-        font-size: 1.15rem;
+        font-size: 1.25rem;
         min-height: 1.6em;
         margin-bottom: 6px;
         line-height: 1.4;
@@ -168,7 +186,7 @@
       /* ゲーム画面 */
       .stage {
         position: relative;
-        border-radius: 18px;
+        border-radius: 20px;
         overflow: hidden;
         border: 3px solid var(--line);
         background: #8ecfe8;
@@ -190,8 +208,8 @@
         background: rgba(20, 40, 60, 0.82);
         color: #fff;
         font-weight: 800;
-        font-size: 0.95rem;
-        padding: 6px 16px;
+        font-size: 1.05rem;
+        padding: 8px 18px;
         border-radius: 999px;
         opacity: 0;
         pointer-events: none;
@@ -214,19 +232,19 @@
       }
       .overlay[hidden] { display: none; }
       .overlay h2 {
-        margin: 0 0 8px;
-        font-size: 1.7rem;
+        margin: 0 0 10px;
+        font-size: 2rem;
         line-height: 1.35;
         text-shadow: 0 2px 8px rgba(0,0,0,0.35);
       }
       .overlay p {
-        margin: 0 0 16px;
-        font-size: 1rem;
+        margin: 0 0 18px;
+        font-size: 1.1rem;
         line-height: 1.7;
         max-width: 21em;
       }
       .overlay .final-score {
-        font-size: 2.6rem;
+        font-size: 3rem;
         font-weight: 900;
         line-height: 1.1;
         margin: 2px 0 4px;
@@ -244,10 +262,10 @@
         background: var(--accent);
         color: var(--accent-ink);
         font: inherit;
-        font-size: 1.2rem;
+        font-size: 1.35rem;
         font-weight: 900;
-        padding: 14px 38px;
-        min-height: 56px;
+        padding: 16px 46px;
+        min-height: 66px;
         cursor: pointer;
         box-shadow: 0 4px 0 rgba(0,0,0,0.25);
       }
@@ -256,18 +274,18 @@
       /* スマホ用ボタン */
       .pad {
         display: flex;
-        gap: 12px;
+        gap: 14px;
         margin-top: 12px;
       }
       .pad button {
         flex: 1;
-        min-height: 64px;
-        border-radius: 16px;
+        min-height: 84px;
+        border-radius: 18px;
         border: 2px solid var(--line);
         background: var(--panel);
         color: var(--ink);
         font: inherit;
-        font-size: 1.7rem;
+        font-size: 2.2rem;
         font-weight: 900;
         cursor: pointer;
         touch-action: none;
@@ -281,15 +299,15 @@
       }
 
       .howto {
-        margin-top: 16px;
+        margin-top: 20px;
         background: var(--panel);
         border: 2px solid var(--line);
-        border-radius: 14px;
-        padding: 12px 16px;
+        border-radius: 16px;
+        padding: 16px 20px;
         line-height: 1.8;
-        font-size: 0.95rem;
+        font-size: 1.05rem;
       }
-      .howto h2 { font-size: 1.05rem; margin: 0 0 4px; }
+      .howto h2 { font-size: 1.2rem; margin: 0 0 6px; }
       .howto ul { margin: 4px 0 4px; padding-left: 1.3em; }
       .howto li { margin: 2px 0; }
       .dot {
@@ -302,8 +320,8 @@
       .dot.ash { background: #8a8378; }
       .dot.mikan { background: #f58a07; }
       .fact {
-        margin-top: 12px;
-        font-size: 0.88rem;
+        margin-top: 14px;
+        font-size: 1rem;
         color: var(--ink-soft);
         line-height: 1.7;
       }
@@ -315,6 +333,81 @@
         padding: 0 7px;
         font-family: inherit;
         font-weight: 700;
+      }
+
+      /* 遊んでいる間は画面を固定する（大きく指を動かしても
+         スクロール・引っぱり更新・拡大でゲームから抜けないように） */
+      html.screen-locked { overflow: hidden; overscroll-behavior: none; }
+      body.playing-locked {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      body.playing-locked .wrap {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        /* 左右の余白は遊ぶ前と同じにして、ゲーム画面の大きさを変えない */
+        padding: 10px 14px max(12px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      /* 固定中は説明などを隠して、スコア・ゲーム画面・ボタンが
+         1画面に全部おさまるようにする */
+      body.playing-locked .lang-bar,
+      body.playing-locked h1,
+      body.playing-locked .sub,
+      body.playing-locked .howto,
+      body.playing-locked .fact { display: none; }
+      body.playing-locked .hud { gap: 6px; margin-bottom: 6px; }
+      body.playing-locked .hud .box {
+        padding: 5px 4px;
+        min-height: 54px;
+      }
+      body.playing-locked .hud .box .label { font-size: 0.78rem; }
+      @media (max-width: 560px) {
+        body.playing-locked .hud .box .label { font-size: 0.74rem; }
+        body.playing-locked .hud .tool-btn { font-size: 0.85rem; padding: 5px 2px; }
+      }
+      body.playing-locked .hud .box .num { font-size: 1.35rem; }
+      body.playing-locked .hearts { font-size: 1.15rem; letter-spacing: 1px; }
+      body.playing-locked .tool-btn {
+        padding: 5px 4px;
+        min-height: 54px;
+        font-size: 0.95rem;
+      }
+      body.playing-locked .champion-bar {
+        padding: 6px 10px;
+        margin-bottom: 6px;
+        font-size: 1.05rem;
+      }
+      body.playing-locked .champion-bar .champion-value { font-size: 1.2rem; }
+      /* ゲーム画面と左右ボタンは、遊ぶ前と同じ幅のまま */
+      body.playing-locked .pad { margin-top: 10px; gap: 12px; }
+      body.playing-locked .pad button { min-height: 72px; }
+      body.playing-locked canvas { -webkit-user-drag: none; }
+      /* 横向きなど高さが小さいときは、チャンピオン表示を隠して
+         ゲーム画面をできるだけ大きくする */
+      @media (max-height: 520px) {
+        .wrap {
+          width: min(100%, 700px, calc((100vh - 146px - var(--bottom-padding, 0px)) * 0.75 + 28px));
+          width: min(100%, 700px, calc((100svh - 146px - var(--bottom-padding, 0px)) * 0.75 + 28px));
+          padding: 10px 14px 18px;
+        }
+        body.playing-locked .wrap {
+          padding: 6px 14px max(8px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        }
+        body.playing-locked .champion-bar { display: none; }
+        body.playing-locked .hud .box,
+        body.playing-locked .tool-btn { min-height: 48px; }
+        body.playing-locked .pad { margin-top: 8px; }
+        body.playing-locked .pad button { min-height: 56px; }
       }
     </style>
   </head>
@@ -829,6 +922,52 @@
 
         var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+        // ===== 遊んでいる間の画面固定 =====
+        // 大きく指を動かしても、スクロール・引っぱり更新・ピンチ拡大で
+        // ゲームから抜けないように、プレイ中だけ画面を固定する。
+        // ゲームが終わったら元の画面とスクロール位置に戻す。
+        var screenLocked = false;
+        var savedScrollY = 0;
+        var viewportMeta = document.querySelector('meta[name="viewport"]');
+        var viewportNormal = viewportMeta ? viewportMeta.getAttribute("content") : "";
+        function lockScreen() {
+          if (screenLocked) return;
+          screenLocked = true;
+          savedScrollY = window.scrollY || window.pageYOffset || 0;
+          document.documentElement.classList.add("screen-locked");
+          document.body.classList.add("playing-locked");
+          if (viewportMeta) {
+            viewportMeta.setAttribute("content",
+              "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+          }
+        }
+        function unlockScreen() {
+          if (!screenLocked) return;
+          screenLocked = false;
+          document.documentElement.classList.remove("screen-locked");
+          document.body.classList.remove("playing-locked");
+          if (viewportMeta && viewportNormal) {
+            viewportMeta.setAttribute("content", viewportNormal);
+          }
+          window.scrollTo(0, savedScrollY);
+        }
+        // 固定中は、指のドラッグ・ホイール・ピンチ・長押しメニューで
+        // 画面が動いたり抜けたりしないように止める
+        document.addEventListener("touchmove", function (e) {
+          if (screenLocked) e.preventDefault();
+        }, { passive: false });
+        document.addEventListener("wheel", function (e) {
+          if (screenLocked) e.preventDefault();
+        }, { passive: false });
+        ["gesturestart", "gesturechange", "gestureend"].forEach(function (type) {
+          document.addEventListener(type, function (e) {
+            if (screenLocked) e.preventDefault();
+          }, { passive: false });
+        });
+        document.addEventListener("contextmenu", function (e) {
+          if (screenLocked) e.preventDefault();
+        });
+
         function resetGame() {
           score = 0; lives = 3; elapsed = 0;
           ashes = []; mikans = []; bursts = [];
@@ -1009,6 +1148,7 @@
 
         function gameOver() {
           state = "over";
+          unlockScreen(); // 終わったら画面の固定を外す
           windBanner.classList.remove("show");
           var isRecord = score > best;
           if (isRecord) best = score;
@@ -1327,6 +1467,7 @@
           startOverlay.hidden = true;
           overOverlay.hidden = true;
           pauseOverlay.hidden = true;
+          lockScreen(); // 遊んでいる間は画面を固定する（休けい中もそのまま）
           sndStart();
         }
         function togglePause() {
@@ -1354,6 +1495,11 @@
         });
 
         window.addEventListener("keydown", function (e) {
+          // 固定中は、スクロールするキーで画面が動かないようにする
+          if (screenLocked && (e.key === " " || e.key === "ArrowUp" || e.key === "ArrowDown" ||
+              e.key === "PageUp" || e.key === "PageDown" || e.key === "Home" || e.key === "End")) {
+            e.preventDefault();
+          }
           if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { keys.left = true; e.preventDefault(); }
           if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { keys.right = true; e.preventDefault(); }
           if (e.key === " " && state === "ready") { startGame(); e.preventDefault(); }
@@ -1373,11 +1519,15 @@
         stage.addEventListener("pointerdown", function (e) {
           if (state !== "playing") return;
           if (e.target.closest("button") || e.target.closest(".overlay")) return;
+          e.preventDefault(); // 大きく動かしても画面がずれないように
           pointerX = stageX(e.clientX);
-          stage.setPointerCapture(e.pointerId);
+          try { stage.setPointerCapture(e.pointerId); } catch (err) { /* そのままでよい */ }
         });
         stage.addEventListener("pointermove", function (e) {
-          if (pointerX !== null && state === "playing") pointerX = stageX(e.clientX);
+          if (pointerX !== null && state === "playing") {
+            e.preventDefault();
+            pointerX = stageX(e.clientX);
+          }
         });
         function endPointer() { pointerX = null; }
         stage.addEventListener("pointerup", endPointer);

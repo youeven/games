@@ -47,6 +47,15 @@
         }
       }
       html,body{margin:0;padding:0;}
+      /* 遊んでいる間だけ画面を固定する（大きく指を動かしても
+         スクロール・ズーム・引っぱって更新でゲームから抜けないように） */
+      html.playing-lock,body.playing-lock{
+        overflow:hidden;overscroll-behavior:none;touch-action:none;
+      }
+      body.playing-lock{
+        position:fixed;left:0;right:0;width:100%;
+        user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+      }
       body{
         background:var(--bg);
         color:var(--ink);
@@ -102,8 +111,13 @@
         border:2px solid var(--navy);
         background:linear-gradient(180deg,#2b3a55 0%,#3c4f6e 55%,#57452e 55.2%,#6d573a 100%);
         touch-action:none;user-select:none;-webkit-user-select:none;
+        overscroll-behavior:none;-webkit-touch-callout:none;
       }
-      canvas{display:block;width:100%;height:auto;}
+      canvas{
+        display:block;width:100%;height:auto;
+        touch-action:none;user-select:none;-webkit-user-select:none;
+        overscroll-behavior:none;-webkit-touch-callout:none;
+      }
       .overlay{
         position:absolute;inset:0;display:flex;
         text-align:center;padding:18px;background:rgba(16,20,29,.72);color:#f7efdb;
@@ -227,7 +241,7 @@
             <div class="big-score"><span id="finalScore">0</span><small> <span data-i18n="unit">点</span></small></div>
             <p id="overDetail">斬った物：0個</p>
             <button class="btn gold" id="retryBtn" type="button" data-i18n="retryBtn">↻ もう一回あそぶ</button>
-            <div class="hint-line" data-i18n="sharedHint">チャンピオン記録は みんなで共有しているよ</div>
+            <div class="hint-line" data-i18n="sharedHint">チャンピオン記録は、この画面を開いている間だけ残るよ</div>
           </div>
         </div>
       </div>
@@ -251,10 +265,6 @@
     <script>
     (function(){
       "use strict";
-      var COUNT_BASE = "https://countapi.mileshilliard.com/api/v1";
-      var CHAMPION_KEY = "katana-champion-2026";
-      var PLAYS_KEY = "katana-plays-2026";
-
       var canvas = document.getElementById("gameCanvas");
       var ctx = canvas.getContext("2d");
       var stage = document.getElementById("stage");
@@ -288,7 +298,7 @@
           newRecord:"🎉 新記録！チャンピオンになったよ！", yourScore:"あなたのスコア",
           overDetail:"斬った物：{cut}個　／　チャンピオン記録：{champion}点",
           retryBtn:"↻ もう一回あそぶ",
-          sharedHint:"チャンピオン記録は みんなで共有しているよ",
+          sharedHint:"チャンピオン記録は、この画面を開いている間だけ残るよ",
           howtoTitle:"🎯 あそびかた",
           howtoP:"物が下から飛んでくるよ。物の上を <strong>指やマウスですばやくなぞる</strong> と、日本刀の斬撃が出て物が真っ二つに割れるよ。斬らずに落ちても大丈夫。ペナルティはないよ。時間がたつと、物は速く・多くなるよ。",
           bambooName:"竹（たけ）", bambooDesc:"サクッと斬れる",
@@ -316,7 +326,7 @@
           newRecord:"🎉 New record! You're the champion!", yourScore:"Your score",
           overDetail:"Sliced: {cut}　/　Champion record: {champion} pts",
           retryBtn:"↻ Play again",
-          sharedHint:"The champion record is shared with everyone",
+          sharedHint:"The champion record stays only while this page is open",
           howtoTitle:"🎯 How to play",
           howtoP:"Objects fly up from below. <strong>Swipe quickly with your finger or mouse</strong> across an object and your katana will slice it in two. It's OK if an object falls without being sliced — there's no penalty. As time goes on, objects come faster and more often.",
           bambooName:"Bamboo", bambooDesc:"Slices nice and clean",
@@ -344,7 +354,7 @@
           newRecord:"🎉 新纪录！你成为冠军啦！", yourScore:"你的分数",
           overDetail:"斩到的东西：{cut}个　／　冠军纪录：{champion}分",
           retryBtn:"↻ 再玩一次",
-          sharedHint:"冠军纪录是大家一起共享的",
+          sharedHint:"冠军纪录只在这页打开时保留",
           howtoTitle:"🎯 玩法",
           howtoP:"东西会从下面飞上来。用<strong>手指或鼠标快速滑过</strong>东西，日本刀的斩击就会把它斩成两半。没斩到掉下去也没关系，不会扣分。时间越久，东西飞得越快、越多。",
           bambooName:"竹子", bambooDesc:"斩起来很干脆",
@@ -372,7 +382,7 @@
           newRecord:"🎉 신기록! 챔피언이 됐어!", yourScore:"너의 점수",
           overDetail:"벤 물건: {cut}개　/　챔피언 기록: {champion}점",
           retryBtn:"↻ 한 번 더 놀기",
-          sharedHint:"챔피언 기록은 모두 함께 공유하고 있어",
+          sharedHint:"챔피언 기록은 이 화면이 열려 있는 동안만 남아",
           howtoTitle:"🎯 노는 법",
           howtoP:"아래에서 물건이 날아올 거야. 물건 위를 <strong>손가락이나 마우스로 빠르게 그으면</strong> 일본도의 베기가 나와서 물건이 반으로 갈라져. 베지 못하고 떨어져도 괜찮아. 벌칙은 없어. 시간이 지날수록 물건은 더 빠르고 많아져.",
           bambooName:"대나무", bambooDesc:"싹둑 잘 베어져",
@@ -400,7 +410,7 @@
           newRecord:"🎉 ¡Nuevo récord! ¡Eres el campeón!", yourScore:"Tu puntuación",
           overDetail:"Objetos cortados: {cut}　/　Récord del campeón: {champion} puntos",
           retryBtn:"↻ Jugar otra vez",
-          sharedHint:"El récord del campeón se comparte con todos",
+          sharedHint:"El récord del campeón se guarda solo mientras esta página está abierta",
           howtoTitle:"🎯 Cómo jugar",
           howtoP:"Los objetos salen volando desde abajo. <strong>Desliza rápido el dedo o el ratón</strong> sobre un objeto y el corte de la katana lo partirá en dos. Si un objeto cae sin cortarlo, no pasa nada: no hay castigo. Con el tiempo, los objetos vienen más rápido y en mayor cantidad.",
           bambooName:"Bambú", bambooDesc:"Se corta muy bien",
@@ -428,7 +438,7 @@
           newRecord:"🎉 Nouveau record ! Tu es le champion !", yourScore:"Ton score",
           overDetail:"Objets tranchés : {cut}　/　Record du champion : {champion} points",
           retryBtn:"↻ Rejouer",
-          sharedHint:"Le record du champion est partagé avec tout le monde",
+          sharedHint:"Le record du champion reste seulement pendant que cette page est ouverte",
           howtoTitle:"🎯 Comment jouer",
           howtoP:"Des objets jaillissent du bas. <strong>Glisse vite ton doigt ou ta souris</strong> sur un objet et le coup de katana le coupera en deux. Si un objet tombe sans être tranché, ce n'est pas grave : il n'y a aucune pénalité. Avec le temps, les objets arrivent plus vite et plus nombreux.",
           bambooName:"Bambou", bambooDesc:"Se tranche nettement",
@@ -456,7 +466,7 @@
           newRecord:"🎉 Novo recorde! Você é o campeão!", yourScore:"Sua pontuação",
           overDetail:"Objetos cortados: {cut}　/　Recorde do campeão: {champion} pontos",
           retryBtn:"↻ Jogar de novo",
-          sharedHint:"O recorde do campeão é compartilhado com todo mundo",
+          sharedHint:"O recorde do campeão fica só enquanto esta página estiver aberta",
           howtoTitle:"🎯 Como jogar",
           howtoP:"Os objetos voam de baixo para cima. <strong>Deslize rápido o dedo ou o mouse</strong> sobre um objeto e o corte da katana vai parti-lo ao meio. Se um objeto cair sem ser cortado, tudo bem: não há penalidade. Com o tempo, os objetos vêm mais rápido e em maior quantidade.",
           bambooName:"Bambu", bambooDesc:"Corta bem limpinho",
@@ -533,31 +543,17 @@
       fitCanvas();
       window.addEventListener("resize", fitCanvas);
 
-      // ---------- Champion (shared, CountAPI) ----------
+      // ---------- Champion (this page only, while it stays open) ----------
       var champion = 0;
-      function loadChampion(){
-        fetch(COUNT_BASE + "/get/" + CHAMPION_KEY)
-          .then(function(r){ return r.json(); })
-          .then(function(d){
-            var v = (d && typeof d.value === "number") ? d.value : 0;
-            champion = v;
-            championEl.textContent = v;
-          })
-          .catch(function(){ championEl.textContent = "0"; });
-      }
+      championEl.textContent = champion;
       function saveChampionIfBeaten(score){
         if (score > champion){
           champion = score;
           championEl.textContent = score;
-          fetch(COUNT_BASE + "/set/" + CHAMPION_KEY + "?value=" + score).catch(function(){});
           return true;
         }
         return false;
       }
-      function countPlay(){
-        fetch(COUNT_BASE + "/hit/" + PLAYS_KEY).catch(function(){});
-      }
-      loadChampion();
 
       // ---------- Sound (Web Audio) ----------
       var audioCtx = null;
@@ -709,9 +705,49 @@
         timeBar.classList.toggle("low", timeLeft <= 10);
       }
 
+      // ---------- Screen lock while playing ----------
+      // 大きく指を振っても画面が動いてゲームから抜けないよう、
+      // 遊んでいる間だけスクロール・ズーム・引っぱって更新を止める。
+      // 終わったら元の位置に戻して、また普通にスクロールできるようにする。
+      var screenLocked = false;
+      var lockedScrollY = 0;
+      function lockScreen(){
+        if (screenLocked) return;
+        screenLocked = true;
+        lockedScrollY = window.scrollY || window.pageYOffset || 0;
+        document.body.style.top = (-lockedScrollY) + "px";
+        document.documentElement.classList.add("playing-lock");
+        document.body.classList.add("playing-lock");
+      }
+      function unlockScreen(){
+        if (!screenLocked) return;
+        screenLocked = false;
+        document.documentElement.classList.remove("playing-lock");
+        document.body.classList.remove("playing-lock");
+        document.body.style.top = "";
+        window.scrollTo(0, lockedScrollY);
+      }
+      // ゲーム画面の外から指が動いてもスクロールさせない
+      document.addEventListener("touchmove", function(e){
+        if (state === "playing") e.preventDefault();
+      }, { passive: false });
+      document.addEventListener("wheel", function(e){
+        if (state === "playing") e.preventDefault();
+      }, { passive: false });
+      // ピンチズーム（iOSのジェスチャー）で画面が動かないように
+      ["gesturestart", "gesturechange", "gestureend"].forEach(function(name){
+        document.addEventListener(name, function(e){
+          if (state === "playing") e.preventDefault();
+        }, { passive: false });
+      });
+      // 長押しメニューが出てゲームが止まらないように
+      document.addEventListener("contextmenu", function(e){
+        if (state === "playing") e.preventDefault();
+      });
+
       function startGame(){
         ensureAudio();
-        countPlay();
+        lockScreen();
         score = 0; hearts = 3; cutCount = 0;
         timeLeft = 60; elapsed = 0;
         objects = []; halves = []; popups = []; slashes = []; trail = [];
@@ -730,6 +766,7 @@
 
       function endGame(reason){
         state = "over";
+        unlockScreen();
         playGameOver();
         lastEndReason = reason;
         lastIsNewRecord = saveChampionIfBeaten(score);
@@ -806,6 +843,7 @@
       }
       canvas.addEventListener("pointerdown", function(e){
         if (state !== "playing") return;
+        e.preventDefault();
         ensureAudio();
         pointerDown = true;
         trail = [];
@@ -815,6 +853,7 @@
       });
       canvas.addEventListener("pointermove", function(e){
         if (state !== "playing" || !pointerDown) return;
+        e.preventDefault();
         var p = canvasPos(e);
         var last = trail[trail.length - 1];
         trail.push({ x: p.x, y: p.y, t: performance.now() });

@@ -27,15 +27,21 @@
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;overscroll-behavior:none}
   html{scrollbar-gutter:stable}
-  /* 磨いている間は画面を固定して、グラグラ動かないようにする */
-  html.rub-lock,html.rub-lock body{overflow:hidden}
+  /* 磨いている間は画面を固定して、大きくこすってもずれたり
+     指が外れたりしないようにする。body の top は JS が
+     いまのスクロール位置に合わせて入れるので、見た目は動かない */
+  html.rub-lock,html.rub-lock body{overflow:hidden;overscroll-behavior:none}
+  body.rub-lock{
+    position:fixed;left:0;right:0;width:100%;
+    touch-action:none;-webkit-user-select:none;user-select:none;
+  }
   body{
     font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
     background:var(--bg); color:var(--ink);
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
     -webkit-tap-highlight-color:transparent;
   }
-  button{font-family:inherit;cursor:pointer;min-height:44px}
+  button{font-family:inherit;cursor:pointer;min-height:44px;touch-action:manipulation}
   .wrap{max-width:1080px;margin:0 auto;padding:14px 14px 28px}
 
   /* ---------- top row ---------- */
@@ -89,6 +95,7 @@
   .pad{
     position:relative;width:min(100%,460px);aspect-ratio:1;margin:4px auto 6px;
     border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;
+    overscroll-behavior:none;-webkit-user-drag:none;
     outline:none;cursor:grab;-webkit-touch-callout:none;
   }
   .pad:focus-visible{box-shadow:0 0 0 4px var(--accent)}
@@ -1521,15 +1528,59 @@ function confettiRain(){
 }
 
 /* pointer rubbing */
+/* こすっている間は画面を固定する。overflow:hidden だけだと
+   タブレットやスマホで大きくこすったときに画面がずれて
+   指が石から外れてしまうので、body をいまの位置のまま
+   position:fixed にして、スクロール・引っ張り更新・
+   ピンチズームを全部止める。指を離したら元の位置に戻す。 */
+var screenLock = { on:false, scrollY:0, pointerId:null };
+function lockScreen(){
+  if(screenLock.on) return;
+  screenLock.on = true;
+  screenLock.scrollY = window.scrollY || window.pageYOffset || 0;
+  var barW = window.innerWidth - document.documentElement.clientWidth;
+  document.documentElement.classList.add("rub-lock");
+  document.body.classList.add("rub-lock");
+  document.body.style.top = (-screenLock.scrollY) + "px";
+  if(barW > 0) document.body.style.paddingRight = barW + "px";
+}
+function unlockScreen(){
+  if(!screenLock.on) return;
+  screenLock.on = false;
+  document.documentElement.classList.remove("rub-lock");
+  document.body.classList.remove("rub-lock");
+  document.body.style.top = "";
+  document.body.style.paddingRight = "";
+  window.scrollTo(0, screenLock.scrollY);
+}
+/* 固定中は、指が石の外に出ても画面が動かないようにする */
+["touchmove","wheel"].forEach(function(type){
+  document.addEventListener(type, function(e){
+    if(screenLock.on) e.preventDefault();
+  }, { passive:false, capture:true });
+});
+["gesturestart","gesturechange"].forEach(function(type){
+  document.addEventListener(type, function(e){
+    if(screenLock.on) e.preventDefault();
+  }, { passive:false });
+});
+pad.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+pad.addEventListener("dragstart", function(e){ e.preventDefault(); });
+
 var lastParticle = 0;
 function padPos(e){
   var r = pad.getBoundingClientRect();
-  return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
+  /* 指が石の外に出ても、布は石のふちで止めて磨き続けられるようにする */
+  var x = Math.max(0, Math.min(r.width, e.clientX - r.left));
+  var y = Math.max(0, Math.min(r.height, e.clientY - r.top));
+  return { x:x, y:y, w:r.width, h:r.height };
 }
 pad.addEventListener("pointerdown", function(e){
   e.preventDefault();
+  if(state.rubbing) return; /* 2本目の指では画面を動かさない */
+  screenLock.pointerId = e.pointerId;
+  lockScreen();
   try{ pad.focus({ preventScroll: true }); }catch(err){ pad.focus(); }
-  document.documentElement.classList.add("rub-lock");
   ensureAudio();
   if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
   state.rubbing = true;
@@ -1543,6 +1594,8 @@ pad.addEventListener("pointerdown", function(e){
   spawnParticle(p.x, p.y, false);
 });
 pad.addEventListener("pointermove", function(e){
+  if(state.rubbing && e.pointerId !== screenLock.pointerId) return;
+  if(state.rubbing) e.preventDefault();
   var p = padPos(e);
   cloth.style.left = p.x + "px"; cloth.style.top = p.y + "px";
   if(!state.rubbing) return;
@@ -1572,14 +1625,22 @@ pad.addEventListener("pointermove", function(e){
     spawnParticle(p.x, p.y, false);
   }
 });
-function endRub(){
+function endRub(e){
+  if(e && screenLock.pointerId !== null && e.pointerId !== screenLock.pointerId) return;
   state.rubbing = false;
-  document.documentElement.classList.remove("rub-lock");
+  screenLock.pointerId = null;
+  unlockScreen();
   pad.classList.remove("rubbing");
   setScratch(0);
 }
 pad.addEventListener("pointerup", endRub);
 pad.addEventListener("pointercancel", endRub);
+pad.addEventListener("lostpointercapture", endRub);
+/* 途中で画面が切り替わっても、固定が残らないようにする */
+window.addEventListener("blur", function(){ endRub(); });
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden) endRub();
+});
 
 /* heat decay */
 setInterval(function(){

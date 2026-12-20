@@ -50,7 +50,31 @@
           --shadow:0 10px 30px rgba(0,0,0,.45);
         }
       }
-      html,body{margin:0;padding:0;}
+      html,body{margin:0;padding:0;overscroll-behavior:none;}
+      /* 遊んでいる間は画面を固定する（大きく揺らしてもスクロール・引っ張りで抜けない） */
+      html.playing{overflow:hidden;overscroll-behavior:none;}
+      body.playing{
+        position:fixed;top:0;left:0;right:0;width:100%;
+        overflow:hidden;overscroll-behavior:none;touch-action:none;
+        user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+      }
+      body.playing .lang-bar,body.playing header.top,body.playing .howto,body.playing footer{display:none;}
+      body.playing .wrap{
+        max-width:min(760px,max(240px,calc((100vh - 248px)*1.3846)));
+        max-width:min(760px,max(240px,calc((100dvh - 248px)*1.3846)));
+      }
+      body.playing .hud,body.playing .stage,body.playing .controls{touch-action:none;}
+      @media (max-height:520px){
+        body.playing .wrap{padding-top:6px;padding-bottom:6px;}
+        body.playing .hud{margin-bottom:6px;gap:6px;}
+        body.playing .hud-card{padding:5px 8px;}
+        body.playing .hud-card .v{font-size:20px;}
+        body.playing .hearts{font-size:15px;}
+        body.playing .timebar{margin-top:3px;}
+        body.playing .controls{margin-top:6px;padding:8px 10px;}
+        body.playing .gauge-row{margin-bottom:6px;}
+        body.playing .abtn{min-height:48px;}
+      }
       body{
         background:var(--bg);
         color:var(--ink);
@@ -101,7 +125,7 @@
         background:linear-gradient(180deg,#4aa3e0 0%,#8ec9f2 58%,#79b657 58.2%,#4c8438 100%);
         touch-action:manipulation;user-select:none;-webkit-user-select:none;
       }
-      canvas{display:block;width:100%;height:auto;cursor:pointer;}
+      canvas{display:block;width:100%;height:auto;cursor:pointer;touch-action:none;-webkit-touch-callout:none;}
       .overlay{
         position:absolute;inset:0;display:flex;
         text-align:center;padding:18px;background:rgba(13,20,27,.74);color:#eef5fa;
@@ -821,6 +845,62 @@
       }
       fitCanvas();
       window.addEventListener("resize", fitCanvas);
+      window.addEventListener("orientationchange", fitCanvas);
+      if (window.visualViewport){ window.visualViewport.addEventListener("resize", fitCanvas); }
+
+      // ---------- 遊んでいる間の画面固定 ----------
+      // スタートしたらページ全体を固定し、大きく揺らしても
+      // スクロール・引っ張り更新・ピンチ拡大で画面が抜けないようにする。
+      // ゲームが終わったら元に戻して、また下までスクロールできる。
+      var screenLocked = false;
+      var restoreScrollY = 0;
+      function lockScreen(){
+        if (screenLocked) return;
+        var hud = document.querySelector(".hud");
+        var y = window.scrollY || window.pageYOffset || 0;
+        restoreScrollY = hud ? Math.max(0, hud.getBoundingClientRect().top + y - 8) : y;
+        document.documentElement.classList.add("playing");
+        document.body.classList.add("playing");
+        document.body.style.top = "0px";
+        screenLocked = true;
+        if (document.activeElement && document.activeElement.blur){ document.activeElement.blur(); }
+        fitCanvas();
+      }
+      function unlockScreen(){
+        if (!screenLocked) return;
+        document.documentElement.classList.remove("playing");
+        document.body.classList.remove("playing");
+        document.body.style.top = "";
+        screenLocked = false;
+        window.scrollTo(0, restoreScrollY);
+        fitCanvas();
+      }
+      // 指で大きく動かしても、画面が動いたり抜けたりしないようにする
+      document.addEventListener("touchmove", function(ev){
+        if (playing) ev.preventDefault();
+      }, { passive: false });
+      document.addEventListener("wheel", function(ev){
+        if (playing) ev.preventDefault();
+      }, { passive: false });
+      // ピンチ拡大・ダブルタップ拡大・長押しメニューを止める
+      ["gesturestart", "gesturechange", "gestureend"].forEach(function(name){
+        document.addEventListener(name, function(ev){
+          if (playing) ev.preventDefault();
+        }, { passive: false });
+      });
+      document.addEventListener("dblclick", function(ev){
+        if (playing) ev.preventDefault();
+      });
+      document.addEventListener("contextmenu", function(ev){
+        if (playing) ev.preventDefault();
+      });
+      // キーボードの矢印などでも画面が動かないようにする
+      document.addEventListener("keydown", function(ev){
+        if (!playing) return;
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End"].indexOf(ev.key) >= 0){
+          ev.preventDefault();
+        }
+      });
 
       // ---------- Champion (shared, CountAPI) ----------
       var champion = 0;
@@ -1066,12 +1146,14 @@
         playing = true;
         startOverlay.hidden = true;
         overOverlay.hidden = true;
+        lockScreen();
         updateHUD();
         updateControls();
       }
       function endGame(reason){
         playing = false;
         guardHeld = false;
+        unlockScreen();
         var isRecord = saveChampionIfBeaten(score);
         lastOverReason = reason;
         finalScoreEl.textContent = score;

@@ -17,6 +17,10 @@
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   body{margin:0;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);}
+  /* 遊んでいる間は画面を固定して、大きく動かしてもスクロールや引っぱりで抜けないようにする */
+  html.playing-lock{overscroll-behavior:none;}
+  body.playing-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+  body.playing-lock button{touch-action:none;}
   main{max-width:760px;margin:0 auto;padding:10px 12px 22px;}
   h1{font-size:22px;margin:6px 0 2px;text-align:center;}
   .lead{text-align:center;color:var(--sub);font-size:14px;margin:0 0 10px;line-height:1.6;}
@@ -25,8 +29,8 @@
   .hud .num{font-size:20px;font-weight:800;line-height:1.1;}
   #hpNum{font-size:15px;letter-spacing:1px;line-height:1.4;white-space:nowrap;}
   .hud .lab{font-size:11px;color:var(--sub);}
-  #stageWrap{position:relative;border-radius:18px;overflow:hidden;border:3px solid var(--line);background:#bfe3f5;touch-action:none;}
-  canvas{display:block;width:100%;height:auto;}
+  #stageWrap{position:relative;border-radius:18px;overflow:hidden;border:3px solid var(--line);background:#bfe3f5;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+  canvas{display:block;width:100%;height:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}
   #msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(20,35,50,.82);color:#fff;padding:6px 14px;border-radius:999px;font-size:15px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;}
   #msg.show{opacity:1;}
   #dmgFlash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center, rgba(230,40,40,0) 42%, rgba(230,40,40,.6) 100%);z-index:2;}
@@ -843,13 +847,14 @@ function toWorld(e){
 }
 var wrap=document.getElementById('stageWrap');
 wrap.addEventListener('pointerdown',function(e){
+  e.preventDefault();
   var p=toWorld(e);
   p.x=Math.max(0,Math.min(W,p.x)); p.y=Math.max(0,Math.min(H,p.y));
   dragging=true; scope.x=p.x; scope.y=p.y;
   wrap.setPointerCapture(e.pointerId);
   shoot(p.x,p.y); // tapped point is the impact point
 });
-wrap.addEventListener('pointermove',function(e){ if(!dragging)return; var p=toWorld(e); scope.x=Math.max(30,Math.min(W-30,p.x)); scope.y=Math.max(30,Math.min(H-30,p.y)); });
+wrap.addEventListener('pointermove',function(e){ e.preventDefault(); if(!dragging)return; var p=toWorld(e); scope.x=Math.max(30,Math.min(W-30,p.x)); scope.y=Math.max(30,Math.min(H-30,p.y)); });
 wrap.addEventListener('pointerup',function(){ dragging=false; });
 wrap.addEventListener('pointercancel',function(){ dragging=false; });
 document.getElementById('zoomBtn').addEventListener('click',function(){
@@ -860,6 +865,45 @@ document.getElementById('pauseBtn').addEventListener('click',function(){
 });
 document.getElementById('resumeBtn').addEventListener('click',function(){
   paused=false; document.getElementById('pauseOverlay').classList.add('hidden');
+  lockScreen();
+});
+
+/* ---------- 画面固定（遊んでいる間） ---------- */
+var screenLocked=false, lockedScrollY=0;
+var viewportMeta=document.querySelector('meta[name="viewport"]');
+var viewportOriginal=viewportMeta?viewportMeta.getAttribute('content'):'';
+function lockScreen(){
+  if(screenLocked) return;
+  var hud=document.querySelector('.hud');
+  var targetY=0;
+  if(hud){
+    targetY=Math.max(0, hud.getBoundingClientRect().top + (window.pageYOffset||document.documentElement.scrollTop||0) - 8);
+  }
+  window.scrollTo(0,targetY);
+  lockedScrollY=window.pageYOffset||document.documentElement.scrollTop||targetY;
+  document.documentElement.classList.add('playing-lock');
+  document.body.classList.add('playing-lock');
+  document.body.style.top=(-lockedScrollY)+'px';
+  if(viewportMeta) viewportMeta.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+  screenLocked=true;
+}
+function unlockScreen(){
+  if(!screenLocked) return;
+  screenLocked=false;
+  document.documentElement.classList.remove('playing-lock');
+  document.body.classList.remove('playing-lock');
+  document.body.style.top='';
+  if(viewportMeta&&viewportOriginal) viewportMeta.setAttribute('content',viewportOriginal);
+  window.scrollTo(0,lockedScrollY);
+}
+document.addEventListener('touchmove',function(e){ if(screenLocked) e.preventDefault(); },{passive:false});
+document.addEventListener('wheel',function(e){ if(screenLocked) e.preventDefault(); },{passive:false});
+document.addEventListener('gesturestart',function(e){ if(screenLocked) e.preventDefault(); },{passive:false});
+document.addEventListener('dblclick',function(e){ if(screenLocked) e.preventDefault(); });
+document.addEventListener('contextmenu',function(e){ if(screenLocked) e.preventDefault(); });
+document.addEventListener('keydown',function(e){
+  if(!screenLocked) return;
+  if(e.key===' '||e.key==='ArrowUp'||e.key==='ArrowDown'||e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='PageUp'||e.key==='PageDown'||e.key==='Home'||e.key==='End') e.preventDefault();
 });
 
 function startGame(){
@@ -868,10 +912,12 @@ function startGame(){
   reset(); running=true; paused=false;
   document.getElementById('startOverlay').classList.add('hidden');
   document.getElementById('endOverlay').classList.add('hidden');
+  lockScreen();
   showMsg(T('msgStart'));
 }
 function endGame(reason){
   running=false; endReason=reason||null;
+  unlockScreen();
   document.getElementById('endTitle').textContent = reason==='hp' ? T('endHpTitle') : T('endTitle');
   document.getElementById('finalScore').textContent=score;
   document.getElementById('finalHits').textContent=fmt('finalHits',hits);
