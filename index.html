@@ -471,6 +471,25 @@
         .part-btn.shake { animation: none; }
         .house-banner { transition: none; }
       }
+      #house-rank-panel { flex-direction: column; align-items: stretch; }
+      .rank-name-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-weight: 800; }
+      .rank-name-row input {
+        font: inherit; font-size: 16px; font-weight: 800; color: var(--ink);
+        min-height: 46px; padding: 8px 14px; border-radius: 999px;
+        border: 2px solid var(--card-edge); background: var(--card); flex: 1 1 180px; max-width: 320px;
+      }
+      .rank-name-row input:focus-visible { border-color: var(--house); outline: none; }
+      .rank-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+      .rank-list li {
+        display: flex; align-items: center; gap: 10px;
+        padding: 9px 14px; border-radius: 14px;
+        border: 2px solid var(--card-edge); background: var(--card);
+        font-size: 16px; font-weight: 800;
+      }
+      .rank-list li .rank-no { min-width: 34px; text-align: center; color: var(--ink-soft); }
+      .rank-list li .rank-pts { margin-left: auto; color: var(--ink-soft); }
+      .rank-list li.is-top { border-color: #f2b705; background: #fff7d6; color: #7a4b00; }
+      .rank-list li.is-you { border-color: var(--house); box-shadow: 0 0 0 2px var(--house) inset; }
       .house-quests {
         background: var(--card);
         border: 2px solid var(--card-edge);
@@ -903,7 +922,7 @@
           </svg>
           <div class="card-body">
             <h2 class="game-name">戦国・城作りゲーム</h2>
-            <p class="game-desc">最初は自分の敷地と、村の家が1つだけ。歩き回って木や石、竹、米を集めて、敷地の中で自由に城を作ろう。敷地は広げられて、村の家を増やすと兵士を雇えるよ。塀や堀も作れるよ。武器は鍛冶屋で作ったり、米や金で買ったりできるよ。鉱山のそばでは金も掘れて、兵士は材料集めも手伝ってくれるよ。相手の城を攻めて、自分の城にすることもできるよ。後ろの場所も、川のとなりや鉱山のそばなど自由に選べるよ。自分の国は青い旗に白い丸、相手の国は赤い旗に白いひし形だよ。</p>
+            <p class="game-desc">最初は自分の敷地と、村の敷地に家が1つだけ。歩き回って材料を集めて城を作り、村の敷地には材料があれば好きなだけ家を建てられるよ。金は兵士を雇ったり、建物を直したり、材料を買ったり、敷地を広げたりと色々に使えるよ。相手の城を攻めると大名が出てきて、大名を倒すと残った兵士と相手の村が自分のものになり、土地も広くなるよ。占領した後も遠くから新しい相手が来て、また攻めてきたり大砲で撃ってきたりするよ。遊んでいない時は攻撃してこないよ。</p>
             <p class="play-count" data-key="ie-tsukuri-plays-2026" hidden></p>
             <span class="play-btn play-house">あそぶ <span class="arrow">▶</span></span>
           </div>
@@ -1072,6 +1091,8 @@
           <button type="button" class="house-btn" id="mode-build"><span id="mode-build-text">つくる</span></button>
           <button type="button" class="house-btn" id="mode-weapon"><span id="mode-weapon-text">武器</span></button>
           <button type="button" class="house-btn" id="mode-place"><span id="mode-place-text">場所</span></button>
+          <button type="button" class="house-btn" id="mode-gold"><span id="mode-gold-text">金の使い道</span></button>
+          <button type="button" class="house-btn" id="mode-rank"><span id="mode-rank-text">ランキング</span></button>
           <button type="button" class="house-btn" id="house-expand"><span id="house-expand-text">敷地を広げる</span></button>
           <button type="button" class="house-btn" id="house-hire"><span id="house-hire-text">兵士を雇う（米×2）</span></button>
           <button type="button" class="house-btn" id="house-night"><span id="house-night-text">よるにする</span></button>
@@ -1083,6 +1104,8 @@
         <div class="house-palette" id="house-palette"></div>
         <div class="house-palette" id="house-weapon-panel"></div>
         <div class="house-palette" id="house-place-panel"></div>
+        <div class="house-palette" id="house-gold-panel"></div>
+        <div class="house-palette" id="house-rank-panel"></div>
         <div class="house-quests">
           <h3 id="house-quest-title">城作りミッション</h3>
           <ul id="house-quest-list"></ul>
@@ -1119,7 +1142,7 @@
               "スコープを うごかして 敵ロボットを ねらって、タップで うとう。遠い敵や 速い敵ほど 点数が 高いよ。3発 当てないと たおせない 強いロボットも 出てくるよ。ロボットも 攻撃してくるから、ハートが なくなる前に たおそう。",
               "飛んでくる 竹や わら、巻物、すいかを なぞって 斬ろう。真っ二つに なると 気持ちいいよ。でも 黒い鉄球は 斬っちゃダメ。ハートが 減っちゃうよ。60秒で どれだけ 斬れるかな。",
               "ロボットの敵を タップして 剣で 攻撃しよう。敵にも HPが あって、攻撃も してくるよ。ハートは 5つ。全部 なくなる前に 敵を たおそう。",
-              "最初は自分の敷地と、村の家が1つだけ。歩き回って木や石、竹、米を集めて、敷地の中で自由に城を作ろう。敷地は広げられて、村の家を増やすと兵士を雇えるよ。塀や堀も作れるよ。武器は鍛冶屋で作ったり、米や金で買ったりできるよ。鉱山のそばでは金も掘れて、兵士は材料集めも手伝ってくれるよ。相手の城を攻めて、自分の城にすることもできるよ。後ろの場所も、川のとなりや鉱山のそばなど自由に選べるよ。自分の国は青い旗に白い丸、相手の国は赤い旗に白いひし形だよ。",
+              "最初は自分の敷地と、村の敷地に家が1つだけ。材料を集めて城を作り、村の敷地には好きなだけ家を建てられるよ。金は色々に使えるよ。相手の大名を倒すと、残った兵士と村が自分のものになって土地も広くなるよ。占領した後も新しい相手が来て、また攻めてくるよ。",
               "山の鉱山に 入って、つるはしで 掘って どんどん 地下の 奥へ 進もう。深くなるほど 岩は かたくなって、金が たくさん 出てくるよ。掘った鉱物は、地上の 市場まで 自分で 持って行って 売ろう。100mの 底には 巨大な ダイヤモンドが ねむっているよ。",
               "島の大砲で 海賊船を やっつけよう。指で ドラッグして ねらって、はなすと 発射！ 海賊船が 島に 着く前に 全部 たおそう。",
               "ざらざらの石を 押しながら こすって、ピカピカに 磨こう。一番やわらかい 滑石から 一番かたい ダイヤモンドまで、モース硬度の 順に 10個の鉱物が 出てくるよ。かたい石ほど たくさん こする必要があるよ。"
@@ -1164,7 +1187,7 @@
               "Move the scope to aim at enemy robots, then tap to shoot. Farther and faster enemies are worth more points. Some strong robots take 3 hits to beat. The robots attack too, so beat them before your hearts run out.",
               "Swipe to slice the bamboo, straw, scrolls and watermelons that come flying. Cutting them clean in half feels great. But don't slice the black iron balls — you'll lose a heart. How many can you slice in 60 seconds?",
               "Tap the robot enemy to attack it with your sword. The enemy has HP too, and it attacks back. You have 5 hearts. Beat the enemy before they all run out.",
-              "Start with just your own plot of land and one village house. Walk around gathering wood, stone, bamboo and rice, and build your castle freely inside the plot. You can make the plot bigger, add village houses to hire soldiers, and craft weapons at a forge or buy them with rice. You can also choose the place behind you, like beside a river or near a mine. Your country has a blue flag with a white circle; the enemy has a red flag with a white diamond.",
+              "Start with your own plot and one house on the village plot. Gather materials to build your castle, and build as many houses as you like on the village plot. Gold has many uses. Beat the enemy lord and his remaining soldiers and village become yours, and your land grows. Even after you capture the castle, a new enemy comes from far away and attacks again.",
               "Go into the mountain mine and dig with your pickaxe, deeper and deeper underground. The deeper you go, the harder the rock and the more gold you find. Carry the minerals you dig to the market on the surface yourself and sell them. A giant diamond sleeps at the bottom, 100 m down.",
               "Blast the pirate ships with the island cannon. Drag to aim, then let go to fire! Sink every ship before it reaches the island.",
               "Rub the rough stones to polish them until they shine. There are 10 minerals in Mohs hardness order, from the softest talc to the hardest diamond. The harder the stone, the more rubbing it needs."
@@ -1209,7 +1232,7 @@
               "移动瞄准镜瞄准敌方机器人，点击射击。敌人越远、越快，分数越高。还有要打中3次才能打倒的强力机器人。机器人也会攻击你，要在爱心用完之前打倒它们。",
               "滑动屏幕，斩飞过来的竹子、稻草、卷轴和西瓜。一下子劈成两半的感觉太棒了。但是不要斩黑色的铁球，会减少爱心。60秒里你能斩多少个呢？",
               "点击机器人敌人，用剑攻击它。敌人也有血量，还会反击。你有5颗爱心，要在爱心全部用完之前打倒敌人。",
-              "一开始只有自己的土地和一座村屋。走来走去收集木头、石头、竹子和米，在土地里自由地建城堡吧。土地可以扩大，增加村屋就能雇佣士兵，武器可以在铁匠铺打造，也可以用米购买。身后的地点也可以自由选择，比如河边或矿山旁。自己的国家是蓝旗白圆，对方国家是红旗白菱形。",
+              "一开始只有自己的土地和村庄土地上的一座房子。收集材料建城堡，在村庄土地上想建多少房子都可以。金子有很多用途。打败对方的大名，剩下的士兵和村庄就会变成自己的，土地也会变大。占领之后，新的对手还会从远方来，再次进攻。",
               "进入山里的矿洞，用镐子挖掘，不断向地下深处前进。越深岩石越硬，金子也越多。把挖到的矿物自己带到地面的市场去卖吧。100米深的底部，沉睡着一颗巨大的钻石。",
               "用岛上的大炮打倒海盗船。拖动瞄准，松手就发射！要在海盗船到达小岛之前把它们全部打沉。",
               "按住粗糙的石头来回摩擦，把它打磨得闪闪发亮。从最软的滑石到最硬的钻石，按照莫氏硬度的顺序，一共有10种矿物。石头越硬，需要摩擦的次数越多。"
@@ -1254,7 +1277,7 @@
               "스코프를 움직여 적 로봇을 겨냥하고, 탭해서 쏴 봐. 멀리 있는 적이나 빠른 적일수록 점수가 높아. 3번 맞춰야 쓰러지는 강한 로봇도 나와. 로봇도 공격하니까 하트가 없어지기 전에 쓰러뜨려 봐.",
               "날아오는 대나무나 짚, 두루마리, 수박을 그어서 베어 봐. 딱 반으로 갈라지면 기분이 좋아. 하지만 검은 쇠공은 베면 안 돼. 하트가 줄어들어. 60초 동안 몇 개나 벨 수 있을까?",
               "로봇 적을 탭해서 검으로 공격해 봐. 적에게도 HP가 있고, 공격도 해 와. 하트는 5개야. 전부 없어지기 전에 적을 쓰러뜨려 봐.",
-              "처음에는 내 땅과 마을 집 한 채뿐이야. 돌아다니며 나무와 돌, 대나무, 쌀을 모아 땅 안에서 자유롭게 성을 지어 봐. 땅을 넓힐 수도 있고, 마을 집을 늘리면 병사를 고용할 수 있어. 무기는 대장간에서 만들거나 쌀로 살 수 있어. 뒤쪽 장소도 강 옆이나 광산 옆처럼 자유롭게 고를 수 있어. 내 나라는 파란 깃발에 흰 동그라미, 상대 나라는 빨간 깃발에 흰 마름모야.",
+              "처음에는 내 땅과 마을 땅의 집 한 채뿐이야. 재료를 모아 성을 짓고, 마을 땅에는 원하는 만큼 집을 지을 수 있어. 금은 여러 가지로 쓸 수 있어. 상대 다이묘를 이기면 남은 병사와 마을이 내 것이 되고 땅도 넓어져. 점령한 뒤에도 새 상대가 멀리서 와서 다시 공격해 와.",
               "산의 광산에 들어가 곡괭이로 파면서 점점 지하 깊숙이 나아가 봐. 깊어질수록 바위는 단단해지고 금이 많이 나와. 캔 광물은 지상의 시장까지 직접 가져가서 팔아 봐. 100m 바닥에는 거대한 다이아몬드가 잠들어 있어.",
               "섬의 대포로 해적선을 물리쳐 봐. 드래그해서 겨냥하고, 놓으면 발사! 해적선이 섬에 닿기 전에 전부 가라앉혀 봐.",
               "거친 돌을 누른 채 문질러서 반짝반짝하게 닦아 봐. 가장 무른 활석부터 가장 단단한 다이아몬드까지, 모스 경도 순서로 광물 10개가 나와. 단단한 돌일수록 많이 문질러야 해."
@@ -1299,7 +1322,7 @@
               "Mueve la mira para apuntar a los robots enemigos y toca para disparar. Los enemigos más lejanos y rápidos dan más puntos. Hay robots fuertes que necesitan 3 disparos para caer. Los robots también atacan, así que derríbalos antes de que se te acaben los corazones.",
               "Desliza para cortar el bambú, la paja, los pergaminos y las sandías que vuelan hacia ti. Partirlos justo por la mitad se siente genial. Pero no cortes las bolas negras de hierro: perderás un corazón. ¿Cuántos puedes cortar en 60 segundos?",
               "Toca al robot enemigo para atacarlo con tu espada. El enemigo también tiene puntos de vida y contraataca. Tienes 5 corazones. Derríbalo antes de que se te acaben.",
-              "Empiezas solo con tu terreno y una casa del pueblo. Camina recogiendo madera, piedra, bambú y arroz, y construye tu castillo libremente dentro del terreno. Puedes agrandar el terreno, añadir casas para contratar soldados, y fabricar armas en una forja o comprarlas con arroz. También puedes elegir el lugar de detrás, como junto a un río o cerca de una mina. Tu país tiene una bandera azul con un círculo blanco; el enemigo, una roja con un rombo blanco.",
+              "Empiezas con tu terreno y una casa en el terreno del pueblo. Recoge materiales para construir tu castillo y levanta todas las casas que quieras en el pueblo. El oro sirve para muchas cosas. Vence al señor enemigo y sus soldados restantes y su pueblo serán tuyos, y tu tierra crecerá. Tras capturar el castillo, un nuevo enemigo viene de lejos y ataca otra vez.",
               "Entra en la mina de la montaña y excava con tu pico, cada vez más hondo bajo tierra. Cuanto más profundo, más dura es la roca y más oro aparece. Lleva tú mismo los minerales excavados al mercado de la superficie y véndelos. En el fondo, a 100 m, duerme un diamante gigante.",
               "Derrota los barcos piratas con el cañón de la isla. Arrastra para apuntar y suelta para disparar. Hunde todos los barcos antes de que lleguen a la isla.",
               "Frota las piedras ásperas para pulirlas hasta que brillen. Hay 10 minerales en orden de dureza de Mohs, desde el talco, el más blando, hasta el diamante, el más duro. Cuanto más dura es la piedra, más hay que frotarla."
@@ -1344,7 +1367,7 @@
               "Bouge la lunette pour viser les robots ennemis, puis touche pour tirer. Les ennemis lointains et rapides rapportent plus de points. Certains robots très forts demandent 3 tirs pour tomber. Les robots attaquent aussi, alors bats-les avant de perdre tous tes cœurs.",
               "Glisse ton doigt pour couper le bambou, la paille, les rouleaux et les pastèques qui volent vers toi. Les couper net en deux, c'est très satisfaisant. Mais ne coupe pas les boules noires en fer : tu perdras un cœur. Combien peux-tu en couper en 60 secondes ?",
               "Touche le robot ennemi pour l'attaquer avec ton épée. L'ennemi a aussi des points de vie et il contre-attaque. Tu as 5 cœurs. Bats-le avant de les perdre tous.",
-              "Au début, tu as juste ton terrain et une maison du village. Promène-toi pour ramasser du bois, de la pierre, du bambou et du riz, et construis ton château librement sur ton terrain. Tu peux agrandir le terrain, ajouter des maisons pour engager des soldats, et fabriquer des armes à la forge ou les acheter avec du riz. Tu peux aussi choisir le lieu derrière toi, comme au bord d'une rivière ou près d'une mine. Ton pays a un drapeau bleu au cercle blanc ; l'ennemi, un drapeau rouge au losange blanc.",
+              "Au début, tu as ton terrain et une maison sur le terrain du village. Ramasse des matériaux pour construire ton château et bâtis autant de maisons que tu veux au village. L'or sert à plein de choses. Bats le seigneur ennemi et ses soldats restants et son village deviennent à toi, et ta terre grandit. Après la capture, un nouvel ennemi vient de loin et attaque encore.",
               "Entre dans la mine de la montagne et creuse avec ta pioche, de plus en plus profond sous terre. Plus tu descends, plus la roche est dure et plus il y a d'or. Apporte toi-même les minéraux creusés au marché à la surface pour les vendre. Au fond, à 100 m, dort un diamant géant.",
               "Bats les bateaux pirates avec le canon de l'île. Fais glisser pour viser, puis relâche pour tirer ! Coule tous les bateaux avant qu'ils atteignent l'île.",
               "Frotte les pierres rugueuses pour les polir jusqu'à ce qu'elles brillent. Il y a 10 minéraux dans l'ordre de dureté de Mohs, du talc, le plus tendre, au diamant, le plus dur. Plus la pierre est dure, plus il faut la frotter."
@@ -1389,7 +1412,7 @@
               "Mova a mira para apontar nos robôs inimigos e toque para atirar. Inimigos mais longe e mais rápidos valem mais pontos. Há robôs fortes que precisam de 3 tiros para cair. Os robôs também atacam, então derrube-os antes que seus corações acabem.",
               "Deslize para cortar o bambu, a palha, os pergaminhos e as melancias que voam na sua direção. Cortar bem no meio é muito satisfatório. Mas não corte as bolas pretas de ferro: você perde um coração. Quantos você consegue cortar em 60 segundos?",
               "Toque no robô inimigo para atacá-lo com sua espada. O inimigo também tem HP e contra-ataca. Você tem 5 corações. Derrube-o antes que eles acabem.",
-              "No começo, você tem só seu terreno e uma casa da aldeia. Ande juntando madeira, pedra, bambu e arroz, e construa seu castelo livremente dentro do terreno. Dá para aumentar o terreno, adicionar casas para contratar soldados, e fazer armas na forja ou comprá-las com arroz. Você também pode escolher o lugar atrás de você, como ao lado de um rio ou perto de uma mina. Seu país tem bandeira azul com círculo branco; o inimigo, vermelha com losango branco.",
+              "No começo, você tem seu terreno e uma casa no terreno da aldeia. Junte materiais para construir seu castelo e levante quantas casas quiser na aldeia. O ouro serve para muitas coisas. Vença o senhor inimigo e os soldados restantes e a aldeia dele serão seus, e sua terra cresce. Depois da captura, um novo inimigo vem de longe e ataca de novo.",
               "Entre na mina da montanha e cave com sua picareta, cada vez mais fundo debaixo da terra. Quanto mais fundo, mais dura é a rocha e mais ouro aparece. Leve você mesmo os minerais cavados ao mercado na superfície e venda-os. No fundo, a 100 m, dorme um diamante gigante.",
               "Derrube os navios piratas com o canhão da ilha. Arraste para mirar e solte para atirar! Afunde todos os navios antes que cheguem à ilha.",
               "Esfregue as pedras ásperas para poli-las até brilharem. São 10 minerais na ordem de dureza de Mohs, do talco, o mais macio, até o diamante, o mais duro. Quanto mais dura a pedra, mais precisa esfregar."
@@ -1533,13 +1556,13 @@
          たまに敵の城から敵軍が攻めてくる。ホームの中で開く。 */
       (function () {
         var T = {
-          ja: { title:"戦国・城作りゲーム", close:"とじる", gather:"あつめる", build:"つくる", hire:"兵士を雇う", night:"よるにする", day:"ひるにする", roofHide:"やねをかくす", roofShow:"やねをみせる", photo:"しゃしん", clear:"ぜんぶけす", clearSure:"ほんとにけす？ もう1回おしてね", cleared:"ぜんぶけしたよ。材料はもどってきたよ。", questTitle:"城作りミッション", complete:"お城かんせい！ すごい！", freeBuild:"かんせいしたね！ あとは自由に作ってね。", need:"材料がたりないよ。{what}を集めよう。", hintGather:"木や石、竹、米をタップすると、歩いて行って集めるよ。地面をタップしても歩けるよ。敵をタップすると刀で戦うよ。青い旗に白い丸が自分の国、赤い旗に白いひし形が相手の国だよ。", hintBuild:"作りたいものをえらんで、自分の敷地のマスをタップして置こう。村は最初1つの家から。家を増やすと村が大きくなって、兵士も増やせるよ。「敷地を広げる」で城の土地も広げられるよ。大手門からは城の中に入って歩けるよ。", res:{wood:"木",stone:"石",bamboo:"竹",rice:"米",gold:"金"}, parts:{ishigaki:"石垣",tatami:"畳",wall:"白壁",window:"狭間",tower:"櫓",gate:"大手門",roof:"天守の屋根",village:"村の家",fence:"木の柵",irori:"囲炉裏",andon:"あんどん",nobori:"青いのぼり旗",sakura:"桜",erase:"けす",hei:"塀",hori:"堀"}, quests:["木を5こ集める", "石垣を4つしく", "白壁を4つ立てる", "大手門をつける", "天守の屋根を4まいのせる", "敷地を1回広げる", "武器を作るか買う", "兵士を雇う"], ownLand:"自分の国", foeLand:"相手の国", sign:"ここが自分の敷地", raid:"敵軍が来た！ 城を守ろう！", victory:"敵軍を追い払った！ 米と石をもらったよ。", needVillage:"兵士を雇うには、先に村の家を建ててね。", soldierCap:"村の家がもっとあれば、兵士を増やせるよ。", hired:"兵士が仲間になったよ！", broken:"建物が壊されてしまった…", soldierDown:"兵士が退がってしまった…", weapon:"武器", place:"場所", expand:"敷地を広げる", expandMax:"敷地は一番広いよ", expanded:"敷地が広くなったよ！城を大きくしよう！", plotLabel:"自分の敷地", craft:"作る", buy:"買う", equip:"使う", equipped:"使っている", power:"つよさ", ranged:"遠くから攻撃できる", needForge:"武器を作るには、先に鍛冶屋を建ててね。買うのはいつでもできるよ。", gotWeapon:"{name}を手に入れたよ！", placeSet:"場所は{name}だよ。", forgeName:"鍛冶屋", hintWeapon:"武器は、鍛冶屋を作ると材料で作れるよ。米を払えば商人から買うこともできるよ。強い武器にすると、兵士みんなも強くなるよ。", hintPlace:"自分の後ろの場所を自由に選ぼう。場所によって、集めやすい材料や得なことが変わるよ。", weapons:{"bokken": "木刀", "takeyari": "竹槍", "katana": "刀", "yumi": "弓", "oodachi": "大刀", "teppo": "鉄砲", "naginata": "薙刀", "oozutsu": "大筒"}, places:{"river": ["川のとなり", "米がたくさん集まる"], "mine": ["鉱山のそば", "石と金が集まる"], "forest": ["森の中", "木がたくさん集まる"], "sea": ["海のそば", "武器が安く買える"], "mountain": ["山の上", "兵士と櫓が強くなる"]} , invade:"相手の城を攻めよう！ 兵士も一緒に戦うよ。", captured:"相手の城を自分の城にしたよ！ 金と米をもらったよ。", extraHint:"相手の城をタップすると攻められるよ。兵士は敵がいないとき、材料集めのお仕事をするよ。", buildExtra:"塀で守りを固めたり、堀を掘って敵を弱らせたりもできるよ。", weaponExtra:"金でも買えるよ。金は鉱山のそばで掘れるよ。" },
-          en: { title:"Sengoku Castle Builder", close:"Close", gather:"Gather", build:"Build", hire:"Hire a soldier", night:"Make it night", day:"Make it day", roofHide:"Hide the roof", roofShow:"Show the roof", photo:"Photo", clear:"Clear all", clearSure:"Really clear? Tap once more", cleared:"All cleared. Your materials came back.", questTitle:"Castle Missions", complete:"Your castle is complete! Amazing!", freeBuild:"It's complete! Now build anything you like.", need:"Not enough materials. Go gather some {what}.", hintGather:"Tap a tree, rock, bamboo or rice and you'll walk over and gather it. Tap the ground to walk, or tap an enemy to fight with your katana. The blue flag with a white circle is your country; the red flag with a white diamond is the enemy.", hintBuild:"Pick what to build, then tap a square on your plot. The village starts with one house; add houses to grow the village and hire more soldiers. Use the plot button to make your castle land bigger. You can walk inside through the main gate.", res:{wood:"Wood",stone:"Stone",bamboo:"Bamboo",rice:"Rice",gold:"Gold"}, parts:{ishigaki:"Stone base",tatami:"Tatami",wall:"White wall",window:"Arrow slit",tower:"Turret",gate:"Main gate",roof:"Castle roof",village:"Village house",fence:"Wooden fence",irori:"Hearth",andon:"Paper lantern",nobori:"Blue banner flag",sakura:"Cherry tree",erase:"Erase",hei:"Outer wall",hori:"Moat"}, quests:["Gather 5 wood", "Lay 4 stone bases", "Build 4 white walls", "Add a main gate", "Put on 4 castle roofs", "Make the plot bigger once", "Craft or buy a weapon", "Hire a soldier"], ownLand:"Your country", foeLand:"Enemy country", sign:"This is your plot", raid:"The enemy army is here! Protect the castle!", victory:"You drove the enemy away! You got rice and stone.", needVillage:"Build a village house first to hire soldiers.", soldierCap:"More village houses let you hire more soldiers.", hired:"A soldier joined you!", broken:"A building was destroyed…", soldierDown:"A soldier had to retreat…", weapon:"Weapon", place:"Place", expand:"Make the plot bigger", expandMax:"The plot is as big as it gets", expanded:"Your plot got bigger! Build a bigger castle!", plotLabel:"Your plot", craft:"Craft", buy:"Buy", equip:"Use", equipped:"Using", power:"Power", ranged:"Attacks from far away", needForge:"Build a forge first to craft weapons. You can buy them any time.", gotWeapon:"You got the {name}!", placeSet:"Your place is: {name}.", forgeName:"Forge", hintWeapon:"Build a forge to craft weapons from materials, or pay rice to buy them from a merchant. A stronger weapon makes all your soldiers stronger too.", hintPlace:"Choose the place behind you freely. Each place changes what you gather easily or what bonus you get.", weapons:{"bokken": "Wooden sword", "takeyari": "Bamboo spear", "katana": "Katana", "yumi": "Bow", "oodachi": "Great sword", "teppo": "Matchlock gun", "naginata": "Naginata", "oozutsu": "Big cannon"}, places:{"river": ["Beside a river", "Gather extra rice"], "mine": ["Near a mine", "Gather stone and gold"], "forest": ["In a forest", "Gather extra wood"], "sea": ["By the sea", "Weapons cost less rice"], "mountain": ["On a mountain", "Soldiers and turrets are stronger"]} , invade:"Attack the enemy castle! Your soldiers will fight with you.", captured:"The enemy castle is yours now! You got gold and rice.", extraHint:"Tap the enemy castle to attack it. When there are no enemies, your soldiers help gather materials.", buildExtra:"Build outer walls to defend, and dig a moat to weaken enemies.", weaponExtra:"You can also pay with gold, dug near a mine." },
-          zh: { title:"战国城堡建造游戏", close:"关闭", gather:"收集", build:"建造", hire:"雇佣士兵", night:"变成夜晚", day:"变成白天", roofHide:"隐藏屋顶", roofShow:"显示屋顶", photo:"拍照", clear:"全部清除", clearSure:"真的要清除吗？再点一次", cleared:"全部清除了，材料都回来了。", questTitle:"筑城任务", complete:"城堡完成了！太棒了！", freeBuild:"完成了！接下来自由建造吧。", need:"材料不够哦，去收集一些{what}吧。", hintGather:"点击树、石头、竹子或稻米，你就会走过去收集。点击地面可以走路，点击敌人可以用刀战斗。蓝旗白圆是自己的国家，红旗白菱形是对方国家。", hintBuild:"先选择想造的东西，再点击自己土地上的格子放下去。村子一开始只有一座房子，增加房子村子就会变大，也能雇更多士兵。用「扩大土地」可以让城堡的土地变大。可以从大门走进城堡里面。", res:{wood:"木头",stone:"石头",bamboo:"竹子",rice:"米",gold:"金子"}, parts:{ishigaki:"石基",tatami:"榻榻米",wall:"白墙",window:"箭孔墙",tower:"橹楼",gate:"大门",roof:"天守屋顶",village:"村屋",fence:"木栅栏",irori:"围炉",andon:"纸灯",nobori:"蓝色旗帜",sakura:"樱花树",erase:"清除",hei:"围墙",hori:"护城河"}, quests:["收集5个木头", "铺4块石基", "建4面白墙", "装一座大门", "放4块天守屋顶", "扩大一次土地", "打造或购买一件武器", "雇佣一名士兵"], ownLand:"自己的国家", foeLand:"对方国家", sign:"这里是自己的土地", raid:"敌军来了！保护城堡吧！", victory:"把敌军赶走了！得到了米和石头。", needVillage:"要雇佣士兵，先建一座村屋吧。", soldierCap:"村屋越多，能雇的士兵越多。", hired:"一名士兵加入了！", broken:"一座建筑被破坏了…", soldierDown:"一名士兵退下去了…", weapon:"武器", place:"地点", expand:"扩大土地", expandMax:"土地已经最大了", expanded:"土地变大了！把城堡建得更大吧！", plotLabel:"自己的土地", craft:"打造", buy:"购买", equip:"使用", equipped:"使用中", power:"强度", ranged:"可以远距离攻击", needForge:"要打造武器，先建一座铁匠铺吧。购买随时都可以。", gotWeapon:"得到了{name}！", placeSet:"地点是{name}。", forgeName:"铁匠铺", hintWeapon:"建了铁匠铺就能用材料打造武器，也可以用米向商人购买。武器越强，士兵们也会越强。", hintPlace:"自由选择身后的地点吧。不同地点，方便收集的材料和好处也不一样。", weapons:{"bokken": "木刀", "takeyari": "竹枪", "katana": "刀", "yumi": "弓", "oodachi": "大刀", "teppo": "火绳枪", "naginata": "薙刀", "oozutsu": "大炮"}, places:{"river": ["河边", "能收集更多米"], "mine": ["矿山旁", "能收集石头和金子"], "forest": ["森林里", "能收集更多木头"], "sea": ["海边", "买武器更便宜"], "mountain": ["山上", "士兵和橹楼更强"]} , invade:"进攻对方的城堡吧！士兵也会一起战斗。", captured:"对方的城堡变成自己的了！得到了金子和米。", extraHint:"点击对方的城堡就能进攻。没有敌人时，士兵会帮忙收集材料。", buildExtra:"可以建围墙加强防守，也可以挖护城河让敌人变弱。", weaponExtra:"也可以用金子买。金子在矿山旁能挖到。" },
-          ko: { title:"전국시대 성 짓기 게임", close:"닫기", gather:"모으기", build:"짓기", hire:"병사 고용하기", night:"밤으로 하기", day:"낮으로 하기", roofHide:"지붕 숨기기", roofShow:"지붕 보이기", photo:"사진", clear:"전부 지우기", clearSure:"정말 지울까? 한 번 더 눌러 봐", cleared:"전부 지웠어. 재료는 돌아왔어.", questTitle:"성 짓기 미션", complete:"성 완성! 대단해!", freeBuild:"완성했네! 이제 자유롭게 지어 봐.", need:"재료가 모자라. {what}을(를) 모아 봐.", hintGather:"나무나 돌, 대나무, 쌀을 탭하면 걸어가서 모아 와. 땅을 탭하면 걸을 수 있고, 적을 탭하면 칼로 싸워. 파란 깃발에 흰 동그라미가 내 나라, 빨간 깃발에 흰 마름모가 상대 나라야.", hintBuild:"짓고 싶은 것을 고르고, 내 땅의 칸을 탭해서 놓아 봐. 마을은 처음에 집 한 채부터야. 집을 늘리면 마을이 커지고 병사도 늘릴 수 있어. 「땅 넓히기」로 성 땅도 넓힐 수 있어. 큰 문으로 성 안에 들어가 걸을 수 있어.", res:{wood:"나무",stone:"돌",bamboo:"대나무",rice:"쌀",gold:"금"}, parts:{ishigaki:"돌기단",tatami:"다다미",wall:"하얀 벽",window:"총안 벽",tower:"망루",gate:"큰 문",roof:"천수 지붕",village:"마을 집",fence:"나무 울타리",irori:"화로",andon:"등잔",nobori:"파란 깃발",sakura:"벚나무",erase:"지우기",hei:"담장",hori:"해자"}, quests:["나무 5개 모으기", "돌기단 4개 깔기", "하얀 벽 4개 세우기", "큰 문 달기", "천수 지붕 4장 얹기", "땅 한 번 넓히기", "무기 만들거나 사기", "병사 고용하기"], ownLand:"내 나라", foeLand:"상대 나라", sign:"여기가 내 땅이야", raid:"적군이 왔어! 성을 지켜 봐!", victory:"적군을 물리쳤어! 쌀과 돌을 받았어.", needVillage:"병사를 고용하려면 먼저 마을 집을 지어 봐.", soldierCap:"마을 집이 더 있으면 병사를 늘릴 수 있어.", hired:"병사가 동료가 됐어!", broken:"건물이 부서져 버렸어…", soldierDown:"병사가 물러나 버렸어…", weapon:"무기", place:"장소", expand:"땅 넓히기", expandMax:"땅이 가장 넓어", expanded:"땅이 넓어졌어! 성을 크게 지어 봐!", plotLabel:"내 땅", craft:"만들기", buy:"사기", equip:"쓰기", equipped:"쓰는 중", power:"강함", ranged:"멀리서 공격할 수 있어", needForge:"무기를 만들려면 먼저 대장간을 지어 봐. 사는 건 언제든 할 수 있어.", gotWeapon:"{name}을(를) 얻었어!", placeSet:"장소는 {name}이야.", forgeName:"대장간", hintWeapon:"대장간을 지으면 재료로 무기를 만들 수 있고, 쌀을 내고 상인에게서 살 수도 있어. 강한 무기를 쓰면 병사들도 모두 강해져.", hintPlace:"뒤쪽 장소를 자유롭게 골라 봐. 장소마다 모으기 쉬운 재료나 좋은 점이 달라.", weapons:{"bokken": "목검", "takeyari": "대나무 창", "katana": "칼", "yumi": "활", "oodachi": "큰 칼", "teppo": "조총", "naginata": "나기나타", "oozutsu": "대포"}, places:{"river": ["강 옆", "쌀을 많이 모을 수 있어"], "mine": ["광산 옆", "돌과 금을 모을 수 있어"], "forest": ["숲 속", "나무를 많이 모을 수 있어"], "sea": ["바다 옆", "무기를 싸게 살 수 있어"], "mountain": ["산 위", "병사와 망루가 강해져"]} , invade:"상대 성을 공격하자! 병사들도 함께 싸워.", captured:"상대 성이 내 성이 됐어! 금과 쌀을 받았어.", extraHint:"상대 성을 탭하면 공격할 수 있어. 적이 없을 때 병사들은 재료 모으는 일을 도와줘.", buildExtra:"담장으로 방어를 튼튼히 하고, 해자를 파서 적을 약하게 만들 수도 있어.", weaponExtra:"금으로도 살 수 있어. 금은 광산 옆에서 캘 수 있어." },
-          es: { title:"Constructor de castillo Sengoku", close:"Cerrar", gather:"Recoger", build:"Construir", hire:"Contratar un soldado", night:"Hacer de noche", day:"Hacer de día", roofHide:"Ocultar el tejado", roofShow:"Mostrar el tejado", photo:"Foto", clear:"Borrar todo", clearSure:"¿Seguro? Toca otra vez", cleared:"Todo borrado. Tus materiales han vuelto.", questTitle:"Misiones del castillo", complete:"¡Tu castillo está completo! ¡Increíble!", freeBuild:"¡Está completo! Ahora construye lo que quieras.", need:"No hay materiales suficientes. Recoge {what}.", hintGather:"Toca un árbol, una piedra, bambú o arroz y caminarás hasta allí para recogerlo. Toca el suelo para caminar, o toca a un enemigo para luchar con tu katana. La bandera azul con círculo blanco es tu país; la roja con rombo blanco, el enemigo.", hintBuild:"Elige qué construir y toca una casilla de tu terreno. El pueblo empieza con una casa; añade casas para hacerlo crecer y contratar más soldados. Agranda el terreno para tener más sitio para tu castillo. Puedes entrar caminando por la puerta principal.", res:{wood:"Madera",stone:"Piedra",bamboo:"Bambú",rice:"Arroz",gold:"Oro"}, parts:{ishigaki:"Base de piedra",tatami:"Tatami",wall:"Muro blanco",window:"Aspillera",tower:"Torreón",gate:"Puerta principal",roof:"Tejado del castillo",village:"Casa del pueblo",fence:"Valla de madera",irori:"Hogar",andon:"Linterna de papel",nobori:"Estandarte azul",sakura:"Cerezo",erase:"Borrar",hei:"Muro exterior",hori:"Foso"}, quests:["Recoge 5 de madera", "Pon 4 bases de piedra", "Levanta 4 muros blancos", "Pon una puerta principal", "Pon 4 tejados de castillo", "Agranda el terreno una vez", "Fabrica o compra un arma", "Contrata un soldado"], ownLand:"Tu país", foeLand:"País enemigo", sign:"Este es tu terreno", raid:"¡Ha llegado el ejército enemigo! ¡Protege el castillo!", victory:"¡Has ahuyentado al enemigo! Has recibido arroz y piedra.", needVillage:"Construye primero una casa del pueblo para contratar soldados.", soldierCap:"Con más casas del pueblo podrás contratar más soldados.", hired:"¡Un soldado se ha unido a ti!", broken:"Un edificio ha sido destruido…", soldierDown:"Un soldado ha tenido que retirarse…", weapon:"Arma", place:"Lugar", expand:"Agrandar el terreno", expandMax:"El terreno ya es el más grande", expanded:"¡Tu terreno creció! ¡Haz un castillo más grande!", plotLabel:"Tu terreno", craft:"Fabricar", buy:"Comprar", equip:"Usar", equipped:"En uso", power:"Fuerza", ranged:"Ataca desde lejos", needForge:"Construye primero una forja para fabricar armas. Comprarlas puedes cuando quieras.", gotWeapon:"¡Has conseguido: {name}!", placeSet:"Tu lugar es: {name}.", forgeName:"Forja", hintWeapon:"Construye una forja para fabricar armas con materiales, o paga arroz para comprárselas a un comerciante. Un arma más fuerte también hace más fuertes a tus soldados.", hintPlace:"Elige libremente el lugar de detrás de ti. Cada lugar cambia lo que recoges mejor o la ventaja que tienes.", weapons:{"bokken": "Espada de madera", "takeyari": "Lanza de bambú", "katana": "Katana", "yumi": "Arco", "oodachi": "Espada grande", "teppo": "Arcabuz", "naginata": "Naginata", "oozutsu": "Cañón grande"}, places:{"river": ["Junto a un río", "Recoges más arroz"], "mine": ["Cerca de una mina", "Recoges piedra y oro"], "forest": ["En un bosque", "Recoges más madera"], "sea": ["Junto al mar", "Las armas cuestan menos arroz"], "mountain": ["En una montaña", "Soldados y torreones más fuertes"]} , invade:"¡Ataca el castillo enemigo! Tus soldados lucharán contigo.", captured:"¡El castillo enemigo ahora es tuyo! Has recibido oro y arroz.", extraHint:"Toca el castillo enemigo para atacarlo. Cuando no hay enemigos, tus soldados ayudan a recoger materiales.", buildExtra:"Construye muros exteriores para defenderte y cava un foso para debilitar al enemigo.", weaponExtra:"También puedes pagar con oro, que se excava cerca de una mina." },
-          fr: { title:"Constructeur de château Sengoku", close:"Fermer", gather:"Ramasser", build:"Construire", hire:"Engager un soldat", night:"Passer en nuit", day:"Passer en jour", roofHide:"Cacher le toit", roofShow:"Montrer le toit", photo:"Photo", clear:"Tout effacer", clearSure:"Vraiment effacer ? Touche encore une fois", cleared:"Tout est effacé. Tes matériaux sont revenus.", questTitle:"Missions du château", complete:"Ton château est terminé ! Bravo !", freeBuild:"C'est terminé ! Construis ce que tu veux maintenant.", need:"Pas assez de matériaux. Va ramasser : {what}.", hintGather:"Touche un arbre, un rocher, du bambou ou du riz et tu iras le ramasser. Touche le sol pour marcher, ou touche un ennemi pour te battre au katana. Le drapeau bleu au cercle blanc est ton pays ; le rouge au losange blanc, l'ennemi.", hintBuild:"Choisis quoi construire, puis touche une case de ton terrain. Le village commence avec une maison ; ajoute des maisons pour le faire grandir et engager plus de soldats. Agrandis le terrain pour avoir plus de place pour ton château. Tu peux entrer par la grande porte.", res:{wood:"Bois",stone:"Pierre",bamboo:"Bambou",rice:"Riz",gold:"Or"}, parts:{ishigaki:"Base en pierre",tatami:"Tatami",wall:"Mur blanc",window:"Meurtrière",tower:"Tourelle",gate:"Grande porte",roof:"Toit du château",village:"Maison du village",fence:"Clôture en bois",irori:"Foyer",andon:"Lanterne en papier",nobori:"Bannière bleue",sakura:"Cerisier",erase:"Effacer",hei:"Mur d'enceinte",hori:"Douves"}, quests:["Ramasse 5 bois", "Pose 4 bases en pierre", "Monte 4 murs blancs", "Ajoute une grande porte", "Pose 4 toits de château", "Agrandis le terrain une fois", "Fabrique ou achète une arme", "Engage un soldat"], ownLand:"Ton pays", foeLand:"Pays ennemi", sign:"Voici ton terrain", raid:"L'armée ennemie est là ! Protège le château !", victory:"Tu as repoussé l'ennemi ! Tu as reçu du riz et de la pierre.", needVillage:"Construis d'abord une maison du village pour engager des soldats.", soldierCap:"Plus de maisons du village permettent d'engager plus de soldats.", hired:"Un soldat t'a rejoint !", broken:"Un bâtiment a été détruit…", soldierDown:"Un soldat a dû battre en retraite…", weapon:"Arme", place:"Lieu", expand:"Agrandir le terrain", expandMax:"Le terrain est au maximum", expanded:"Ton terrain a grandi ! Fais un plus grand château !", plotLabel:"Ton terrain", craft:"Fabriquer", buy:"Acheter", equip:"Utiliser", equipped:"En usage", power:"Force", ranged:"Attaque de loin", needForge:"Construis d'abord une forge pour fabriquer des armes. Tu peux les acheter quand tu veux.", gotWeapon:"Tu as obtenu : {name} !", placeSet:"Ton lieu : {name}.", forgeName:"Forge", hintWeapon:"Construis une forge pour fabriquer des armes avec des matériaux, ou paie du riz pour les acheter à un marchand. Une arme plus forte rend aussi tes soldats plus forts.", hintPlace:"Choisis librement le lieu derrière toi. Chaque lieu change ce que tu ramasses facilement ou ton avantage.", weapons:{"bokken": "Sabre en bois", "takeyari": "Lance en bambou", "katana": "Katana", "yumi": "Arc", "oodachi": "Grand sabre", "teppo": "Arquebuse", "naginata": "Naginata", "oozutsu": "Grand canon"}, places:{"river": ["Au bord d'une rivière", "Tu ramasses plus de riz"], "mine": ["Près d'une mine", "Tu ramasses pierre et or"], "forest": ["Dans une forêt", "Tu ramasses plus de bois"], "sea": ["Au bord de la mer", "Les armes coûtent moins de riz"], "mountain": ["Sur une montagne", "Soldats et tourelles plus forts"]} , invade:"Attaque le château ennemi ! Tes soldats se battront avec toi.", captured:"Le château ennemi est à toi ! Tu as reçu de l'or et du riz.", extraHint:"Touche le château ennemi pour l'attaquer. Sans ennemi, tes soldats aident à ramasser les matériaux.", buildExtra:"Construis des murs d'enceinte pour te défendre et creuse des douves pour affaiblir l'ennemi.", weaponExtra:"Tu peux aussi payer en or, creusé près d'une mine." },
-          pt: { title:"Construtor de castelo Sengoku", close:"Fechar", gather:"Juntar", build:"Construir", hire:"Contratar um soldado", night:"Fazer noite", day:"Fazer dia", roofHide:"Esconder o telhado", roofShow:"Mostrar o telhado", photo:"Foto", clear:"Apagar tudo", clearSure:"Apagar mesmo? Toque de novo", cleared:"Tudo apagado. Seus materiais voltaram.", questTitle:"Missões do castelo", complete:"Seu castelo ficou pronto! Incrível!", freeBuild:"Ficou pronto! Agora construa o que quiser.", need:"Materiais insuficientes. Junte {what}.", hintGather:"Toque numa árvore, pedra, bambu ou arroz e você vai andar até lá para juntar. Toque no chão para andar, ou toque num inimigo para lutar com a katana. A bandeira azul com círculo branco é seu país; a vermelha com losango branco é o inimigo.", hintBuild:"Escolha o que construir e toque num quadrado do seu terreno. A aldeia começa com uma casa; adicione casas para ela crescer e contratar mais soldados. Aumente o terreno para ter mais espaço para o castelo. Você pode entrar pelo portão principal.", res:{wood:"Madeira",stone:"Pedra",bamboo:"Bambu",rice:"Arroz",gold:"Ouro"}, parts:{ishigaki:"Base de pedra",tatami:"Tatami",wall:"Parede branca",window:"Seteira",tower:"Torre",gate:"Portão principal",roof:"Telhado do castelo",village:"Casa da aldeia",fence:"Cerca de madeira",irori:"Lareira",andon:"Lanterna de papel",nobori:"Estandarte azul",sakura:"Cerejeira",erase:"Apagar",hei:"Muro externo",hori:"Fosso"}, quests:["Junte 5 madeiras", "Coloque 4 bases de pedra", "Levante 4 paredes brancas", "Coloque um portão principal", "Coloque 4 telhados de castelo", "Aumente o terreno uma vez", "Faça ou compre uma arma", "Contrate um soldado"], ownLand:"Seu país", foeLand:"País inimigo", sign:"Este é seu terreno", raid:"O exército inimigo chegou! Proteja o castelo!", victory:"Você expulsou o inimigo! Ganhou arroz e pedra.", needVillage:"Construa primeiro uma casa da aldeia para contratar soldados.", soldierCap:"Mais casas da aldeia permitem contratar mais soldados.", hired:"Um soldado se juntou a você!", broken:"Um prédio foi destruído…", soldierDown:"Um soldado teve que recuar…", weapon:"Arma", place:"Lugar", expand:"Aumentar o terreno", expandMax:"O terreno já é o maior", expanded:"Seu terreno cresceu! Faça um castelo maior!", plotLabel:"Seu terreno", craft:"Fazer", buy:"Comprar", equip:"Usar", equipped:"Usando", power:"Força", ranged:"Ataca de longe", needForge:"Construa primeiro uma forja para fazer armas. Comprar pode a qualquer hora.", gotWeapon:"Você conseguiu: {name}!", placeSet:"Seu lugar é: {name}.", forgeName:"Forja", hintWeapon:"Construa uma forja para fazer armas com materiais, ou pague arroz para comprá-las de um comerciante. Uma arma mais forte também deixa seus soldados mais fortes.", hintPlace:"Escolha livremente o lugar atrás de você. Cada lugar muda o que você junta melhor ou sua vantagem.", weapons:{"bokken": "Espada de madeira", "takeyari": "Lança de bambu", "katana": "Katana", "yumi": "Arco", "oodachi": "Espada grande", "teppo": "Arcabuz", "naginata": "Naginata", "oozutsu": "Canhão grande"}, places:{"river": ["Ao lado de um rio", "Você junta mais arroz"], "mine": ["Perto de uma mina", "Você junta pedra e ouro"], "forest": ["Numa floresta", "Você junta mais madeira"], "sea": ["Ao lado do mar", "Armas custam menos arroz"], "mountain": ["Numa montanha", "Soldados e torres mais fortes"]} , invade:"Ataque o castelo inimigo! Seus soldados vão lutar com você.", captured:"O castelo inimigo agora é seu! Você ganhou ouro e arroz.", extraHint:"Toque no castelo inimigo para atacá-lo. Sem inimigos, seus soldados ajudam a juntar materiais.", buildExtra:"Construa muros externos para se defender e cave um fosso para enfraquecer o inimigo.", weaponExtra:"Você também pode pagar com ouro, cavado perto de uma mina." }
+          ja: { title:"戦国・城作りゲーム", close:"とじる", gather:"あつめる", build:"つくる", hire:"兵士を雇う", night:"よるにする", day:"ひるにする", roofHide:"やねをかくす", roofShow:"やねをみせる", photo:"しゃしん", clear:"ぜんぶけす", clearSure:"ほんとにけす？ もう1回おしてね", cleared:"ぜんぶけしたよ。材料はもどってきたよ。", questTitle:"城作りミッション", complete:"お城かんせい！ すごい！", freeBuild:"かんせいしたね！ あとは自由に作ってね。", need:"材料がたりないよ。{what}を集めよう。", hintGather:"木や石、竹、米をタップすると、歩いて行って集めるよ。地面をタップしても歩けるよ。敵をタップすると刀で戦うよ。青い旗に白い丸が自分の国、赤い旗に白いひし形が相手の国だよ。", hintBuild:"作りたいものをえらんで、自分の敷地のマスをタップして置こう。村は最初1つの家から。家を増やすと村が大きくなって、兵士も増やせるよ。「敷地を広げる」で城の土地も広げられるよ。大手門からは城の中に入って歩けるよ。", res:{wood:"木",stone:"石",bamboo:"竹",rice:"米",gold:"金"}, parts:{ishigaki:"石垣",tatami:"畳",wall:"白壁",window:"狭間",tower:"櫓",gate:"大手門",roof:"天守の屋根",village:"村の家",fence:"木の柵",irori:"囲炉裏",andon:"あんどん",nobori:"青いのぼり旗",sakura:"桜",erase:"けす",hei:"塀",hori:"堀"}, quests:["木を5こ集める", "石垣を4つしく", "白壁を4つ立てる", "大手門をつける", "天守の屋根を4まいのせる", "敷地を1回広げる", "武器を作るか買う", "兵士を雇う"], ownLand:"自分の国", foeLand:"相手の国", sign:"ここが自分の敷地", raid:"敵軍が来た！ 城を守ろう！", victory:"敵軍を追い払った！ 米と石をもらったよ。", needVillage:"兵士を雇うには、先に村の家を建ててね。", soldierCap:"村の家がもっとあれば、兵士を増やせるよ。", hired:"兵士が仲間になったよ！", broken:"建物が壊されてしまった…", soldierDown:"兵士が退がってしまった…", weapon:"武器", place:"場所", expand:"敷地を広げる", expandMax:"敷地は一番広いよ", expanded:"敷地が広くなったよ！城を大きくしよう！", plotLabel:"自分の敷地", craft:"作る", buy:"買う", equip:"使う", equipped:"使っている", power:"つよさ", ranged:"遠くから攻撃できる", needForge:"武器を作るには、先に鍛冶屋を建ててね。買うのはいつでもできるよ。", gotWeapon:"{name}を手に入れたよ！", placeSet:"場所は{name}だよ。", forgeName:"鍛冶屋", hintWeapon:"武器は、鍛冶屋を作ると材料で作れるよ。米を払えば商人から買うこともできるよ。強い武器にすると、兵士みんなも強くなるよ。", hintPlace:"自分の後ろの場所を自由に選ぼう。場所によって、集めやすい材料や得なことが変わるよ。", weapons:{"bokken": "木刀", "takeyari": "竹槍", "katana": "刀", "yumi": "弓", "oodachi": "大刀", "teppo": "鉄砲", "naginata": "薙刀", "oozutsu": "大筒"}, places:{"river": ["川のとなり", "米がたくさん集まる"], "mine": ["鉱山のそば", "石と金が集まる"], "forest": ["森の中", "木がたくさん集まる"], "sea": ["海のそば", "武器が安く買える"], "mountain": ["山の上", "兵士と櫓が強くなる"]} , invade:"相手の城を攻めよう！ 兵士も一緒に戦うよ。", captured:"相手の城を自分の城にしたよ！ 金と米をもらったよ。", extraHint:"相手の城をタップすると攻められるよ。兵士は敵がいないとき、材料集めのお仕事をするよ。", buildExtra:"塀で守りを固めたり、堀を掘って敵を弱らせたりもできるよ。", weaponExtra:"金でも買えるよ。金は鉱山のそばで掘れるよ。", goldMode:"金の使い道", hintGold:"金は色々に使えるよ。兵士を雇ったり、建物と兵士を直したり、材料を買ったり、村の敷地や城の敷地を広げたりできるよ。武器も金で買えるよ。", villagePlot:"村の敷地", enemyVillage:"相手の村", lord:"相手の大名", lordCome:"相手の大名が出てきた！ 大名を倒そう！", newLord:"新しい相手の大名が遠くから来て、城を取り返した！ また攻めてくるよ。", farRaid:"遠くの国から敵軍が来た！ 城を守ろう！", shell:"相手が大砲で撃ってきた！", land:"自分の土地", territoryUp:"土地が広くなったよ！", joined:"残った兵士{n}人が仲間になったよ！", villageYours:"相手の村も自分の村になったよ！", capturedNew:"大名を倒した！ 城も村も自分のものになったよ！", goldHire:"兵士を雇う", goldRepair:"建物と兵士を直す", goldVillageExpand:"村の敷地を広げる", goldPlotExpand:"城の敷地を広げる", goldBuy:"{what}×5を買う", villageFull:"村の敷地がいっぱいだよ。「金の使い道」で広げられるよ。", villageExpanded:"村の敷地が広くなったよ！ 家をたくさん建てよう！", repaired:"建物と兵士が元気になったよ！", villageOnly:"村の家は左下の「村の敷地」に建てよう。材料があれば好きなだけ建てられるよ。", castleOnly:"そこは村の敷地だよ。村の家を建てよう。", hintWar:"相手の城をタップすると大名が出てくるよ。大名を倒すと、残った兵士と相手の村が自分のものになって、土地も広くなるよ。占領した後も遠くから新しい相手が来て、また攻めてきたり大砲で撃ってきたりするよ。遊んでいない時は攻撃してこないよ。", rank:"ランキング", hintRank:"一番強かった人がランキングに出るよ。自分のニックネームも入れられるよ。土地を広げたり、兵士や村を増やしたり、金を持ったりすると点数が増えるよ。", nickname:"ニックネーム", nicknamePh:"名前を入れてね", you:"自分", strongest:"一番強い人", points:"{n}点", lordNames:["赤の大名", "山の大名", "川の大名", "海の大名", "森の大名", "雪の大名", "炎の大名", "雷の大名"] },
+          en: { title:"Sengoku Castle Builder", close:"Close", gather:"Gather", build:"Build", hire:"Hire a soldier", night:"Make it night", day:"Make it day", roofHide:"Hide the roof", roofShow:"Show the roof", photo:"Photo", clear:"Clear all", clearSure:"Really clear? Tap once more", cleared:"All cleared. Your materials came back.", questTitle:"Castle Missions", complete:"Your castle is complete! Amazing!", freeBuild:"It's complete! Now build anything you like.", need:"Not enough materials. Go gather some {what}.", hintGather:"Tap a tree, rock, bamboo or rice and you'll walk over and gather it. Tap the ground to walk, or tap an enemy to fight with your katana. The blue flag with a white circle is your country; the red flag with a white diamond is the enemy.", hintBuild:"Pick what to build, then tap a square on your plot. The village starts with one house; add houses to grow the village and hire more soldiers. Use the plot button to make your castle land bigger. You can walk inside through the main gate.", res:{wood:"Wood",stone:"Stone",bamboo:"Bamboo",rice:"Rice",gold:"Gold"}, parts:{ishigaki:"Stone base",tatami:"Tatami",wall:"White wall",window:"Arrow slit",tower:"Turret",gate:"Main gate",roof:"Castle roof",village:"Village house",fence:"Wooden fence",irori:"Hearth",andon:"Paper lantern",nobori:"Blue banner flag",sakura:"Cherry tree",erase:"Erase",hei:"Outer wall",hori:"Moat"}, quests:["Gather 5 wood", "Lay 4 stone bases", "Build 4 white walls", "Add a main gate", "Put on 4 castle roofs", "Make the plot bigger once", "Craft or buy a weapon", "Hire a soldier"], ownLand:"Your country", foeLand:"Enemy country", sign:"This is your plot", raid:"The enemy army is here! Protect the castle!", victory:"You drove the enemy away! You got rice and stone.", needVillage:"Build a village house first to hire soldiers.", soldierCap:"More village houses let you hire more soldiers.", hired:"A soldier joined you!", broken:"A building was destroyed…", soldierDown:"A soldier had to retreat…", weapon:"Weapon", place:"Place", expand:"Make the plot bigger", expandMax:"The plot is as big as it gets", expanded:"Your plot got bigger! Build a bigger castle!", plotLabel:"Your plot", craft:"Craft", buy:"Buy", equip:"Use", equipped:"Using", power:"Power", ranged:"Attacks from far away", needForge:"Build a forge first to craft weapons. You can buy them any time.", gotWeapon:"You got the {name}!", placeSet:"Your place is: {name}.", forgeName:"Forge", hintWeapon:"Build a forge to craft weapons from materials, or pay rice to buy them from a merchant. A stronger weapon makes all your soldiers stronger too.", hintPlace:"Choose the place behind you freely. Each place changes what you gather easily or what bonus you get.", weapons:{"bokken": "Wooden sword", "takeyari": "Bamboo spear", "katana": "Katana", "yumi": "Bow", "oodachi": "Great sword", "teppo": "Matchlock gun", "naginata": "Naginata", "oozutsu": "Big cannon"}, places:{"river": ["Beside a river", "Gather extra rice"], "mine": ["Near a mine", "Gather stone and gold"], "forest": ["In a forest", "Gather extra wood"], "sea": ["By the sea", "Weapons cost less rice"], "mountain": ["On a mountain", "Soldiers and turrets are stronger"]} , invade:"Attack the enemy castle! Your soldiers will fight with you.", captured:"The enemy castle is yours now! You got gold and rice.", extraHint:"Tap the enemy castle to attack it. When there are no enemies, your soldiers help gather materials.", buildExtra:"Build outer walls to defend, and dig a moat to weaken enemies.", weaponExtra:"You can also pay with gold, dug near a mine.", goldMode:"Ways to use gold", hintGold:"Gold has many uses: hire soldiers, repair buildings and soldiers, buy materials, and make the village plot or castle plot bigger. You can also buy weapons with gold.", villagePlot:"Village plot", enemyVillage:"Enemy village", lord:"Enemy lord", lordCome:"The enemy lord has come out! Beat the lord!", newLord:"A new enemy lord came from far away and took the castle back! He will attack again.", farRaid:"An enemy army came from a far country! Protect the castle!", shell:"The enemy fired a cannon!", land:"Your land", territoryUp:"Your land got bigger!", joined:"{n} remaining soldiers joined you!", villageYours:"The enemy village is yours now too!", capturedNew:"You beat the lord! The castle and village are yours!", goldHire:"Hire a soldier", goldRepair:"Repair buildings & soldiers", goldVillageExpand:"Make village plot bigger", goldPlotExpand:"Make castle plot bigger", goldBuy:"Buy {what} ×5", villageFull:"The village plot is full. Make it bigger with gold.", villageExpanded:"The village plot got bigger! Build lots of houses!", repaired:"Buildings and soldiers are healthy again!", villageOnly:"Build village houses on the village plot at the bottom left. Build as many as your materials allow.", castleOnly:"That is the village plot. Build village houses there.", hintWar:"Tap the enemy castle and the lord comes out. Beat the lord and his remaining soldiers and village become yours, and your land grows. Even after capture, a new enemy comes from far away and attacks again, even with cannons. They never attack while you are not playing.", rank:"Ranking", hintRank:"The strongest person appears in the ranking. You can enter your own nickname too. Grow your land, soldiers, village and gold to raise your points.", nickname:"Nickname", nicknamePh:"Type your name", you:"You", strongest:"Strongest", points:"{n} pts", lordNames:["Red Lord", "Mountain Lord", "River Lord", "Sea Lord", "Forest Lord", "Snow Lord", "Flame Lord", "Thunder Lord"] },
+          zh: { title:"战国城堡建造游戏", close:"关闭", gather:"收集", build:"建造", hire:"雇佣士兵", night:"变成夜晚", day:"变成白天", roofHide:"隐藏屋顶", roofShow:"显示屋顶", photo:"拍照", clear:"全部清除", clearSure:"真的要清除吗？再点一次", cleared:"全部清除了，材料都回来了。", questTitle:"筑城任务", complete:"城堡完成了！太棒了！", freeBuild:"完成了！接下来自由建造吧。", need:"材料不够哦，去收集一些{what}吧。", hintGather:"点击树、石头、竹子或稻米，你就会走过去收集。点击地面可以走路，点击敌人可以用刀战斗。蓝旗白圆是自己的国家，红旗白菱形是对方国家。", hintBuild:"先选择想造的东西，再点击自己土地上的格子放下去。村子一开始只有一座房子，增加房子村子就会变大，也能雇更多士兵。用「扩大土地」可以让城堡的土地变大。可以从大门走进城堡里面。", res:{wood:"木头",stone:"石头",bamboo:"竹子",rice:"米",gold:"金子"}, parts:{ishigaki:"石基",tatami:"榻榻米",wall:"白墙",window:"箭孔墙",tower:"橹楼",gate:"大门",roof:"天守屋顶",village:"村屋",fence:"木栅栏",irori:"围炉",andon:"纸灯",nobori:"蓝色旗帜",sakura:"樱花树",erase:"清除",hei:"围墙",hori:"护城河"}, quests:["收集5个木头", "铺4块石基", "建4面白墙", "装一座大门", "放4块天守屋顶", "扩大一次土地", "打造或购买一件武器", "雇佣一名士兵"], ownLand:"自己的国家", foeLand:"对方国家", sign:"这里是自己的土地", raid:"敌军来了！保护城堡吧！", victory:"把敌军赶走了！得到了米和石头。", needVillage:"要雇佣士兵，先建一座村屋吧。", soldierCap:"村屋越多，能雇的士兵越多。", hired:"一名士兵加入了！", broken:"一座建筑被破坏了…", soldierDown:"一名士兵退下去了…", weapon:"武器", place:"地点", expand:"扩大土地", expandMax:"土地已经最大了", expanded:"土地变大了！把城堡建得更大吧！", plotLabel:"自己的土地", craft:"打造", buy:"购买", equip:"使用", equipped:"使用中", power:"强度", ranged:"可以远距离攻击", needForge:"要打造武器，先建一座铁匠铺吧。购买随时都可以。", gotWeapon:"得到了{name}！", placeSet:"地点是{name}。", forgeName:"铁匠铺", hintWeapon:"建了铁匠铺就能用材料打造武器，也可以用米向商人购买。武器越强，士兵们也会越强。", hintPlace:"自由选择身后的地点吧。不同地点，方便收集的材料和好处也不一样。", weapons:{"bokken": "木刀", "takeyari": "竹枪", "katana": "刀", "yumi": "弓", "oodachi": "大刀", "teppo": "火绳枪", "naginata": "薙刀", "oozutsu": "大炮"}, places:{"river": ["河边", "能收集更多米"], "mine": ["矿山旁", "能收集石头和金子"], "forest": ["森林里", "能收集更多木头"], "sea": ["海边", "买武器更便宜"], "mountain": ["山上", "士兵和橹楼更强"]} , invade:"进攻对方的城堡吧！士兵也会一起战斗。", captured:"对方的城堡变成自己的了！得到了金子和米。", extraHint:"点击对方的城堡就能进攻。没有敌人时，士兵会帮忙收集材料。", buildExtra:"可以建围墙加强防守，也可以挖护城河让敌人变弱。", weaponExtra:"也可以用金子买。金子在矿山旁能挖到。", goldMode:"金子的用途", hintGold:"金子有很多用途：雇佣士兵、修理建筑和士兵、买材料、扩大村庄土地或城堡土地。武器也可以用金子买。", villagePlot:"村庄土地", enemyVillage:"对方的村庄", lord:"对方的大名", lordCome:"对方的大名出来了！打败大名吧！", newLord:"新的大名从远方来，把城堡夺回去了！他还会再进攻。", farRaid:"敌军从远方的国家来了！保护城堡吧！", shell:"对方用大炮打过来了！", land:"自己的土地", territoryUp:"土地变大了！", joined:"剩下的{n}名士兵加入了你！", villageYours:"对方的村庄也变成自己的了！", capturedNew:"打败大名了！城堡和村庄都是自己的了！", goldHire:"雇佣士兵", goldRepair:"修理建筑和士兵", goldVillageExpand:"扩大村庄土地", goldPlotExpand:"扩大城堡土地", goldBuy:"买{what}×5", villageFull:"村庄土地满了，可以用金子扩大。", villageExpanded:"村庄土地变大了！多建些房子吧！", repaired:"建筑和士兵都恢复精神了！", villageOnly:"村屋要建在左下角的「村庄土地」上，材料够的话想建多少都可以。", castleOnly:"那里是村庄土地，建村屋吧。", hintWar:"点击对方的城堡，大名就会出来。打败大名，剩下的士兵和村庄就会变成自己的，土地也会变大。占领之后，新的对手还会从远方来，再次进攻，还会用大炮打。不玩的时候他们不会攻击。", rank:"排行榜", hintRank:"最强的人会出现在排行榜上。你也可以输入自己的昵称。扩大土地、增加士兵和村庄、拥有金子，分数都会增加。", nickname:"昵称", nicknamePh:"输入名字", you:"自己", strongest:"最强的人", points:"{n}分", lordNames:["红色大名", "山之大名", "河之大名", "海之大名", "森之大名", "雪之大名", "炎之大名", "雷之大名"] },
+          ko: { title:"전국시대 성 짓기 게임", close:"닫기", gather:"모으기", build:"짓기", hire:"병사 고용하기", night:"밤으로 하기", day:"낮으로 하기", roofHide:"지붕 숨기기", roofShow:"지붕 보이기", photo:"사진", clear:"전부 지우기", clearSure:"정말 지울까? 한 번 더 눌러 봐", cleared:"전부 지웠어. 재료는 돌아왔어.", questTitle:"성 짓기 미션", complete:"성 완성! 대단해!", freeBuild:"완성했네! 이제 자유롭게 지어 봐.", need:"재료가 모자라. {what}을(를) 모아 봐.", hintGather:"나무나 돌, 대나무, 쌀을 탭하면 걸어가서 모아 와. 땅을 탭하면 걸을 수 있고, 적을 탭하면 칼로 싸워. 파란 깃발에 흰 동그라미가 내 나라, 빨간 깃발에 흰 마름모가 상대 나라야.", hintBuild:"짓고 싶은 것을 고르고, 내 땅의 칸을 탭해서 놓아 봐. 마을은 처음에 집 한 채부터야. 집을 늘리면 마을이 커지고 병사도 늘릴 수 있어. 「땅 넓히기」로 성 땅도 넓힐 수 있어. 큰 문으로 성 안에 들어가 걸을 수 있어.", res:{wood:"나무",stone:"돌",bamboo:"대나무",rice:"쌀",gold:"금"}, parts:{ishigaki:"돌기단",tatami:"다다미",wall:"하얀 벽",window:"총안 벽",tower:"망루",gate:"큰 문",roof:"천수 지붕",village:"마을 집",fence:"나무 울타리",irori:"화로",andon:"등잔",nobori:"파란 깃발",sakura:"벚나무",erase:"지우기",hei:"담장",hori:"해자"}, quests:["나무 5개 모으기", "돌기단 4개 깔기", "하얀 벽 4개 세우기", "큰 문 달기", "천수 지붕 4장 얹기", "땅 한 번 넓히기", "무기 만들거나 사기", "병사 고용하기"], ownLand:"내 나라", foeLand:"상대 나라", sign:"여기가 내 땅이야", raid:"적군이 왔어! 성을 지켜 봐!", victory:"적군을 물리쳤어! 쌀과 돌을 받았어.", needVillage:"병사를 고용하려면 먼저 마을 집을 지어 봐.", soldierCap:"마을 집이 더 있으면 병사를 늘릴 수 있어.", hired:"병사가 동료가 됐어!", broken:"건물이 부서져 버렸어…", soldierDown:"병사가 물러나 버렸어…", weapon:"무기", place:"장소", expand:"땅 넓히기", expandMax:"땅이 가장 넓어", expanded:"땅이 넓어졌어! 성을 크게 지어 봐!", plotLabel:"내 땅", craft:"만들기", buy:"사기", equip:"쓰기", equipped:"쓰는 중", power:"강함", ranged:"멀리서 공격할 수 있어", needForge:"무기를 만들려면 먼저 대장간을 지어 봐. 사는 건 언제든 할 수 있어.", gotWeapon:"{name}을(를) 얻었어!", placeSet:"장소는 {name}이야.", forgeName:"대장간", hintWeapon:"대장간을 지으면 재료로 무기를 만들 수 있고, 쌀을 내고 상인에게서 살 수도 있어. 강한 무기를 쓰면 병사들도 모두 강해져.", hintPlace:"뒤쪽 장소를 자유롭게 골라 봐. 장소마다 모으기 쉬운 재료나 좋은 점이 달라.", weapons:{"bokken": "목검", "takeyari": "대나무 창", "katana": "칼", "yumi": "활", "oodachi": "큰 칼", "teppo": "조총", "naginata": "나기나타", "oozutsu": "대포"}, places:{"river": ["강 옆", "쌀을 많이 모을 수 있어"], "mine": ["광산 옆", "돌과 금을 모을 수 있어"], "forest": ["숲 속", "나무를 많이 모을 수 있어"], "sea": ["바다 옆", "무기를 싸게 살 수 있어"], "mountain": ["산 위", "병사와 망루가 강해져"]} , invade:"상대 성을 공격하자! 병사들도 함께 싸워.", captured:"상대 성이 내 성이 됐어! 금과 쌀을 받았어.", extraHint:"상대 성을 탭하면 공격할 수 있어. 적이 없을 때 병사들은 재료 모으는 일을 도와줘.", buildExtra:"담장으로 방어를 튼튼히 하고, 해자를 파서 적을 약하게 만들 수도 있어.", weaponExtra:"금으로도 살 수 있어. 금은 광산 옆에서 캘 수 있어.", goldMode:"금 쓰는 법", hintGold:"금은 여러 가지로 쓸 수 있어. 병사 고용, 건물과 병사 고치기, 재료 사기, 마을 땅이나 성 땅 넓히기가 돼. 무기도 금으로 살 수 있어.", villagePlot:"마을 땅", enemyVillage:"상대 마을", lord:"상대 다이묘", lordCome:"상대 다이묘가 나왔어! 다이묘를 이겨 봐!", newLord:"새 다이묘가 멀리서 와서 성을 되찾았어! 또 공격해 올 거야.", farRaid:"먼 나라에서 적군이 왔어! 성을 지켜 봐!", shell:"상대가 대포를 쐈어!", land:"내 땅", territoryUp:"땅이 넓어졌어!", joined:"남은 병사 {n}명이 동료가 됐어!", villageYours:"상대 마을도 내 마을이 됐어!", capturedNew:"다이묘를 이겼어! 성과 마을이 내 것이 됐어!", goldHire:"병사 고용하기", goldRepair:"건물과 병사 고치기", goldVillageExpand:"마을 땅 넓히기", goldPlotExpand:"성 땅 넓히기", goldBuy:"{what} ×5 사기", villageFull:"마을 땅이 가득 찼어. 금으로 넓힐 수 있어.", villageExpanded:"마을 땅이 넓어졌어! 집을 많이 지어 봐!", repaired:"건물과 병사가 건강해졌어!", villageOnly:"마을 집은 왼쪽 아래 「마을 땅」에 지어 봐. 재료가 있으면 원하는 만큼 지을 수 있어.", castleOnly:"거기는 마을 땅이야. 마을 집을 지어 봐.", hintWar:"상대 성을 탭하면 다이묘가 나와. 다이묘를 이기면 남은 병사와 마을이 내 것이 되고 땅도 넓어져. 점령한 뒤에도 새 상대가 멀리서 와서 대포까지 쏘며 다시 공격해 와. 놀고 있지 않을 때는 공격하지 않아.", rank:"랭킹", hintRank:"가장 강했던 사람이 랭킹에 나와. 자기 닉네임도 넣을 수 있어. 땅을 넓히고 병사와 마을, 금을 늘리면 점수가 올라가.", nickname:"닉네임", nicknamePh:"이름을 넣어 봐", you:"나", strongest:"가장 강한 사람", points:"{n}점", lordNames:["붉은 다이묘", "산의 다이묘", "강의 다이묘", "바다의 다이묘", "숲의 다이묘", "눈의 다이묘", "불꽃의 다이묘", "번개의 다이묘"] },
+          es: { title:"Constructor de castillo Sengoku", close:"Cerrar", gather:"Recoger", build:"Construir", hire:"Contratar un soldado", night:"Hacer de noche", day:"Hacer de día", roofHide:"Ocultar el tejado", roofShow:"Mostrar el tejado", photo:"Foto", clear:"Borrar todo", clearSure:"¿Seguro? Toca otra vez", cleared:"Todo borrado. Tus materiales han vuelto.", questTitle:"Misiones del castillo", complete:"¡Tu castillo está completo! ¡Increíble!", freeBuild:"¡Está completo! Ahora construye lo que quieras.", need:"No hay materiales suficientes. Recoge {what}.", hintGather:"Toca un árbol, una piedra, bambú o arroz y caminarás hasta allí para recogerlo. Toca el suelo para caminar, o toca a un enemigo para luchar con tu katana. La bandera azul con círculo blanco es tu país; la roja con rombo blanco, el enemigo.", hintBuild:"Elige qué construir y toca una casilla de tu terreno. El pueblo empieza con una casa; añade casas para hacerlo crecer y contratar más soldados. Agranda el terreno para tener más sitio para tu castillo. Puedes entrar caminando por la puerta principal.", res:{wood:"Madera",stone:"Piedra",bamboo:"Bambú",rice:"Arroz",gold:"Oro"}, parts:{ishigaki:"Base de piedra",tatami:"Tatami",wall:"Muro blanco",window:"Aspillera",tower:"Torreón",gate:"Puerta principal",roof:"Tejado del castillo",village:"Casa del pueblo",fence:"Valla de madera",irori:"Hogar",andon:"Linterna de papel",nobori:"Estandarte azul",sakura:"Cerezo",erase:"Borrar",hei:"Muro exterior",hori:"Foso"}, quests:["Recoge 5 de madera", "Pon 4 bases de piedra", "Levanta 4 muros blancos", "Pon una puerta principal", "Pon 4 tejados de castillo", "Agranda el terreno una vez", "Fabrica o compra un arma", "Contrata un soldado"], ownLand:"Tu país", foeLand:"País enemigo", sign:"Este es tu terreno", raid:"¡Ha llegado el ejército enemigo! ¡Protege el castillo!", victory:"¡Has ahuyentado al enemigo! Has recibido arroz y piedra.", needVillage:"Construye primero una casa del pueblo para contratar soldados.", soldierCap:"Con más casas del pueblo podrás contratar más soldados.", hired:"¡Un soldado se ha unido a ti!", broken:"Un edificio ha sido destruido…", soldierDown:"Un soldado ha tenido que retirarse…", weapon:"Arma", place:"Lugar", expand:"Agrandar el terreno", expandMax:"El terreno ya es el más grande", expanded:"¡Tu terreno creció! ¡Haz un castillo más grande!", plotLabel:"Tu terreno", craft:"Fabricar", buy:"Comprar", equip:"Usar", equipped:"En uso", power:"Fuerza", ranged:"Ataca desde lejos", needForge:"Construye primero una forja para fabricar armas. Comprarlas puedes cuando quieras.", gotWeapon:"¡Has conseguido: {name}!", placeSet:"Tu lugar es: {name}.", forgeName:"Forja", hintWeapon:"Construye una forja para fabricar armas con materiales, o paga arroz para comprárselas a un comerciante. Un arma más fuerte también hace más fuertes a tus soldados.", hintPlace:"Elige libremente el lugar de detrás de ti. Cada lugar cambia lo que recoges mejor o la ventaja que tienes.", weapons:{"bokken": "Espada de madera", "takeyari": "Lanza de bambú", "katana": "Katana", "yumi": "Arco", "oodachi": "Espada grande", "teppo": "Arcabuz", "naginata": "Naginata", "oozutsu": "Cañón grande"}, places:{"river": ["Junto a un río", "Recoges más arroz"], "mine": ["Cerca de una mina", "Recoges piedra y oro"], "forest": ["En un bosque", "Recoges más madera"], "sea": ["Junto al mar", "Las armas cuestan menos arroz"], "mountain": ["En una montaña", "Soldados y torreones más fuertes"]} , invade:"¡Ataca el castillo enemigo! Tus soldados lucharán contigo.", captured:"¡El castillo enemigo ahora es tuyo! Has recibido oro y arroz.", extraHint:"Toca el castillo enemigo para atacarlo. Cuando no hay enemigos, tus soldados ayudan a recoger materiales.", buildExtra:"Construye muros exteriores para defenderte y cava un foso para debilitar al enemigo.", weaponExtra:"También puedes pagar con oro, que se excava cerca de una mina.", goldMode:"Usos del oro", hintGold:"El oro sirve para mucho: contratar soldados, reparar edificios y soldados, comprar materiales y agrandar el terreno del pueblo o del castillo. También puedes comprar armas con oro.", villagePlot:"Terreno del pueblo", enemyVillage:"Pueblo enemigo", lord:"Señor enemigo", lordCome:"¡Ha salido el señor enemigo! ¡Véncelo!", newLord:"¡Un nuevo señor enemigo vino de lejos y recuperó el castillo! Atacará otra vez.", farRaid:"¡Un ejército enemigo vino de un país lejano! ¡Protege el castillo!", shell:"¡El enemigo disparó un cañón!", land:"Tu tierra", territoryUp:"¡Tu tierra creció!", joined:"¡{n} soldados restantes se unieron a ti!", villageYours:"¡El pueblo enemigo también es tuyo!", capturedNew:"¡Venciste al señor! ¡El castillo y el pueblo son tuyos!", goldHire:"Contratar un soldado", goldRepair:"Reparar edificios y soldados", goldVillageExpand:"Agrandar el pueblo", goldPlotExpand:"Agrandar el castillo", goldBuy:"Comprar {what} ×5", villageFull:"El terreno del pueblo está lleno. Agrándalo con oro.", villageExpanded:"¡El pueblo creció! ¡Construye muchas casas!", repaired:"¡Edificios y soldados están bien otra vez!", villageOnly:"Construye las casas en el terreno del pueblo, abajo a la izquierda. Todas las que permitan tus materiales.", castleOnly:"Ese es el terreno del pueblo. Construye casas allí.", hintWar:"Toca el castillo enemigo y saldrá el señor. Véncelo y sus soldados restantes y su pueblo serán tuyos, y tu tierra crecerá. Tras la captura, un nuevo enemigo viene de lejos y ataca otra vez, incluso con cañones. Nunca ataca mientras no juegas.", rank:"Clasificación", hintRank:"La persona más fuerte aparece en la clasificación. También puedes poner tu apodo. Haz crecer tu tierra, soldados, pueblo y oro para subir tus puntos.", nickname:"Apodo", nicknamePh:"Escribe tu nombre", you:"Tú", strongest:"El más fuerte", points:"{n} pts", lordNames:["Señor Rojo", "Señor de la Montaña", "Señor del Río", "Señor del Mar", "Señor del Bosque", "Señor de la Nieve", "Señor de la Llama", "Señor del Trueno"] },
+          fr: { title:"Constructeur de château Sengoku", close:"Fermer", gather:"Ramasser", build:"Construire", hire:"Engager un soldat", night:"Passer en nuit", day:"Passer en jour", roofHide:"Cacher le toit", roofShow:"Montrer le toit", photo:"Photo", clear:"Tout effacer", clearSure:"Vraiment effacer ? Touche encore une fois", cleared:"Tout est effacé. Tes matériaux sont revenus.", questTitle:"Missions du château", complete:"Ton château est terminé ! Bravo !", freeBuild:"C'est terminé ! Construis ce que tu veux maintenant.", need:"Pas assez de matériaux. Va ramasser : {what}.", hintGather:"Touche un arbre, un rocher, du bambou ou du riz et tu iras le ramasser. Touche le sol pour marcher, ou touche un ennemi pour te battre au katana. Le drapeau bleu au cercle blanc est ton pays ; le rouge au losange blanc, l'ennemi.", hintBuild:"Choisis quoi construire, puis touche une case de ton terrain. Le village commence avec une maison ; ajoute des maisons pour le faire grandir et engager plus de soldats. Agrandis le terrain pour avoir plus de place pour ton château. Tu peux entrer par la grande porte.", res:{wood:"Bois",stone:"Pierre",bamboo:"Bambou",rice:"Riz",gold:"Or"}, parts:{ishigaki:"Base en pierre",tatami:"Tatami",wall:"Mur blanc",window:"Meurtrière",tower:"Tourelle",gate:"Grande porte",roof:"Toit du château",village:"Maison du village",fence:"Clôture en bois",irori:"Foyer",andon:"Lanterne en papier",nobori:"Bannière bleue",sakura:"Cerisier",erase:"Effacer",hei:"Mur d'enceinte",hori:"Douves"}, quests:["Ramasse 5 bois", "Pose 4 bases en pierre", "Monte 4 murs blancs", "Ajoute une grande porte", "Pose 4 toits de château", "Agrandis le terrain une fois", "Fabrique ou achète une arme", "Engage un soldat"], ownLand:"Ton pays", foeLand:"Pays ennemi", sign:"Voici ton terrain", raid:"L'armée ennemie est là ! Protège le château !", victory:"Tu as repoussé l'ennemi ! Tu as reçu du riz et de la pierre.", needVillage:"Construis d'abord une maison du village pour engager des soldats.", soldierCap:"Plus de maisons du village permettent d'engager plus de soldats.", hired:"Un soldat t'a rejoint !", broken:"Un bâtiment a été détruit…", soldierDown:"Un soldat a dû battre en retraite…", weapon:"Arme", place:"Lieu", expand:"Agrandir le terrain", expandMax:"Le terrain est au maximum", expanded:"Ton terrain a grandi ! Fais un plus grand château !", plotLabel:"Ton terrain", craft:"Fabriquer", buy:"Acheter", equip:"Utiliser", equipped:"En usage", power:"Force", ranged:"Attaque de loin", needForge:"Construis d'abord une forge pour fabriquer des armes. Tu peux les acheter quand tu veux.", gotWeapon:"Tu as obtenu : {name} !", placeSet:"Ton lieu : {name}.", forgeName:"Forge", hintWeapon:"Construis une forge pour fabriquer des armes avec des matériaux, ou paie du riz pour les acheter à un marchand. Une arme plus forte rend aussi tes soldats plus forts.", hintPlace:"Choisis librement le lieu derrière toi. Chaque lieu change ce que tu ramasses facilement ou ton avantage.", weapons:{"bokken": "Sabre en bois", "takeyari": "Lance en bambou", "katana": "Katana", "yumi": "Arc", "oodachi": "Grand sabre", "teppo": "Arquebuse", "naginata": "Naginata", "oozutsu": "Grand canon"}, places:{"river": ["Au bord d'une rivière", "Tu ramasses plus de riz"], "mine": ["Près d'une mine", "Tu ramasses pierre et or"], "forest": ["Dans une forêt", "Tu ramasses plus de bois"], "sea": ["Au bord de la mer", "Les armes coûtent moins de riz"], "mountain": ["Sur une montagne", "Soldats et tourelles plus forts"]} , invade:"Attaque le château ennemi ! Tes soldats se battront avec toi.", captured:"Le château ennemi est à toi ! Tu as reçu de l'or et du riz.", extraHint:"Touche le château ennemi pour l'attaquer. Sans ennemi, tes soldats aident à ramasser les matériaux.", buildExtra:"Construis des murs d'enceinte pour te défendre et creuse des douves pour affaiblir l'ennemi.", weaponExtra:"Tu peux aussi payer en or, creusé près d'une mine.", goldMode:"Usages de l'or", hintGold:"L'or sert à plein de choses : engager des soldats, réparer bâtiments et soldats, acheter des matériaux, agrandir le terrain du village ou du château. Tu peux aussi acheter des armes avec de l'or.", villagePlot:"Terrain du village", enemyVillage:"Village ennemi", lord:"Seigneur ennemi", lordCome:"Le seigneur ennemi est sorti ! Bats-le !", newLord:"Un nouveau seigneur ennemi est venu de loin et a repris le château ! Il attaquera encore.", farRaid:"Une armée ennemie vient d'un pays lointain ! Protège le château !", shell:"L'ennemi a tiré au canon !", land:"Ta terre", territoryUp:"Ta terre a grandi !", joined:"{n} soldats restants t'ont rejoint !", villageYours:"Le village ennemi est aussi à toi !", capturedNew:"Tu as battu le seigneur ! Le château et le village sont à toi !", goldHire:"Engager un soldat", goldRepair:"Réparer bâtiments et soldats", goldVillageExpand:"Agrandir le village", goldPlotExpand:"Agrandir le château", goldBuy:"Acheter {what} ×5", villageFull:"Le terrain du village est plein. Agrandis-le avec de l'or.", villageExpanded:"Le village a grandi ! Construis plein de maisons !", repaired:"Bâtiments et soldats vont bien de nouveau !", villageOnly:"Construis les maisons sur le terrain du village, en bas à gauche. Autant que tes matériaux le permettent.", castleOnly:"C'est le terrain du village. Construis des maisons là.", hintWar:"Touche le château ennemi et le seigneur sortira. Bats-le et ses soldats restants et son village deviennent à toi, et ta terre grandit. Après la capture, un nouvel ennemi vient de loin et attaque encore, même au canon. Il n'attaque jamais quand tu ne joues pas.", rank:"Classement", hintRank:"La personne la plus forte apparaît dans le classement. Tu peux aussi mettre ton surnom. Agrandis ta terre, tes soldats, ton village et ton or pour gagner des points.", nickname:"Surnom", nicknamePh:"Écris ton nom", you:"Toi", strongest:"Le plus fort", points:"{n} pts", lordNames:["Seigneur Rouge", "Seigneur de la Montagne", "Seigneur de la Rivière", "Seigneur de la Mer", "Seigneur de la Forêt", "Seigneur de la Neige", "Seigneur de la Flamme", "Seigneur du Tonnerre"] },
+          pt: { title:"Construtor de castelo Sengoku", close:"Fechar", gather:"Juntar", build:"Construir", hire:"Contratar um soldado", night:"Fazer noite", day:"Fazer dia", roofHide:"Esconder o telhado", roofShow:"Mostrar o telhado", photo:"Foto", clear:"Apagar tudo", clearSure:"Apagar mesmo? Toque de novo", cleared:"Tudo apagado. Seus materiais voltaram.", questTitle:"Missões do castelo", complete:"Seu castelo ficou pronto! Incrível!", freeBuild:"Ficou pronto! Agora construa o que quiser.", need:"Materiais insuficientes. Junte {what}.", hintGather:"Toque numa árvore, pedra, bambu ou arroz e você vai andar até lá para juntar. Toque no chão para andar, ou toque num inimigo para lutar com a katana. A bandeira azul com círculo branco é seu país; a vermelha com losango branco é o inimigo.", hintBuild:"Escolha o que construir e toque num quadrado do seu terreno. A aldeia começa com uma casa; adicione casas para ela crescer e contratar mais soldados. Aumente o terreno para ter mais espaço para o castelo. Você pode entrar pelo portão principal.", res:{wood:"Madeira",stone:"Pedra",bamboo:"Bambu",rice:"Arroz",gold:"Ouro"}, parts:{ishigaki:"Base de pedra",tatami:"Tatami",wall:"Parede branca",window:"Seteira",tower:"Torre",gate:"Portão principal",roof:"Telhado do castelo",village:"Casa da aldeia",fence:"Cerca de madeira",irori:"Lareira",andon:"Lanterna de papel",nobori:"Estandarte azul",sakura:"Cerejeira",erase:"Apagar",hei:"Muro externo",hori:"Fosso"}, quests:["Junte 5 madeiras", "Coloque 4 bases de pedra", "Levante 4 paredes brancas", "Coloque um portão principal", "Coloque 4 telhados de castelo", "Aumente o terreno uma vez", "Faça ou compre uma arma", "Contrate um soldado"], ownLand:"Seu país", foeLand:"País inimigo", sign:"Este é seu terreno", raid:"O exército inimigo chegou! Proteja o castelo!", victory:"Você expulsou o inimigo! Ganhou arroz e pedra.", needVillage:"Construa primeiro uma casa da aldeia para contratar soldados.", soldierCap:"Mais casas da aldeia permitem contratar mais soldados.", hired:"Um soldado se juntou a você!", broken:"Um prédio foi destruído…", soldierDown:"Um soldado teve que recuar…", weapon:"Arma", place:"Lugar", expand:"Aumentar o terreno", expandMax:"O terreno já é o maior", expanded:"Seu terreno cresceu! Faça um castelo maior!", plotLabel:"Seu terreno", craft:"Fazer", buy:"Comprar", equip:"Usar", equipped:"Usando", power:"Força", ranged:"Ataca de longe", needForge:"Construa primeiro uma forja para fazer armas. Comprar pode a qualquer hora.", gotWeapon:"Você conseguiu: {name}!", placeSet:"Seu lugar é: {name}.", forgeName:"Forja", hintWeapon:"Construa uma forja para fazer armas com materiais, ou pague arroz para comprá-las de um comerciante. Uma arma mais forte também deixa seus soldados mais fortes.", hintPlace:"Escolha livremente o lugar atrás de você. Cada lugar muda o que você junta melhor ou sua vantagem.", weapons:{"bokken": "Espada de madeira", "takeyari": "Lança de bambu", "katana": "Katana", "yumi": "Arco", "oodachi": "Espada grande", "teppo": "Arcabuz", "naginata": "Naginata", "oozutsu": "Canhão grande"}, places:{"river": ["Ao lado de um rio", "Você junta mais arroz"], "mine": ["Perto de uma mina", "Você junta pedra e ouro"], "forest": ["Numa floresta", "Você junta mais madeira"], "sea": ["Ao lado do mar", "Armas custam menos arroz"], "mountain": ["Numa montanha", "Soldados e torres mais fortes"]} , invade:"Ataque o castelo inimigo! Seus soldados vão lutar com você.", captured:"O castelo inimigo agora é seu! Você ganhou ouro e arroz.", extraHint:"Toque no castelo inimigo para atacá-lo. Sem inimigos, seus soldados ajudam a juntar materiais.", buildExtra:"Construa muros externos para se defender e cave um fosso para enfraquecer o inimigo.", weaponExtra:"Você também pode pagar com ouro, cavado perto de uma mina.", goldMode:"Usos do ouro", hintGold:"O ouro serve para muita coisa: contratar soldados, consertar prédios e soldados, comprar materiais e aumentar o terreno da aldeia ou do castelo. Você também pode comprar armas com ouro.", villagePlot:"Terreno da aldeia", enemyVillage:"Aldeia inimiga", lord:"Senhor inimigo", lordCome:"O senhor inimigo saiu! Vença o senhor!", newLord:"Um novo senhor inimigo veio de longe e retomou o castelo! Ele vai atacar de novo.", farRaid:"Um exército inimigo veio de um país distante! Proteja o castelo!", shell:"O inimigo atirou de canhão!", land:"Sua terra", territoryUp:"Sua terra cresceu!", joined:"{n} soldados restantes se juntaram a você!", villageYours:"A aldeia inimiga também é sua!", capturedNew:"Você venceu o senhor! O castelo e a aldeia são seus!", goldHire:"Contratar um soldado", goldRepair:"Consertar prédios e soldados", goldVillageExpand:"Aumentar a aldeia", goldPlotExpand:"Aumentar o castelo", goldBuy:"Comprar {what} ×5", villageFull:"O terreno da aldeia está cheio. Aumente com ouro.", villageExpanded:"A aldeia cresceu! Construa muitas casas!", repaired:"Prédios e soldados estão bem de novo!", villageOnly:"Construa as casas no terreno da aldeia, embaixo à esquerda. Quantas seus materiais permitirem.", castleOnly:"Esse é o terreno da aldeia. Construa casas lá.", hintWar:"Toque no castelo inimigo e o senhor sai. Vença o senhor e os soldados restantes e a aldeia dele serão seus, e sua terra cresce. Depois da captura, um novo inimigo vem de longe e ataca de novo, até com canhões. Ele nunca ataca enquanto você não está jogando.", rank:"Ranking", hintRank:"A pessoa mais forte aparece no ranking. Você também pode colocar seu apelido. Aumente sua terra, soldados, aldeia e ouro para subir seus pontos.", nickname:"Apelido", nicknamePh:"Digite seu nome", you:"Você", strongest:"O mais forte", points:"{n} pts", lordNames:["Senhor Vermelho", "Senhor da Montanha", "Senhor do Rio", "Senhor do Mar", "Senhor da Floresta", "Senhor da Neve", "Senhor da Chama", "Senhor do Trovão"] }
         };
         function lang() { return T[window.__homeLang] ? window.__homeLang : "ja"; }
         function t() { return T[lang()]; }
@@ -1596,9 +1619,24 @@
         var gathered = { wood: 0, stone: 0, bamboo: 0, rice: 0, gold: 0 };
         var grid = [];
         for (var i = 0; i < COLS * ROWS; i++) grid.push({ base: null, item: null, roof: null, hp: 0, shake: 0 });
-        /* 村は最初、家が1つだけ（敷地の左下） */
-        grid[(ROWS - 1) * COLS].item = "village";
-        grid[(ROWS - 1) * COLS].hp = BUILD_HP.village;
+        /* 村の敷地：城の敷地とは別の場所。材料があれば家を好きなだけ建てられる */
+        var VX = 16, VY = 472, VROWS = 2, VDEPTH = 54, villageCols = 4;
+        function villageCellW() { return 248 / villageCols; }
+        var villageGrid = [];
+        function resetVillage() {
+          villageGrid = [];
+          for (var vi = 0; vi < villageCols * VROWS; vi++) villageGrid.push({ house: false, hp: 0, shake: 0 });
+          villageGrid[0].house = true;
+          villageGrid[0].hp = BUILD_HP.village;
+        }
+        resetVillage();
+        var capturedVillages = 0; /* 占領した相手の村の家 */
+        var landLevel = 0;        /* 占領するたびに土地が広くなる */
+        var lordLevel = 0;        /* 新しい大名はだんだん強くなる */
+        var returnTimer = 0;      /* 占領後、新しい大名が来るまで */
+        var shellTimer = 7, shells = []; /* 相手の大砲 */
+        var nickname = "";               /* ランキングに入れる自分のニックネーム */
+        var defeatedLords = [];          /* 倒した大名の記録（ランキング用） */
 
         var player = { x: 400, y: 525, tx: 400, ty: 525, moving: false, face: 1, walkPhase: 0, chopPhase: 0, swing: 0, atkCd: 0 };
         var targetRes = null, targetEnemy = null;
@@ -1644,10 +1682,10 @@
         /* 材料の場所：城の土地のまわりに置く */
         var resources = [];
         function addRes(kind, x, y) { resources.push({ kind: kind, x: x, y: y, hp: 3, alive: true, respawn: 0, shake: 0, seed: Math.random() * 10 }); }
-        [[58,305],[92,425],[742,310],[712,435],[150,545],[650,548]].forEach(function (p) { addRes("wood", p[0], p[1]); });
-        [[70,505],[730,508],[118,258],[682,258]].forEach(function (p) { addRes("stone", p[0], p[1]); });
-        [[34,385],[766,388],[208,568],[592,570]].forEach(function (p) { addRes("bamboo", p[0], p[1]); });
-        [[105,578],[695,580],[252,248],[548,248]].forEach(function (p) { addRes("rice", p[0], p[1]); });
+        [[58,305],[92,425],[742,310],[712,435],[486,562],[650,548]].forEach(function (p) { addRes("wood", p[0], p[1]); });
+        [[292,500],[730,508],[118,258],[682,258]].forEach(function (p) { addRes("stone", p[0], p[1]); });
+        [[34,385],[766,388],[300,575],[592,570]].forEach(function (p) { addRes("bamboo", p[0], p[1]); });
+        [[330,540],[695,580],[252,248],[548,248]].forEach(function (p) { addRes("rice", p[0], p[1]); });
         /* 金は鉱山のそばでだけ掘れる */
         [[228,252],[46,330],[754,330]].forEach(function (p) { addRes("gold", p[0], p[1]); });
 
@@ -1678,10 +1716,12 @@
         }
 
         var el = {};
-        ["house-title","house-close-text","mode-gather-text","mode-build-text","mode-weapon-text","mode-place-text","house-expand-text","house-hire-text","house-night-text","house-roof-text","house-photo-text","house-clear-text","house-hint","house-quest-title","res-wood-name","res-stone-name","res-bamboo-name","res-rice-name","res-gold-name","res-weapon-name","res-wood","res-stone","res-bamboo","res-rice","res-gold","res-weapon","house-banner"].forEach(function (id) { el[id] = document.getElementById(id); });
+        ["house-title","house-close-text","mode-gather-text","mode-build-text","mode-weapon-text","mode-place-text","mode-gold-text","mode-rank-text","house-expand-text","house-hire-text","house-night-text","house-roof-text","house-photo-text","house-clear-text","house-hint","house-quest-title","res-wood-name","res-stone-name","res-bamboo-name","res-rice-name","res-gold-name","res-weapon-name","res-wood","res-stone","res-bamboo","res-rice","res-gold","res-weapon","house-banner"].forEach(function (id) { el[id] = document.getElementById(id); });
         var paletteEl = document.getElementById("house-palette");
         var weaponPanelEl = document.getElementById("house-weapon-panel");
         var placePanelEl = document.getElementById("house-place-panel");
+        var goldPanelEl = document.getElementById("house-gold-panel");
+        var rankPanelEl = document.getElementById("house-rank-panel");
         var questListEl = document.getElementById("house-quest-list");
         var hireBtn = document.getElementById("house-hire");
 
@@ -1720,11 +1760,11 @@
             if (cell.base === "ishigaki") c.ishigaki++;
             if (cell.item === "wall" || cell.item === "window" || cell.item === "hei") c.wall++;
             if (cell.item === "gate") c.gate++;
-            if (cell.item === "village") c.village++;
             if (cell.item === "tower") c.tower++;
             if (cell.item === "forge") c.forge++;
             if (cell.roof === "roof") c.roof++;
           });
+          c.village = capturedVillages + villageGrid.filter(function (v) { return v.house; }).length;
           return c;
         }
         function questDone() {
@@ -1756,7 +1796,7 @@
         function setHint(msg) { el["house-hint"].textContent = msg; }
         function defaultHint() {
           if (raiding) { setHint(t().raid); return; }
-          setHint(mode === "weapon" ? t().hintWeapon + " " + t().weaponExtra : mode === "place" ? t().hintPlace : completed ? t().freeBuild : (mode === "gather" ? t().hintGather + " " + t().extraHint : t().hintBuild + " " + t().buildExtra));
+          setHint(mode === "weapon" ? t().hintWeapon + " " + t().weaponExtra : mode === "place" ? t().hintPlace : mode === "gold" ? t().hintGold : mode === "rank" ? t().hintRank : completed ? t().freeBuild : (mode === "gather" ? t().hintGather + " " + t().hintWar : t().hintBuild + " " + t().villageOnly + " " + t().buildExtra));
         }
         function renderInv() {
           el["res-wood"].textContent = inv.wood;
@@ -1774,6 +1814,8 @@
           el["mode-build-text"].textContent = t().build;
           el["mode-weapon-text"].textContent = t().weapon;
           el["mode-place-text"].textContent = t().place;
+          el["mode-gold-text"].textContent = t().goldMode;
+          el["mode-rank-text"].textContent = t().rank;
           el["house-expand-text"].textContent = plotLevel >= PLOT_LEVELS.length - 1
             ? t().expandMax
             : t().expand + "（" + costText({ cost: EXPAND_COSTS[plotLevel] }) + "）";
@@ -1790,7 +1832,7 @@
           el["res-bamboo-name"].textContent = t().res.bamboo;
           el["res-rice-name"].textContent = t().res.rice;
           el["res-gold-name"].textContent = t().res.gold;
-          renderInv(); buildPalette(); buildWeapons(); buildPlaces(); renderQuests(); defaultHint();
+          renderInv(); buildPalette(); buildWeapons(); buildPlaces(); buildGold(); buildRank(); renderQuests(); defaultHint();
         }
         window.__onHomeLang = function () { renderTexts(); };
 
@@ -1800,22 +1842,24 @@
           document.getElementById("mode-build").classList.toggle("is-active", m === "build");
           document.getElementById("mode-weapon").classList.toggle("is-active", m === "weapon");
           document.getElementById("mode-place").classList.toggle("is-active", m === "place");
+          document.getElementById("mode-gold").classList.toggle("is-active", m === "gold");
+          document.getElementById("mode-rank").classList.toggle("is-active", m === "rank");
           paletteEl.classList.toggle("show", m === "build");
           weaponPanelEl.classList.toggle("show", m === "weapon");
           placePanelEl.classList.toggle("show", m === "place");
+          goldPanelEl.classList.toggle("show", m === "gold");
+          rankPanelEl.classList.toggle("show", m === "rank");
           defaultHint();
         }
         document.getElementById("mode-gather").addEventListener("click", function () { setMode("gather"); });
         document.getElementById("mode-build").addEventListener("click", function () { setMode("build"); });
         document.getElementById("mode-weapon").addEventListener("click", function () { setMode("weapon"); });
         document.getElementById("mode-place").addEventListener("click", function () { setMode("place"); });
+        document.getElementById("mode-gold").addEventListener("click", function () { setMode("gold"); });
+        document.getElementById("mode-rank").addEventListener("click", function () { setMode("rank"); });
         /* 敷地を広げる：城は好きなだけ大きくしていける */
-        function expandPlot() {
-          if (plotLevel >= PLOT_LEVELS.length - 1) { setHint(t().expandMax); tone(196, 0.14, "square", 0.04); return; }
-          var cost = EXPAND_COSTS[plotLevel];
-          var missing = RES.filter(function (r) { return inv[r] < (cost[r] || 0); })[0];
-          if (missing) { setHint(t().need.replace("{what}", t().res[missing])); tone(196, 0.14, "square", 0.04); return; }
-          RES.forEach(function (r) { inv[r] -= cost[r] || 0; });
+        function growPlot() {
+          if (plotLevel >= PLOT_LEVELS.length - 1) return false;
           var oldGrid = grid, oldCols = COLS, oldRows = ROWS;
           plotLevel++;
           layoutPlot();
@@ -1824,6 +1868,15 @@
           for (var r3 = 0; r3 < oldRows; r3++) for (var c3 = 0; c3 < oldCols; c3++) {
             grid[(r3 + (ROWS - oldRows)) * COLS + c3] = oldGrid[r3 * oldCols + c3];
           }
+          return true;
+        }
+        function expandPlot() {
+          if (plotLevel >= PLOT_LEVELS.length - 1) { setHint(t().expandMax); tone(196, 0.14, "square", 0.04); return; }
+          var cost = EXPAND_COSTS[plotLevel];
+          var missing = RES.filter(function (r) { return inv[r] < (cost[r] || 0); })[0];
+          if (missing) { setHint(t().need.replace("{what}", t().res[missing])); tone(196, 0.14, "square", 0.04); return; }
+          RES.forEach(function (r) { inv[r] -= cost[r] || 0; });
+          growPlot();
           burst(PX + COLS * CELLW / 2, PY + 40, "#ffd94d", 16);
           showBanner(t().expanded, 3600);
           [523, 659, 784].forEach(function (f, k) { tone(f, 0.18, "triangle", 0.08, k * 0.11); });
@@ -1926,6 +1979,126 @@
             placePanelEl.appendChild(b);
           });
         }
+        /* ---- 金の使い道パネル：雇う・直す・買う・広げる ---- */
+        function buildGold() {
+          goldPanelEl.textContent = "";
+          function goldBtn(label, price, fn) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "part-btn" + (inv.gold < price ? " cant" : "");
+            var sw = document.createElement("span"); sw.className = "swatch"; sw.style.background = "#f2b705";
+            var lab = document.createElement("span"); lab.textContent = label;
+            var cost = document.createElement("span"); cost.className = "cost";
+            cost.textContent = t().res.gold + "×" + price;
+            lab.appendChild(cost);
+            b.appendChild(sw); b.appendChild(lab);
+            b.addEventListener("click", function () {
+              if (inv.gold < price) {
+                setHint(t().need.replace("{what}", t().res.gold));
+                b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+                tone(196, 0.14, "square", 0.04);
+                return;
+              }
+              var hintBefore = el["house-hint"].textContent;
+              if (fn() === false) return;
+              inv.gold -= price;
+              tone(1047, 0.14, "triangle", 0.07);
+              var hintAfter = el["house-hint"].textContent;
+              renderTexts();
+              if (hintAfter !== hintBefore) setHint(hintAfter);
+            });
+            goldPanelEl.appendChild(b);
+          }
+          goldBtn(t().goldHire, 1, function () { return hireSoldier(true); });
+          goldBtn(t().goldRepair, 2, function () {
+            grid.forEach(function (cell) { if (cell.item && BUILD_HP[cell.item]) cell.hp = BUILD_HP[cell.item]; });
+            villageGrid.forEach(function (v) { if (v.house) v.hp = BUILD_HP.village; });
+            soldiers.forEach(function (sd) { sd.hp = sd.maxhp; });
+            burst(player.x, player.y - 70, "#7dd87d", 14);
+            setHint(t().repaired);
+          });
+          ["wood", "stone", "bamboo", "rice"].forEach(function (r) {
+            goldBtn(t().goldBuy.replace("{what}", t().res[r]), 1, function () {
+              inv[r] += 5;
+              floaters.push({ x: player.x, y: player.y - 84, text: "+5 " + t().res[r], life: 1.15 });
+            });
+          });
+          goldBtn(t().goldVillageExpand, 2, function () {
+            if (villageCols >= 6) { setHint(t().villageFull); tone(196, 0.14, "square", 0.04); return false; }
+            var old = villageGrid, oldCols = villageCols;
+            villageCols++;
+            villageGrid = [];
+            for (var vi = 0; vi < villageCols * VROWS; vi++) villageGrid.push({ house: false, hp: 0, shake: 0 });
+            for (var vr = 0; vr < VROWS; vr++) for (var vc = 0; vc < oldCols; vc++) {
+              villageGrid[vr * villageCols + vc] = old[vr * oldCols + vc];
+            }
+            burst(VX + 124, VY + 30, "#ffd94d", 14);
+            showBanner(t().villageExpanded, 3400);
+          });
+          goldBtn(t().goldPlotExpand, 3, function () {
+            if (!growPlot()) { setHint(t().expandMax); tone(196, 0.14, "square", 0.04); return false; }
+            burst(PX + COLS * CELLW / 2, PY + 40, "#ffd94d", 16);
+            showBanner(t().expanded, 3400);
+          });
+        }
+        /* ---- ランキング：一番強かった人が出て、自分のニックネームも入れられる ---- */
+        function lordName(lv) {
+          var names = t().lordNames;
+          return names[lv % names.length] + (lv >= names.length ? " Lv" + (lv + 1) : "");
+        }
+        function lordPoints(lv) { return 80 + lv * 70; }
+        function playerPoints() {
+          return landLevel * 100 + soldiers.length * 10 + counts().village * 20 + inv.gold * 5;
+        }
+        function buildRank() {
+          rankPanelEl.textContent = "";
+          var row = document.createElement("div");
+          row.className = "rank-name-row";
+          var lab = document.createElement("label");
+          lab.textContent = t().nickname;
+          lab.setAttribute("for", "house-nickname");
+          var input = document.createElement("input");
+          input.type = "text";
+          input.id = "house-nickname";
+          input.maxLength = 12;
+          input.placeholder = t().nicknamePh;
+          input.value = nickname;
+          var list = document.createElement("ol");
+          list.className = "rank-list";
+          input.addEventListener("input", function () {
+            nickname = input.value.trim();
+            renderRankList(list);
+          });
+          row.appendChild(lab);
+          row.appendChild(input);
+          rankPanelEl.appendChild(row);
+          rankPanelEl.appendChild(list);
+          renderRankList(list);
+        }
+        function renderRankList(list) {
+          var entries = defeatedLords.map(function (d) {
+            return { name: lordName(d.level), pts: lordPoints(d.level), you: false };
+          });
+          /* 今の相手の大名（占領中は次に来るもっと強い大名）もランキングに出る */
+          var currentLv = captured ? lordLevel + 1 : lordLevel;
+          entries.push({ name: lordName(currentLv), pts: lordPoints(currentLv), you: false });
+          entries.push({ name: nickname || t().you, pts: playerPoints(), you: true });
+          entries.sort(function (a, b) { return b.pts - a.pts; });
+          list.textContent = "";
+          entries.forEach(function (e, i) {
+            var li = document.createElement("li");
+            if (i === 0) li.className = "is-top";
+            if (e.you) li.className = (li.className + " is-you").trim();
+            var no = document.createElement("span"); no.className = "rank-no";
+            no.textContent = (i + 1) + ".";
+            var nm = document.createElement("span");
+            nm.textContent = (i === 0 ? "★ " : "") + e.name + (i === 0 ? "（" + t().strongest + "）" : "") + (e.you && nickname ? "（" + t().you + "）" : "");
+            var pts = document.createElement("span"); pts.className = "rank-pts";
+            pts.textContent = t().points.replace("{n}", e.pts);
+            li.appendChild(no); li.appendChild(nm); li.appendChild(pts);
+            list.appendChild(li);
+          });
+        }
         document.getElementById("house-night").addEventListener("click", function () {
           night = !night; renderTexts(); tone(night ? 392 : 587, 0.12, "sine", 0.06);
         });
@@ -1967,7 +2140,11 @@
             });
             cell.hp = 0;
           });
-          /* 敷地も最初の大きさに戻して、村の家を1つだけ置き直す */
+          villageGrid.forEach(function (v) {
+            if (v.house) { var vc2 = partById.village.cost; RES.forEach(function (r) { inv[r] += vc2[r] || 0; }); }
+          });
+          resetVillage();
+          /* 敷地も最初の大きさに戻す */
           for (var lv = 0; lv < plotLevel; lv++) {
             RES.forEach(function (r) { inv[r] += EXPAND_COSTS[lv][r] || 0; });
           }
@@ -1975,37 +2152,43 @@
           layoutPlot();
           grid = [];
           for (var i3 = 0; i3 < COLS * ROWS; i3++) grid.push({ base: null, item: null, roof: null, hp: 0, shake: 0 });
-          grid[(ROWS - 1) * COLS].item = "village";
-          grid[(ROWS - 1) * COLS].hp = BUILD_HP.village;
           renderTexts();
           setHint(t().cleared);
           tone(330, 0.15, "triangle", 0.07);
         });
 
-        /* ---- 兵士を雇う（村の家がいる） ---- */
+        /* ---- 兵士を雇う（村の家がいる。米でも金でも雇える） ---- */
         function firstVillage() {
-          for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
-            if (grid[r * COLS + c].item === "village") return { c: c, r: r };
+          for (var idx = 0; idx < villageGrid.length; idx++) {
+            if (villageGrid[idx].house) {
+              var c = idx % villageCols, r = Math.floor(idx / villageCols);
+              return { c: c, r: r, x: VX + c * villageCellW() + villageCellW() / 2, y: VY + (r + 1) * VDEPTH };
+            }
           }
+          if (capturedVillages > 0) return { c: 0, r: 0, x: 668, y: 300 };
           return null;
         }
-        hireBtn.addEventListener("click", function () {
+        function hireSoldier(payGold) {
           var v = firstVillage();
-          if (!v) { setHint(t().needVillage); tone(196, 0.14, "square", 0.04); return; }
-          if (soldiers.length >= counts().village * 3) { setHint(t().soldierCap); tone(196, 0.14, "square", 0.04); return; }
-          if (inv.rice < 2) { setHint(t().need.replace("{what}", t().res.rice)); tone(196, 0.14, "square", 0.04); return; }
-          inv.rice -= 2;
+          if (!v) { setHint(t().needVillage); tone(196, 0.14, "square", 0.04); return false; }
+          if (soldiers.length >= counts().village * 3) { setHint(t().soldierCap); tone(196, 0.14, "square", 0.04); return false; }
+          if (!payGold) {
+            if (inv.rice < 2) { setHint(t().need.replace("{what}", t().res.rice)); tone(196, 0.14, "square", 0.04); return false; }
+            inv.rice -= 2;
+          }
           soldiersHired++;
           soldiers.push({
-            x: PX + v.c * CELLW + CELLW / 2, y: PY + (v.r + 1) * DEPTH + 16,
+            x: v.x, y: v.y + 14,
             hp: 34, maxhp: 34, face: 1, walkPhase: 0, swing: 0, atkCd: 0, moving: false, workRes: null, workTimer: 0, workCycle: 0
           });
-          burst(PX + v.c * CELLW + CELLW / 2, PY + (v.r + 1) * DEPTH - 30, "#ffd94d", 8);
+          burst(v.x, v.y - 46, "#ffd94d", 8);
           tone(587, 0.12, "triangle", 0.07);
           tone(880, 0.14, "triangle", 0.07, 0.1);
-          renderTexts();
+          if (!payGold) renderTexts();
           setHint(t().hired);
-        });
+          return true;
+        }
+        hireBtn.addEventListener("click", function () { hireSoldier(false); });
 
         /* ---- 置く・けす ---- */
         function cellAt(x, y) {
@@ -2013,7 +2196,41 @@
           if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return null;
           return { c: c, r: r, idx: r * COLS + c };
         }
+        function villageCellAt(x, y) {
+          var c = Math.floor((x - VX) / villageCellW()), r = Math.floor((y - VY) / VDEPTH);
+          if (c < 0 || c >= villageCols || r < 0 || r >= VROWS) return null;
+          return { c: c, r: r, idx: r * villageCols + c };
+        }
+        function placeVillage(info) {
+          var cell = villageGrid[info.idx];
+          if (selected === "erase") {
+            if (cell.house) {
+              var cost0 = partById.village.cost;
+              RES.forEach(function (r) { inv[r] += cost0[r] || 0; });
+              cell.house = false; cell.hp = 0;
+              tone(440, 0.09, "triangle", 0.06);
+              renderTexts();
+            }
+            return;
+          }
+          if (selected !== "village") { setHint(t().castleOnly); tone(196, 0.14, "square", 0.04); return; }
+          if (cell.house) return;
+          var part = partById.village;
+          if (!canAfford(part)) {
+            var missing = RES.filter(function (r) { return inv[r] < (part.cost[r] || 0); })[0];
+            setHint(t().need.replace("{what}", t().res[missing]));
+            tone(196, 0.14, "square", 0.04);
+            return;
+          }
+          RES.forEach(function (r) { inv[r] -= part.cost[r] || 0; });
+          cell.house = true; cell.hp = BUILD_HP.village;
+          burst(VX + info.c * villageCellW() + villageCellW() / 2, VY + info.r * VDEPTH + 10, "#ffd94d", 8);
+          tone(523, 0.1, "triangle", 0.07);
+          renderTexts();
+          if (villageGrid.every(function (v) { return v.house; })) setHint(t().villageFull);
+        }
         function place(cellInfo) {
+          if (selected === "village") { setHint(t().villageOnly); tone(196, 0.14, "square", 0.04); return; }
           var cell = grid[cellInfo.idx];
           if (selected === "erase") {
             var layers = ["roof", "item", "base"];
@@ -2064,19 +2281,28 @@
           ev.preventDefault();
           var p = canvasPos(ev);
           if (mode === "build") {
+            var vi2 = villageCellAt(p.x, p.y);
+            if (vi2) { placeVillage(vi2); return; }
             var ci = cellAt(p.x, p.y);
             if (ci) { place(ci); return; }
           }
-          if (!captured && p.x > 625 && p.y < 252) {
-            targetCastle = true; targetRes = null; targetEnemy = null; player.moving = false;
+          if (p.x > 620 && p.y < 255) {
+            if (captured) { setHint(t().villageYours); return; }
+            targetRes = null; player.moving = false;
             if (!invading) {
               invading = true;
-              showBanner(t().invade, 3400); setHint(t().invade);
+              showBanner(t().lordCome, 3800); setHint(t().lordCome);
               tone(98, 0.3, "sine", 0.13); tone(147, 0.35, "sine", 0.11, 0.35);
-              for (var di = 0; di < 3 + Math.min(3, wave); di++) {
-                enemies.push({ x: 742 - di * 16, y: 292 + di * 34, hp: 26 + wave * 5, maxhp: 26 + wave * 5, face: -1, walkPhase: 0, swing: 0, atkCd: 0, moving: true, stage: 1, dead: false, atkOff: (Math.random() - 0.5) * 90, lane: 348 + Math.random() * 196 });
+              var lordHp = 150 + lordLevel * 50;
+              enemies.push({ x: 716, y: 306, hp: lordHp, maxhp: lordHp, face: -1, walkPhase: 0, swing: 0, atkCd: 0, moving: true, stage: 1, dead: false, isLord: true, dmg: 9 + lordLevel, atkOff: 0, lane: 380 });
+              for (var di = 0; di < 3 + Math.min(3, lordLevel); di++) {
+                var ghp = 26 + lordLevel * 6;
+                enemies.push({ x: 756 - di * 14, y: 330 + di * 36, hp: ghp, maxhp: ghp, face: -1, walkPhase: 0, swing: 0, atkCd: 0, moving: true, stage: 1, dead: false, dmg: 5, atkOff: (Math.random() - 0.5) * 90, lane: 348 + Math.random() * 196 });
               }
             }
+            var lordNow = enemies.filter(function (e) { return e.isLord && !e.dead; })[0];
+            targetEnemy = lordNow || null;
+            targetCastle = !lordNow;
             return;
           }
           var foe = null, foeD = 58;
@@ -2146,6 +2372,8 @@
           }
         }
         function blocked(x, y) {
+          var vi3 = villageCellAt(x, y - 4);
+          if (vi3 && villageGrid[vi3.idx].house) return true;
           var ci = cellAt(x, y - 4);
           if (!ci) return false;
           var item = grid[ci.idx].item;
@@ -2177,6 +2405,7 @@
             floaters.push({ x: e.x, y: e.y - 66, text: "★", life: 1.0 });
             tone(784, 0.14, "triangle", 0.07);
             if (targetEnemy === e) targetEnemy = null;
+            if (e.isLord) captureCastle();
           }
         }
         function startRaid() {
@@ -2184,15 +2413,15 @@
           raiding = true;
           spawnQueue = Math.min(2 + wave, 8);
           spawnTimer = 0;
-          showBanner(t().raid, 3600);
-          setHint(t().raid);
+          showBanner(captured ? t().farRaid : t().raid, 3600);
+          setHint(captured ? t().farRaid : t().raid);
           tone(98, 0.35, "sine", 0.14);
           tone(98, 0.35, "sine", 0.14, 0.4);
           tone(147, 0.4, "sine", 0.12, 0.8);
         }
         function endRaid() {
           raiding = false;
-          raidTimer = 85;
+          raidTimer = 70;
           inv.rice += 3; inv.stone += 2;
           showBanner(t().victory, 4200);
           spawnConfetti();
@@ -2208,40 +2437,145 @@
             var cand = { c: c, r: r, idx: r * COLS + c, x: PX + c * CELLW + CELLW / 2, y: PY + (r + 1) * DEPTH + 14 };
             if (!best || cand.r > best.r || (cand.r === best.r && Math.abs(cand.x - 400) < Math.abs(best.x - 400))) best = cand;
           }
-          return best;
+          if (best) return best;
+          for (var vi4 = 0; vi4 < villageGrid.length; vi4++) {
+            if (villageGrid[vi4].house) {
+              var vc3 = vi4 % villageCols, vr3 = Math.floor(vi4 / villageCols);
+              return { village: true, idx: vi4, x: VX + vc3 * villageCellW() + villageCellW() / 2, y: VY + (vr3 + 1) * VDEPTH + 12 };
+            }
+          }
+          return null;
         }
 
-        function hurtCastle(dmg) {
+        function captureCastle() {
           if (captured) return;
-          castleHp -= dmg;
-          burst(700 + Math.random() * 30, 190 + Math.random() * 30, "#c9b896", 6);
-          tone(150, 0.08, "square", 0.045);
-          if (castleHp <= 0) {
-            castleHp = 0; captured = true; invading = false; targetCastle = false; raiding = false; spawnQueue = 0;
-            inv.gold += 6; inv.rice += 6;
-            showBanner(t().captured, 4600); setHint(t().captured);
-            spawnConfetti();
-            [523, 659, 784, 1047].forEach(function (f, k) { tone(f, 0.22, "triangle", 0.09, k * 0.13); });
-            renderTexts();
-          }
+          captured = true; invading = false; targetCastle = false; raiding = false; spawnQueue = 0;
+          /* 残った兵士は自分の兵士になる */
+          var joined = 0;
+          enemies.forEach(function (e) {
+            if (e.dead || e.isLord) return;
+            e.dead = true;
+            joined++;
+            soldiers.push({
+              x: e.x, y: e.y, hp: Math.max(20, e.hp), maxhp: 34, face: -1, walkPhase: 0, swing: 0,
+              atkCd: 0, moving: false, workRes: null, workTimer: 0, workCycle: joined
+            });
+            burst(e.x, e.y - 40, "#7dd87d", 10);
+          });
+          enemies = [];
+          arrows = arrows.filter(function (a) { return a.target && !a.target.dead; });
+          /* 相手の村も自分のものになる */
+          capturedVillages += 2;
+          defeatedLords.push({ level: lordLevel });
+          /* 土地が広くなる */
+          landLevel++;
+          var grew = growPlot();
+          inv.gold += 6 + lordLevel * 2; inv.rice += 6;
+          /* 占領した後も、遠くから新しい相手が来る（遊んでいる間だけ） */
+          returnTimer = 80;
+          raidTimer = Math.min(raidTimer, 45);
+          showBanner(t().capturedNew, 5200);
+          setHint(t().capturedNew + (joined ? " " + t().joined.replace("{n}", joined) : "") + " " + t().villageYours + (grew ? " " + t().territoryUp : ""));
+          spawnConfetti();
+          [523, 659, 784, 1047].forEach(function (f, k) { tone(f, 0.22, "triangle", 0.09, k * 0.13); });
+          renderTexts();
+          setHint(t().capturedNew + (joined ? " " + t().joined.replace("{n}", joined) : "") + " " + t().villageYours + (grew ? " " + t().territoryUp : ""));
         }
         function update(dt) {
-          /* 敵軍がたまに来る */
-          if (!raiding && !captured) {
+          /* 敵軍は占領した後も遠くから来続ける。1回で終わらない */
+          if (!raiding && !invading) {
             raidTimer -= dt;
             if (raidTimer <= 0) startRaid();
-          } else if (spawnQueue > 0) {
+          }
+          if (spawnQueue > 0) {
             spawnTimer -= dt;
             if (spawnTimer <= 0) {
               spawnTimer = 0.85;
               spawnQueue--;
+              var ehp = 26 + wave * 5 + lordLevel * 4;
               enemies.push({
-                x: 772, y: 318 + Math.random() * 60, hp: 26 + wave * 5, maxhp: 26 + wave * 5,
-                face: -1, walkPhase: 0, swing: 0, atkCd: 0, moving: true, stage: 0, dead: false,
+                x: 772, y: 318 + Math.random() * 60, hp: ehp, maxhp: ehp,
+                face: -1, walkPhase: 0, swing: 0, atkCd: 0, moving: true, stage: 0, dead: false, dmg: 5,
                 atkOff: (Math.random() - 0.5) * 90, lane: 348 + Math.random() * 196
               });
             }
           }
+          /* 占領した城は、しばらくすると新しい大名が取り返しに来る */
+          if (captured) {
+            returnTimer -= dt;
+            if (returnTimer <= 0) {
+              captured = false;
+              lordLevel++;
+              castleMax = 320 + lordLevel * 60;
+              castleHp = castleMax;
+              raidTimer = Math.min(raidTimer, 35);
+              showBanner(t().newLord, 4600);
+              setHint(t().newLord);
+              tone(98, 0.35, "sine", 0.14); tone(98, 0.35, "sine", 0.14, 0.4); tone(147, 0.4, "sine", 0.12, 0.8);
+            }
+          }
+          /* 相手の大砲：戦いの間、遠くから撃ってくる */
+          if ((raiding || invading) && enemies.length > 0) {
+            shellTimer -= dt;
+            if (shellTimer <= 0) {
+              shellTimer = 7.5;
+              var targets = [];
+              grid.forEach(function (cell, ci2) {
+                if (cell.item && BUILD_HP[cell.item]) {
+                  targets.push({ x: PX + (ci2 % COLS) * CELLW + CELLW / 2, y: PY + (Math.floor(ci2 / COLS) + 1) * DEPTH });
+                }
+              });
+              villageGrid.forEach(function (v, vi5) {
+                if (v.house) targets.push({ x: VX + (vi5 % villageCols) * villageCellW() + villageCellW() / 2, y: VY + (Math.floor(vi5 / villageCols) + 1) * VDEPTH });
+              });
+              soldiers.forEach(function (sd) { targets.push({ x: sd.x, y: sd.y }); });
+              if (!targets.length) targets.push({ x: player.x, y: player.y });
+              var tg = targets[Math.floor(Math.random() * targets.length)];
+              shells.push({
+                sx: captured ? 792 : 712, sy: captured ? 110 : 150,
+                tx: tg.x + (Math.random() - 0.5) * 30, ty: tg.y,
+                t: 0, dur: 1.15, x: captured ? 792 : 712, y: captured ? 110 : 150
+              });
+              setHint(t().shell);
+              tone(72, 0.4, "sine", 0.16);
+              burst(captured ? 792 : 712, captured ? 110 : 150, "#ffd94d", 8);
+            }
+          }
+          shells = shells.filter(function (sh) {
+            sh.t += dt;
+            var f = Math.min(1, sh.t / sh.dur);
+            sh.x = sh.sx + (sh.tx - sh.sx) * f;
+            sh.y = sh.sy + (sh.ty - sh.sy) * f - Math.sin(f * Math.PI) * 120;
+            if (f < 1) return true;
+            burst(sh.tx, sh.ty - 16, "#e07a2a", 18);
+            burst(sh.tx, sh.ty - 16, "#8d99a6", 10);
+            tone(60, 0.45, "sine", 0.18);
+            soldiers.forEach(function (sd) {
+              if (Math.hypot(sd.x - sh.tx, sd.y - sh.ty) < 48) {
+                sd.hp -= 7;
+                if (sd.hp <= 0) { sd.dead = true; setHint(t().soldierDown); }
+              }
+            });
+            var hitCell = cellAt(sh.tx, sh.ty - 6);
+            if (hitCell && grid[hitCell.idx].item && BUILD_HP[grid[hitCell.idx].item]) {
+              grid[hitCell.idx].hp -= 10;
+              grid[hitCell.idx].shake = 1;
+              if (grid[hitCell.idx].hp <= 0) {
+                grid[hitCell.idx].item = null; grid[hitCell.idx].hp = 0;
+                setHint(t().broken); renderTexts();
+              }
+            }
+            var hitVillage = villageCellAt(sh.tx, sh.ty - 6);
+            if (hitVillage && villageGrid[hitVillage.idx].house) {
+              villageGrid[hitVillage.idx].hp -= 10;
+              villageGrid[hitVillage.idx].shake = 1;
+              if (villageGrid[hitVillage.idx].hp <= 0) {
+                villageGrid[hitVillage.idx].house = false; villageGrid[hitVillage.idx].hp = 0;
+                setHint(t().broken); renderTexts();
+              }
+            }
+            return false;
+          });
 
           /* 村の家が米を作る */
           var villages = counts().village;
@@ -2251,7 +2585,7 @@
               prodTimer = 18;
               inv.rice += villages;
               var v = firstVillage();
-              if (v) floaters.push({ x: PX + v.c * CELLW + CELLW / 2, y: PY + v.r * DEPTH - 34, text: "+" + villages + " " + t().res.rice, life: 1.15 });
+              if (v) floaters.push({ x: v.x, y: v.y - 64, text: "+" + villages + " " + t().res.rice, life: 1.15 });
               renderInv();
             }
           }
@@ -2272,18 +2606,14 @@
             player.walkPhase += dt * 11;
             if (dx) player.face = dx > 0 ? 1 : -1;
            } else if (targetCastle && !captured) {
-            var cd2 = Math.hypot(688 - player.x, 278 - player.y);
-            if (cd2 > Math.max(56, weapon().range * 0.55)) {
-              moveBy((688 - player.x) / cd2 * speed * dt, (278 - player.y) / cd2 * speed * dt * 0.8);
-              player.walkPhase += dt * 11;
-              player.face = 688 >= player.x ? 1 : -1;
-            } else {
-              player.face = 1;
-              if (player.atkCd <= 0) {
-                player.swing = 1;
-                player.atkCd = weapon().ranged ? 0.95 : 0.5;
-                if (weapon().ranged) tone(weapon().ranged === "bullet" ? 180 : 990, 0.09, "square", 0.05);
-                hurtCastle(weapon().dmg);
+            var lordT = enemies.filter(function (e) { return e.isLord && !e.dead; })[0];
+            if (lordT) { targetEnemy = lordT; targetCastle = false; }
+            else {
+              var cd2 = Math.hypot(688 - player.x, 300 - player.y);
+              if (cd2 > 40) {
+                moveBy((688 - player.x) / cd2 * speed * dt, (300 - player.y) / cd2 * speed * dt * 0.8);
+                player.walkPhase += dt * 11;
+                player.face = 688 >= player.x ? 1 : -1;
               }
             }
           } else if (targetEnemy && !targetEnemy.dead) {
@@ -2359,6 +2689,7 @@
             }
           });
           grid.forEach(function (cell) { if (cell.shake > 0) cell.shake = Math.max(0, cell.shake - dt * 3); });
+          villageGrid.forEach(function (v) { if (v.shake > 0) v.shake = Math.max(0, v.shake - dt * 3); });
 
           /* 兵士：敵がいれば戦い、いなければ城の前で守る */
           soldiers.forEach(function (s, si) {
@@ -2378,13 +2709,10 @@
                 if (s.atkCd <= 0) { s.atkCd = 0.8; s.swing = 1; hurtEnemy(foe, 7 + Math.floor((weapon().dmg - 9) / 2) + (place === "mountain" ? 2 : 0)); }
               }
             } else if (invading && !captured) {
-              /* 相手の城を一緒に攻める */
-              var ax = 648 + (si % 4) * 30, ay = 292 + Math.floor(si / 4) * 34;
+              /* 相手の城の前まで一緒に攻め込む（大名や兵士がいれば上の戦いになる） */
+              var ax = 648 + (si % 4) * 30, ay = 320 + Math.floor(si / 4) * 34;
               if (Math.hypot(ax - s.x, ay - s.y) > 26) moveActor(s, ax, ay, 168, dt);
-              else {
-                s.moving = false; s.face = 1;
-                if (s.atkCd <= 0) { s.atkCd = 0.9; s.swing = 1; hurtCastle(5 + Math.floor((weapon().dmg - 9) / 2)); }
-              }
+              else { s.moving = false; s.face = 1; }
             } else {
               /* 敵がいないときは働く：材料のところへ行って集めてくる */
               if (!s.workRes || !s.workRes.alive || (s.workRes.kind === "gold" && place !== "mine")) {
@@ -2431,20 +2759,20 @@
             }
             var moatCell = cellAt(e.x, e.y - 4);
             var inMoat = !!(moatCell && grid[moatCell.idx].base === "hori");
-            if (inMoat) { e.hp -= dt * 5; if (e.hp <= 0 && !e.dead) { e.dead = true; burst(e.x, e.y - 26, "#5fb6dd", 10); } }
+            if (inMoat) { e.hp -= dt * 5; if (e.hp <= 0 && !e.dead) { burst(e.x, e.y - 26, "#5fb6dd", 10); hurtEnemy(e, 0); return; } }
             var foe = null, foeD = 1e9;
             soldiers.forEach(function (s) {
               var d = Math.hypot(s.x - e.x, s.y - e.y);
               if (d < foeD) { foeD = d; foe = s; }
             });
             if (foe) { /* 兵士がどこにいても、広い場所を追いかけて戦う */
-              if (foeD > 44) moveActor(e, foe.x, foe.y, inMoat ? 55 : 118, dt);
+              if (foeD > 44) moveActor(e, foe.x, foe.y, inMoat ? 55 : (e.isLord ? 96 : 118), dt);
               else {
                 e.moving = false;
                 e.face = foe.x >= e.x ? 1 : -1;
                 if (e.atkCd <= 0) {
                   e.atkCd = 0.95; e.swing = 1;
-                  foe.hp -= 5;
+                  foe.hp -= e.dmg || 5;
                   burst(foe.x, foe.y - 34, "#e0483e", 4);
                   tone(260, 0.06, "square", 0.035);
                   if (foe.hp <= 0) {
@@ -2467,14 +2795,14 @@
               e.face = tx >= e.x ? 1 : -1;
               if (b && e.atkCd <= 0) {
                 e.atkCd = 0.95; e.swing = 1;
-                var cell = grid[b.idx];
-                cell.hp -= 6;
+                var cell = b.village ? villageGrid[b.idx] : grid[b.idx];
+                cell.hp -= e.isLord ? 11 : 6;
                 cell.shake = 1;
                 burst(b.x, b.y - 44, "#c9b896", 5);
                 tone(150, 0.08, "square", 0.045);
                 if (cell.hp <= 0) {
                   burst(b.x, b.y - 40, "#8d99a6", 16);
-                  cell.item = null;
+                  if (b.village) cell.house = false; else cell.item = null;
                   cell.hp = 0;
                   setHint(t().broken);
                   renderTexts();
@@ -2588,10 +2916,14 @@
           } else {
             poly([[712, 134], [719, 142], [712, 150], [705, 142]], "#c0392b");
           }
-          if (!captured && castleHp < castleMax) {
-            ctx.fillStyle = "rgba(255,255,255,0.9)"; rr(664, 66, 96, 11, 5.5); ctx.fill();
-            ctx.fillStyle = "#c0392b"; rr(666, 68, 92 * Math.max(0, castleHp) / castleMax, 7, 3.5); ctx.fill();
+          var lordBar = enemies.filter(function (e) { return e.isLord && !e.dead; })[0];
+          if (lordBar) {
+            ctx.fillStyle = "rgba(255,255,255,0.9)"; rr(652, 58, 120, 13, 6.5); ctx.fill();
+            ctx.fillStyle = "#c0392b"; rr(654, 60, 116 * Math.max(0, lordBar.hp) / lordBar.maxhp, 9, 4.5); ctx.fill();
+            ctx.fillStyle = "#7a1f16"; ctx.font = "800 13px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(t().lord, 712, 52);
           }
+
         }
         function pineTree(x, y, h, color) {
           ctx.fillStyle = "#6b4a2a";
@@ -2743,6 +3075,36 @@
             });
           }
         }
+        function drawVillageHouse(cx, baseY, w, own, shake) {
+          var x = cx - w / 2 + (shake ? (Math.random() - 0.5) * 4 : 0);
+          var wallH = w * 0.52;
+          ctx.fillStyle = "rgba(0,0,0,0.18)";
+          ctx.beginPath(); ctx.ellipse(cx, baseY + 3, w * 0.55, 5, 0, 0, 6.29); ctx.fill();
+          ctx.fillStyle = "#f2e3c2";
+          ctx.fillRect(x + 3, baseY - wallH, w - 6, wallH);
+          ctx.strokeStyle = "#b08d57"; ctx.lineWidth = 2;
+          ctx.strokeRect(x + 3, baseY - wallH, w - 6, wallH);
+          /* わらぶき屋根 */
+          poly([[x - 4, baseY - wallH], [cx, baseY - wallH - w * 0.52], [x + w + 4, baseY - wallH]], "#c9a86a");
+          ctx.strokeStyle = "rgba(138,104,68,0.6)"; ctx.lineWidth = 1.6;
+          [-0.5, 0, 0.5].forEach(function (f) {
+            ctx.beginPath();
+            ctx.moveTo(cx + f * w * 0.7, baseY - wallH - 2);
+            ctx.lineTo(cx + f * w * 0.18, baseY - wallH - w * 0.46);
+            ctx.stroke();
+          });
+          ctx.fillStyle = "#8a5a2b";
+          ctx.fillRect(cx - w * 0.11, baseY - wallH * 0.62, w * 0.22, wallH * 0.62);
+          ctx.fillStyle = "#ffe9a8";
+          ctx.fillRect(x + w * 0.14, baseY - wallH * 0.78, w * 0.2, w * 0.2);
+          ctx.fillRect(x + w * 0.66, baseY - wallH * 0.78, w * 0.2, w * 0.2);
+          /* 国の旗 */
+          ctx.strokeStyle = "#6b4a2a"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(x + w - 4, baseY); ctx.lineTo(x + w - 4, baseY - wallH - w * 0.62); ctx.stroke();
+          ctx.fillStyle = own ? "#2456a6" : "#c0392b";
+          ctx.fillRect(x + w - 4, baseY - wallH - w * 0.62, w * 0.34, w * 0.44);
+          drawCrest(own, x + w - 4 + w * 0.17, baseY - wallH - w * 0.4, w * 0.1);
+        }
         function drawGround(time) {
           var sky = ctx.createLinearGradient(0, 0, 0, HORIZON);
           sky.addColorStop(0, "#a8d8f5"); sky.addColorStop(1, "#dff2fd");
@@ -2773,6 +3135,19 @@
             ctx.stroke();
           }
           drawPlaceGround(time);
+          /* 相手の村：城のふもとの家。占領すると自分の村になる */
+          [[648, 274], [692, 284], [736, 274]].forEach(function (hp2) {
+            drawVillageHouse(hp2[0], hp2[1], 38, captured, 0);
+          });
+          ctx.save();
+          ctx.font = "800 12px sans-serif";
+          var evLabel = captured ? t().villagePlot : t().enemyVillage;
+          var evW = ctx.measureText(evLabel).width + 18;
+          ctx.fillStyle = captured ? "#2456a6" : "#a93226";
+          rr(692 - evW / 2, 290, evW, 22, 7); ctx.fill();
+          ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
+          ctx.fillText(evLabel, 692, 305);
+          ctx.restore();
           deco.forEach(function (d) {
             if (d.kind < 0.55) {
               ctx.strokeStyle = "#4c8c3e"; ctx.lineWidth = 2; ctx.lineCap = "round";
@@ -2838,6 +3213,34 @@
               ctx.fillStyle = "rgba(255,217,77,0.45)";
               ctx.fillRect(PX + hoverCell.c * CELLW, PY + hoverCell.r * DEPTH, CELLW, DEPTH);
             }
+          }
+          /* 村の敷地（左下）：家を好きなだけ建てられる場所 */
+          ctx.fillStyle = "#e6d3a3";
+          rr(VX - 8, VY - 8, 248 + 16, VROWS * VDEPTH + 16, 14); ctx.fill();
+          ctx.strokeStyle = "rgba(138,104,68,0.65)"; ctx.lineWidth = 3;
+          ctx.setLineDash([9, 7]);
+          rr(VX - 8, VY - 8, 248 + 16, VROWS * VDEPTH + 16, 14); ctx.stroke();
+          ctx.setLineDash([]);
+          if (mode === "build") {
+            ctx.strokeStyle = "rgba(122,90,43,0.35)"; ctx.lineWidth = 1.5;
+            for (var vc4 = 0; vc4 <= villageCols; vc4++) { ctx.beginPath(); ctx.moveTo(VX + vc4 * villageCellW(), VY); ctx.lineTo(VX + vc4 * villageCellW(), VY + VROWS * VDEPTH); ctx.stroke(); }
+            for (var vr4 = 0; vr4 <= VROWS; vr4++) { ctx.beginPath(); ctx.moveTo(VX, VY + vr4 * VDEPTH); ctx.lineTo(VX + 248, VY + vr4 * VDEPTH); ctx.stroke(); }
+          }
+          ctx.save();
+          ctx.font = "800 14px sans-serif";
+          var vLabelW = ctx.measureText(t().villagePlot).width + 24;
+          ctx.fillStyle = "#7a9a3a";
+          rr(VX + 2, VY - 34, vLabelW, 26, 8); ctx.fill();
+          ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
+          ctx.fillText(t().villagePlot, VX + 2 + vLabelW / 2, VY - 16);
+          ctx.restore();
+          /* 占領して広がった土地：相手の城へ向かって青い旗が増えていく */
+          for (var lf = 0; lf < Math.min(landLevel, 5); lf++) {
+            var fx2 = 512 + lf * 40, fy2 = 330;
+            ctx.strokeStyle = "#6b4a2a"; ctx.lineWidth = 3; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(fx2, fy2); ctx.lineTo(fx2, fy2 - 52); ctx.stroke();
+            poly([[fx2, fy2 - 52], [fx2 + 24, fy2 - 46], [fx2, fy2 - 34]], "#2456a6");
+            drawCrest(true, fx2 + 9, fy2 - 44, 4.5);
           }
         }
         function tileRoof(x, y, w, h) {
@@ -3293,7 +3696,7 @@
           }
         }
         function drawSamurai(a, kind, time) {
-          var sc = depthScale(a.y);
+          var sc = depthScale(a.y) * (a.isLord ? 1.34 : 1);
           var bob = a.moving ? Math.abs(Math.sin(a.walkPhase)) * 3 : Math.sin(time * 2.4 + a.x) * 1.1;
           var own = kind !== "enemy";
           var colors = own
@@ -3387,8 +3790,8 @@
             ctx.strokeStyle = kind === "player" ? "#e8b93c" : "#2456a6"; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.arc(0, -93, 8, 0, 6.29); ctx.stroke();
           } else {
-            poly([[0, -103], [7.5, -93], [0, -83], [-7.5, -93]], "#ffffff");
-            ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+            poly([[0, -103], [7.5, -93], [0, -83], [-7.5, -93]], a.isLord ? "#ffd94d" : "#ffffff");
+            ctx.strokeStyle = a.isLord ? "#b8860b" : "#c0392b"; ctx.lineWidth = 3; ctx.lineJoin = "round";
             ctx.beginPath();
             ctx.moveTo(0, -103); ctx.lineTo(7.5, -93); ctx.lineTo(0, -83); ctx.lineTo(-7.5, -93);
             ctx.closePath(); ctx.stroke();
@@ -3468,10 +3871,31 @@
               if (cell.item) drawables.push({ y: PY + (rrow + 1) * DEPTH, fn: function () { drawItem(cell.item, cc, rrow, time); } });
             })(c, r);
           }
+          villageGrid.forEach(function (v, vi6) {
+            if (!v.house) return;
+            (function (vv, idx3) {
+              var vc5 = idx3 % villageCols, vr5 = Math.floor(idx3 / villageCols);
+              var baseY = VY + (vr5 + 1) * VDEPTH - 4;
+              drawables.push({ y: baseY, fn: function () {
+                drawVillageHouse(VX + vc5 * villageCellW() + villageCellW() / 2, baseY, Math.min(56, villageCellW() - 6), true, vv.shake);
+              } });
+            })(v, vi6);
+          });
           drawables.push({ y: 486, fn: function () { drawOwnNobori(PX - 48, 486, time); } });
           drawables.push({ y: 486, fn: function () { drawOwnNobori(PX + COLS * CELLW + 16, 486, time); } });
           soldiers.forEach(function (s) { drawables.push({ y: s.y, fn: function () { drawSamurai(s, "soldier", time); } }); });
-          enemies.forEach(function (e) { drawables.push({ y: e.y, fn: function () { drawSamurai(e, "enemy", time); } }); });
+          enemies.forEach(function (e) { drawables.push({ y: e.y, fn: function () {
+            drawSamurai(e, "enemy", time);
+            if (e.isLord) {
+              ctx.save();
+              ctx.font = "800 16px sans-serif"; ctx.textAlign = "center";
+              ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,0.92)";
+              ctx.strokeText(t().lord, e.x, e.y - 158);
+              ctx.fillStyle = "#a93226";
+              ctx.fillText(t().lord, e.x, e.y - 158);
+              ctx.restore();
+            }
+          } }); });
           drawables.push({ y: player.y, fn: function () { drawSamurai(player, "player", time); } });
           drawables.sort(function (a, b) { return a.y - b.y; });
           drawables.forEach(function (d) { d.fn(); });
@@ -3535,15 +3959,30 @@
                 glow(PX + c * CELLW + CELLW / 2, PY + (r + 1) * DEPTH - 30, 100, 0.7);
               }
             }
+            villageGrid.forEach(function (v, vi7) {
+              if (v.house) glow(VX + (vi7 % villageCols) * villageCellW() + villageCellW() / 2, VY + (Math.floor(vi7 / villageCols) + 1) * VDEPTH - 34, 80, 0.6);
+            });
             glow(player.x, player.y - 40, 72, 0.4);
             ctx.restore();
           }
+          /* 大砲のたま：落ちる場所に赤い丸が出る */
+          shells.forEach(function (sh) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(224,49,49,0.85)"; ctx.lineWidth = 3;
+            var pr = 20 + Math.sin(time * 10) * 4;
+            ctx.beginPath(); ctx.ellipse(sh.tx, sh.ty, pr, pr * 0.42, 0, 0, 6.29); ctx.stroke();
+            ctx.fillStyle = "#2b2b2b";
+            ctx.beginPath(); ctx.arc(sh.x, sh.y, 9, 0, 6.29); ctx.fill();
+            ctx.fillStyle = "rgba(255,255,255,0.5)";
+            ctx.beginPath(); ctx.arc(sh.x - 3, sh.y - 3, 3, 0, 6.29); ctx.fill();
+            ctx.restore();
+          });
           /* 旗の見分け方：青い丸が自分の国、赤いひし形が相手の国 */
           ctx.save();
           ctx.fillStyle = "rgba(255,255,255,0.88)";
-          rr(12, 96, 176, 62, 12); ctx.fill();
+          rr(12, 96, 196, 90, 12); ctx.fill();
           ctx.strokeStyle = "rgba(90,70,50,0.35)"; ctx.lineWidth = 2;
-          rr(12, 96, 176, 62, 12); ctx.stroke();
+          rr(12, 96, 196, 90, 12); ctx.stroke();
           ctx.font = "800 15px sans-serif";
           ctx.textAlign = "left";
           ctx.fillStyle = "#2456a6"; ctx.fillRect(22, 104, 20, 20);
@@ -3552,6 +3991,10 @@
           ctx.fillStyle = "#c0392b"; ctx.fillRect(22, 130, 20, 20);
           drawCrest(false, 32, 140, 5.5);
           ctx.fillStyle = "#1d2b1f"; ctx.fillText(t().foeLand, 50, 145);
+          ctx.fillStyle = "#2456a6"; ctx.fillRect(22, 156, 20, 20);
+          drawCrest(true, 32, 166, 6);
+          ctx.fillStyle = "#1d2b1f";
+          ctx.fillText(t().land + " Lv" + (landLevel + 1), 50, 171);
           ctx.restore();
           particles.forEach(function (p) {
             ctx.globalAlpha = Math.max(0, p.life * 1.8);
@@ -3581,7 +4024,7 @@
           if (!open_) return;
           var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
           lastTs = ts;
-          update(dt);
+          if (!document.hidden) update(dt); /* 遊んでいない時は攻撃してこない */
           draw(ts / 1000);
           rafId = requestAnimationFrame(loop);
         }
