@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="子どもが作った無料ゲームが10こあそべるゲームホーム。桜島の灰をよけるゲーム、鉱山掘り、森の狩り、スナイパー、日本刀、バトルゲーム、戦国・城作りゲーム、超リアル鉱山掘り、海賊船を倒すゲーム、鉱物を磨くゲーム。" />
+    <meta name="description" content="子どもが作った無料ゲームが10こと、おためしゲームが1こあそべるゲームホーム。桜島の灰をよけるゲーム、鉱山掘り、森の狩り、スナイパー、日本刀、バトルゲーム、戦国・城作りゲーム、超リアル鉱山掘り、海賊船を倒すゲーム、鉱物を磨くゲーム、雨と高床の家ゲーム（おためし）。" />
     <link rel="icon" href="data:," />
     <title>ゲームホーム</title>
     <style>
@@ -35,6 +35,8 @@
         --pirate-dark: #2f2870;
         --polish: #c2438f;
         --polish-dark: #a13477;
+        --rain: #2e7fb8;
+        --rain-dark: #1f6394;
         --notice: #2b3a6b;
         --notice-dark: #1d2950;
         --shadow: rgba(29, 43, 31, 0.16);
@@ -67,6 +69,8 @@
           --pirate-dark: #655cc4;
           --polish: #e06bab;
           --polish-dark: #cd5297;
+        --rain: #5fb6dd;
+        --rain-dark: #3d9bd6;
           --notice: #4a5f9e;
           --notice-dark: #3a4d86;
           --shadow: rgba(0, 0, 0, 0.45);
@@ -235,6 +239,19 @@
       .game-card:hover .play-pirate, .game-card:focus-visible .play-pirate { background: var(--pirate-dark); }
       .play-polish { background: var(--polish); }
       .game-card:hover .play-polish, .game-card:focus-visible .play-polish { background: var(--polish-dark); }
+      .play-rain { background: var(--rain); }
+      .game-card:hover .play-rain, .game-card:focus-visible .play-rain { background: var(--rain-dark); }
+      .trial-badge {
+        align-self: flex-start;
+        padding: 4px 14px;
+        border-radius: 999px;
+        background: #fff7d6;
+        border: 2px solid #ffd94d;
+        color: #7a4b00;
+        font-size: 14px;
+        font-weight: 800;
+        line-height: 1.4;
+      }
       .play-btn .arrow { font-size: 20px; line-height: 1; }
       .play-count {
         align-self: flex-start;
@@ -389,7 +406,7 @@
         background: #a8d8f5;
         touch-action: none;
       }
-      #house-canvas {
+      #house-canvas, #rain-canvas {
         display: block;
         width: 100%;
         height: 100%;
@@ -433,6 +450,7 @@
         gap: 10px;
       }
       .house-panel button { touch-action: manipulation; }
+      .house-panel.rain-panel { flex: 0 1 auto; }
       @media (max-width: 620px) {
         .house-top { padding: 10px 12px 6px; gap: 6px; }
         .house-title { font-size: 20px; }
@@ -604,7 +622,7 @@
       </nav>
       <p class="lang-hint" id="lang-hint">言葉を1回えらぶと、全部のゲームがその言葉で開くよ。</p>
       <h1>ゲームホーム</h1>
-      <p class="lead">あそびたいゲームを えらんでね。<br />10このゲームが ここに そろっているよ。</p>
+      <p class="lead">あそびたいゲームを えらんでね。<br />10このゲームと、おためしが1こ ここに あるよ。</p>
 
       <div class="cards">
         <a class="game-card" href="https://youeven.github.io/games/hai-yokeru.html" target="_blank" rel="noopener">
@@ -1130,6 +1148,49 @@
             <span class="play-btn play-polish">あそぶ <span class="arrow">▶</span></span>
           </div>
         </a>
+
+        <a class="game-card" href="#rain-game" data-house="1" id="rain-card">
+          <svg class="art" viewBox="0 0 400 210" role="img" aria-label="雨の中で柱の上に建つ高床の家と家族の絵">
+            <rect width="400" height="210" fill="#bfe3f7"/>
+            <g fill="#8fa8ba">
+              <ellipse cx="86" cy="34" rx="52" ry="20"/>
+              <ellipse cx="200" cy="24" rx="62" ry="22"/>
+              <ellipse cx="318" cy="36" rx="54" ry="20"/>
+            </g>
+            <g stroke="#3d7ea6" stroke-width="3" stroke-linecap="round">
+              <path d="M52 62 l-7 16"/><path d="M96 66 l-7 16"/><path d="M142 60 l-7 16"/>
+              <path d="M258 60 l-7 16"/><path d="M304 66 l-7 16"/><path d="M350 62 l-7 16"/>
+            </g>
+            <!-- 柱 -->
+            <g fill="#8a5a2b">
+              <rect x="128" y="128" width="13" height="58" rx="3"/>
+              <rect x="188" y="128" width="13" height="58" rx="3"/>
+              <rect x="248" y="128" width="13" height="58" rx="3"/>
+            </g>
+            <g stroke="#6b421e" stroke-width="4" stroke-linecap="round">
+              <path d="M134 140 L194 172"/><path d="M194 140 L134 172"/>
+              <path d="M194 140 L254 172"/><path d="M254 140 L194 172"/>
+            </g>
+            <!-- 高床の家 -->
+            <rect x="108" y="118" width="174" height="12" rx="4" fill="#a9743f"/>
+            <rect x="122" y="76" width="146" height="44" fill="#f2e3c2"/>
+            <path d="M108 78 L195 40 L282 78 Z" fill="#c65a3a"/>
+            <rect x="182" y="90" width="26" height="30" fill="#8a5a2b"/>
+            <rect x="134" y="88" width="30" height="24" rx="3" fill="#ffe9a8"/>
+            <rect x="226" y="88" width="30" height="24" rx="3" fill="#ffe9a8"/>
+            <circle cx="149" cy="98" r="6" fill="#ffcf9e"/>
+            <circle cx="241" cy="98" r="6" fill="#ffcf9e"/>
+            <!-- 増えた水 -->
+            <path d="M0 178 Q25 168 50 178 T100 178 T150 178 T200 178 T250 178 T300 178 T350 178 T400 178 L400 210 L0 210 Z" fill="#3d9bd6"/>
+            <path d="M0 190 Q25 182 50 190 T100 190 T150 190 T200 190 T250 190 T300 190 T350 190 T400 190" fill="none" stroke="#bfe3f7" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div class="card-body">
+            <span class="trial-badge" id="rain-trial-badge">おためし</span>
+            <h2 class="game-name">雨と高床の家ゲーム（おためし）</h2>
+            <p class="game-desc">雨の季節が来る前に、木を集めて柱を1本ずつ高くして家を作ろう。毎年、水はどんどん増えるよ。家が沈まないように家族を守れるかな？</p>
+            <span class="play-btn play-rain">あそぶ <span class="arrow">▶</span></span>
+          </div>
+        </a>
       </div>
     </main>
     <!-- 戦国・城作りゲーム：ホームの中で開く -->
@@ -1182,6 +1243,32 @@
         </div>
       </div>
     </section>
+    <!-- 雨と高床の家ゲーム（おためし）：ホームの中で開く -->
+    <section class="house-overlay" id="rain-game" aria-label="雨と高床の家ゲーム（おためし）" aria-hidden="true">
+      <div class="house-top">
+        <h2 class="house-title" id="rain-title">雨と高床の家ゲーム（おためし）</h2>
+        <span class="house-res"><span id="rain-year">1年目</span></span>
+        <span class="house-res"><span class="dot dot-wood"></span><span id="rain-wood-name">木</span> <span id="rain-wood">0</span></span>
+        <span class="house-res"><span id="rain-hearts">♥♥♥</span></span>
+        <span class="house-res"><span id="rain-score">0点</span></span>
+        <button type="button" class="house-btn" id="rain-close">✕ <span id="rain-close-text">とじる</span></button>
+      </div>
+      <div class="house-stage" id="rain-stage">
+        <div class="house-canvas-wrap" id="rain-wrap">
+          <canvas id="rain-canvas" width="800" height="600" role="img" aria-label="雨と高床の家ゲームの画面"></canvas>
+          <div class="house-banner" id="rain-banner" role="status"></div>
+        </div>
+      </div>
+      <div class="house-panel rain-panel">
+        <div class="house-row">
+          <button type="button" class="house-btn" id="rain-roof-btn">屋根をつける（木×4）</button>
+          <button type="button" class="house-btn" id="rain-bigger-btn">家を大きくする（木×5）</button>
+          <button type="button" class="house-btn is-active" id="rain-next-btn">雨をふらせる</button>
+          <button type="button" class="house-btn" id="rain-restart-btn">もう1回</button>
+        </div>
+        <p class="house-hint" id="rain-hint" aria-live="polite"></p>
+      </div>
+    </section>
     <script>
       (function () {
         var I18N = {
@@ -1190,7 +1277,7 @@
             langLabel: "言語",
             hint: "言葉を1回えらぶと、全部のゲームがその言葉で開くよ。",
             title: "ゲームホーム",
-            lead: ["あそびたいゲームを えらんでね。", "10このゲームが ここに そろっているよ。"],
+            lead: ["あそびたいゲームを えらんでね。", "10このゲームと、おためしが1こ ここに あるよ。"],
             play: "あそぶ",
             count: "あそんだ回数：{n}回",
             names: [
@@ -1203,7 +1290,8 @@
               "戦国・城作りゲーム",
               "超リアル鉱山掘りゲーム",
               "海賊船を倒すゲーム",
-              "鉱物を磨くゲーム"
+              "鉱物を磨くゲーム",
+              "雨と高床の家ゲーム（おためし）"
             ],
             descs: [
               "桜島から 灰が どんどん ふってくるよ。左右に うごいて よけながら、長く 生きのころう。だんだん 速くなるから むずかしいよ。チャンピオン記録は 2010点！",
@@ -1215,7 +1303,8 @@
               "最初は自分の敷地と、村の敷地に家が1つだけ。材料を集めて城を作り、村の敷地には好きなだけ家を建てられるよ。金は色々に使えるよ。相手の大名を倒すと、残った兵士と村が自分のものになって土地も広くなるよ。占領した後も新しい相手が来て、また攻めてくるよ。敷地は無限に広げられて上空からも見えるよ。町の畑もあって、鉱山に入ると兵士も一緒に入って鉱物を掘るのを手伝ってくれるよ。敵は大将を狙ってくるよ。",
               "山の鉱山に 入って、つるはしで 掘って どんどん 地下の 奥へ 進もう。深くなるほど 岩は かたくなって、金が たくさん 出てくるよ。掘った鉱物は、地上の 市場まで 自分で 持って行って 売ろう。100mの 底には 巨大な ダイヤモンドが ねむっているよ。",
               "島の大砲で 海賊船を やっつけよう。指で ドラッグして ねらって、はなすと 発射！ 海賊船が 島に 着く前に 全部 たおそう。",
-              "ざらざらの石を 押しながら こすって、ピカピカに 磨こう。一番やわらかい 滑石から 一番かたい ダイヤモンドまで、モース硬度の 順に 10個の鉱物が 出てくるよ。かたい石ほど たくさん こする必要があるよ。"
+              "ざらざらの石を 押しながら こすって、ピカピカに 磨こう。一番やわらかい 滑石から 一番かたい ダイヤモンドまで、モース硬度の 順に 10個の鉱物が 出てくるよ。かたい石ほど たくさん こする必要があるよ。",
+              "雨の季節が来る前に、木を集めて柱を1本ずつ高くして家を作ろう。毎年、水はどんどん増えるよ。家が沈まないように家族を守れるかな？"
             ],
             aria: [
               "桜島と ふってくる灰の絵",
@@ -1227,7 +1316,8 @@
               "戦国時代の城と侍の子どもの絵",
               "雪のある大きな山と鉱山の入口と地下の金の絵",
               "海賊船と島の大砲の絵",
-              "ピカピカのダイヤモンドと鉱物の絵"
+              "ピカピカのダイヤモンドと鉱物の絵",
+              "雨の中で柱の上に建つ高床の家と家族の絵"
             ]
           },
           en: {
@@ -1235,7 +1325,7 @@
             langLabel: "Language",
             hint: "Pick a language once, and every game will open in that language.",
             title: "Game Home",
-            lead: ["Pick a game to play.", "There are 10 games here for you."],
+            lead: ["Pick a game to play.", "There are 10 games and 1 trial game here for you."],
             play: "Play",
             count: "Times played: {n}",
             names: [
@@ -1248,7 +1338,8 @@
               "Sengoku Castle Builder",
               "Super Realistic Mine Digging",
               "Sink the Pirate Ships",
-              "Mineral Polishing Game"
+              "Mineral Polishing Game",
+              "Rainy Stilt House (Trial)"
             ],
             descs: [
               "Ash keeps falling from Sakurajima. Move left and right to dodge it and survive as long as you can. It gets faster and faster, so it's tricky. The champion record is 2010 points!",
@@ -1260,7 +1351,8 @@
               "Start with your own plot and one house on the village plot. Gather materials to build your castle, and build as many houses as you like on the village plot. Gold has many uses. Beat the enemy lord and his remaining soldiers and village become yours, and your land grows. Even after you capture the castle, a new enemy comes from far away and attacks again. Plots grow without limit and you can view from the sky. Grow rice in the town fields, dig minerals in the mine, and protect yourself, the general, from the enemy.",
               "Go into the mountain mine and dig with your pickaxe, deeper and deeper underground. The deeper you go, the harder the rock and the more gold you find. Carry the minerals you dig to the market on the surface yourself and sell them. A giant diamond sleeps at the bottom, 100 m down.",
               "Blast the pirate ships with the island cannon. Drag to aim, then let go to fire! Sink every ship before it reaches the island.",
-              "Rub the rough stones to polish them until they shine. There are 10 minerals in Mohs hardness order, from the softest talc to the hardest diamond. The harder the stone, the more rubbing it needs."
+              "Rub the rough stones to polish them until they shine. There are 10 minerals in Mohs hardness order, from the softest talc to the hardest diamond. The harder the stone, the more rubbing it needs.",
+              "Before the rainy season comes, gather wood and make the pillars taller one by one to build your house. Every year the water rises more. Can you keep your family safe so the house does not sink?"
             ],
             aria: [
               "Picture of Sakurajima and falling ash",
@@ -1272,7 +1364,8 @@
               "Picture of a Sengoku castle and a samurai child",
               "Picture of a big snowy mountain, a mine entrance and gold underground",
               "Picture of a pirate ship and the island cannon",
-              "Picture of a shiny diamond and minerals"
+              "Picture of a shiny diamond and minerals",
+              "Picture of a stilt house and family in the rain"
             ]
           },
           zh: {
@@ -1280,7 +1373,7 @@
             langLabel: "语言",
             hint: "选一次语言，全部游戏都会用那种语言打开。",
             title: "游戏之家",
-            lead: ["选择你想玩的游戏吧。", "这里有10个游戏等你来玩。"],
+            lead: ["选择你想玩的游戏吧。", "这里有10个游戏和1个试玩游戏等你来玩。"],
             play: "开始玩",
             count: "玩过次数：{n}次",
             names: [
@@ -1293,7 +1386,8 @@
               "战国城堡建造游戏",
               "超真实挖矿游戏",
               "打倒海盗船游戏",
-              "打磨矿物游戏"
+              "打磨矿物游戏",
+              "雨季高脚屋游戏（试玩）"
             ],
             descs: [
               "樱岛的火山灰不停地落下来。左右移动躲开它，活得越久越好。速度会越来越快，很有挑战。冠军纪录是2010分！",
@@ -1305,7 +1399,8 @@
               "一开始只有自己的土地和村庄土地上的一座房子。收集材料建城堡，在村庄土地上想建多少房子都可以。金子有很多用途。打败对方的大名，剩下的士兵和村庄就会变成自己的，土地也会变大。占领之后，新的对手还会从远方来，再次进攻。土地可以无限扩大，还能从空中看全景。在镇子的田里种米，进矿山挖矿物，敌人会瞄准作为大将的你，要让士兵保护你。",
               "进入山里的矿洞，用镐子挖掘，不断向地下深处前进。越深岩石越硬，金子也越多。把挖到的矿物自己带到地面的市场去卖吧。100米深的底部，沉睡着一颗巨大的钻石。",
               "用岛上的大炮打倒海盗船。拖动瞄准，松手就发射！要在海盗船到达小岛之前把它们全部打沉。",
-              "按住粗糙的石头来回摩擦，把它打磨得闪闪发亮。从最软的滑石到最硬的钻石，按照莫氏硬度的顺序，一共有10种矿物。石头越硬，需要摩擦的次数越多。"
+              "按住粗糙的石头来回摩擦，把它打磨得闪闪发亮。从最软的滑石到最硬的钻石，按照莫氏硬度的顺序，一共有10种矿物。石头越硬，需要摩擦的次数越多。",
+              "在雨季来临之前，收集木头，把柱子一根一根加高来建造房子。每一年水都会涨得更多。你能保护家人，让房子不沉下去吗？"
             ],
             aria: [
               "樱岛和落下的火山灰的图画",
@@ -1317,7 +1412,8 @@
               "战国城堡和武士孩子的图画",
               "雪山、矿洞入口和地下金子的图画",
               "海盗船和小岛大炮的图画",
-              "闪亮的钻石和矿物的图画"
+              "闪亮的钻石和矿物的图画",
+              "雨中柱子上的高脚屋和家人的图画"
             ]
           },
           ko: {
@@ -1325,7 +1421,7 @@
             langLabel: "언어",
             hint: "언어를 한 번 고르면 모든 게임이 그 언어로 열려.",
             title: "게임 홈",
-            lead: ["놀고 싶은 게임을 골라 봐.", "여기에 게임 10개가 모여 있어."],
+            lead: ["놀고 싶은 게임을 골라 봐.", "여기에 게임 10개와 체험판 1개가 모여 있어."],
             play: "놀기",
             count: "플레이 횟수: {n}회",
             names: [
@@ -1338,7 +1434,8 @@
               "전국시대 성 짓기 게임",
               "초리얼 광산 파기 게임",
               "해적선 물리치기 게임",
-              "광물 닦기 게임"
+              "광물 닦기 게임",
+              "비와 고상 가옥 게임 (체험판)"
             ],
             descs: [
               "사쿠라지마에서 재가 계속 떨어져. 좌우로 움직여 피하면서 오래 살아남아 봐. 점점 빨라져서 어려워. 챔피언 기록은 2010점이야!",
@@ -1350,7 +1447,8 @@
               "처음에는 내 땅과 마을 땅의 집 한 채뿐이야. 재료를 모아 성을 짓고, 마을 땅에는 원하는 만큼 집을 지을 수 있어. 금은 여러 가지로 쓸 수 있어. 상대 다이묘를 이기면 남은 병사와 마을이 내 것이 되고 땅도 넓어져. 점령한 뒤에도 새 상대가 멀리서 와서 다시 공격해 와. 땅은 무한히 넓힐 수 있고 하늘에서 전체를 볼 수도 있어. 마을 밭에서 쌀을 기르고 광산에서 광물을 캐 봐. 적은 대장인 너를 노리니까 병사들이 지켜 줘야 해.",
               "산의 광산에 들어가 곡괭이로 파면서 점점 지하 깊숙이 나아가 봐. 깊어질수록 바위는 단단해지고 금이 많이 나와. 캔 광물은 지상의 시장까지 직접 가져가서 팔아 봐. 100m 바닥에는 거대한 다이아몬드가 잠들어 있어.",
               "섬의 대포로 해적선을 물리쳐 봐. 드래그해서 겨냥하고, 놓으면 발사! 해적선이 섬에 닿기 전에 전부 가라앉혀 봐.",
-              "거친 돌을 누른 채 문질러서 반짝반짝하게 닦아 봐. 가장 무른 활석부터 가장 단단한 다이아몬드까지, 모스 경도 순서로 광물 10개가 나와. 단단한 돌일수록 많이 문질러야 해."
+              "거친 돌을 누른 채 문질러서 반짝반짝하게 닦아 봐. 가장 무른 활석부터 가장 단단한 다이아몬드까지, 모스 경도 순서로 광물 10개가 나와. 단단한 돌일수록 많이 문질러야 해.",
+              "우기가 오기 전에 나무를 모아 기둥을 하나씩 높게 해서 집을 지어 봐. 해마다 물이 점점 더 차올라. 집이 가라앉지 않게 가족을 지킬 수 있을까?"
             ],
             aria: [
               "사쿠라지마와 떨어지는 재 그림",
@@ -1362,7 +1460,8 @@
               "전국시대 성과 사무라이 아이 그림",
               "눈 덮인 큰 산과 광산 입구와 지하 금 그림",
               "해적선과 섬의 대포 그림",
-              "반짝이는 다이아몬드와 광물 그림"
+              "반짝이는 다이아몬드와 광물 그림",
+              "비 속에서 기둥 위에 선 고상 가옥과 가족 그림"
             ]
           },
           es: {
@@ -1370,7 +1469,7 @@
             langLabel: "Idioma",
             hint: "Elige un idioma una vez y todos los juegos se abrirán en ese idioma.",
             title: "Casa de juegos",
-            lead: ["Elige el juego que quieres jugar.", "Aquí hay 10 juegos para ti."],
+            lead: ["Elige el juego que quieres jugar.", "Aquí hay 10 juegos y 1 juego de prueba para ti."],
             play: "Jugar",
             count: "Veces jugado: {n}",
             names: [
@@ -1383,7 +1482,8 @@
               "Constructor de castillo Sengoku",
               "Excavación de mina súper realista",
               "Derrota los barcos piratas",
-              "Juego de pulir minerales"
+              "Juego de pulir minerales",
+              "Casa sobre pilotes y lluvia (prueba)"
             ],
             descs: [
               "La ceniza cae sin parar del Sakurajima. Muévete a izquierda y derecha para esquivarla y sobrevive todo lo que puedas. Cada vez va más rápido, así que es difícil. ¡El récord del campeón es de 2010 puntos!",
@@ -1395,7 +1495,8 @@
               "Empiezas con tu terreno y una casa en el terreno del pueblo. Recoge materiales para construir tu castillo y levanta todas las casas que quieras en el pueblo. El oro sirve para muchas cosas. Vence al señor enemigo y sus soldados restantes y su pueblo serán tuyos, y tu tierra crecerá. Tras capturar el castillo, un nuevo enemigo viene de lejos y ataca otra vez. Los terrenos crecen sin límite y puedes mirar desde el cielo. Cultiva arroz en los campos del pueblo, excava minerales en la mina y protégete, porque el enemigo apunta a ti, el general.",
               "Entra en la mina de la montaña y excava con tu pico, cada vez más hondo bajo tierra. Cuanto más profundo, más dura es la roca y más oro aparece. Lleva tú mismo los minerales excavados al mercado de la superficie y véndelos. En el fondo, a 100 m, duerme un diamante gigante.",
               "Derrota los barcos piratas con el cañón de la isla. Arrastra para apuntar y suelta para disparar. Hunde todos los barcos antes de que lleguen a la isla.",
-              "Frota las piedras ásperas para pulirlas hasta que brillen. Hay 10 minerales en orden de dureza de Mohs, desde el talco, el más blando, hasta el diamante, el más duro. Cuanto más dura es la piedra, más hay que frotarla."
+              "Frota las piedras ásperas para pulirlas hasta que brillen. Hay 10 minerales en orden de dureza de Mohs, desde el talco, el más blando, hasta el diamante, el más duro. Cuanto más dura es la piedra, más hay que frotarla.",
+              "Antes de que llegue la temporada de lluvias, recoge madera y haz los pilares más altos uno a uno para construir tu casa. Cada año el agua sube más. ¿Podrás proteger a tu familia para que la casa no se hunda?"
             ],
             aria: [
               "Dibujo del Sakurajima y la ceniza que cae",
@@ -1407,7 +1508,8 @@
               "Dibujo de un castillo Sengoku y un niño samurái",
               "Dibujo de una gran montaña con nieve, la entrada de una mina y oro bajo tierra",
               "Dibujo de un barco pirata y el cañón de la isla",
-              "Dibujo de un diamante brillante y minerales"
+              "Dibujo de un diamante brillante y minerales",
+              "Dibujo de una casa sobre pilotes y una familia bajo la lluvia"
             ]
           },
           fr: {
@@ -1415,7 +1517,7 @@
             langLabel: "Langue",
             hint: "Choisis une langue une fois, et tous les jeux s'ouvriront dans cette langue.",
             title: "Maison des jeux",
-            lead: ["Choisis le jeu auquel tu veux jouer.", "Il y a 10 jeux ici pour toi."],
+            lead: ["Choisis le jeu auquel tu veux jouer.", "Il y a 10 jeux et 1 jeu d'essai ici pour toi."],
             play: "Jouer",
             count: "Parties jouées : {n}",
             names: [
@@ -1428,7 +1530,8 @@
               "Constructeur de château Sengoku",
               "Mine super réaliste",
               "Coule les bateaux pirates",
-              "Jeu de polissage de minéraux"
+              "Jeu de polissage de minéraux",
+              "Maison sur pilotis et pluie (essai)"
             ],
             descs: [
               "Les cendres tombent sans arrêt du Sakurajima. Bouge à gauche et à droite pour les éviter et survis le plus longtemps possible. Ça va de plus en plus vite, alors c'est difficile. Le record du champion est de 2010 points !",
@@ -1440,7 +1543,8 @@
               "Au début, tu as ton terrain et une maison sur le terrain du village. Ramasse des matériaux pour construire ton château et bâtis autant de maisons que tu veux au village. L'or sert à plein de choses. Bats le seigneur ennemi et ses soldats restants et son village deviennent à toi, et ta terre grandit. Après la capture, un nouvel ennemi vient de loin et attaque encore. Les terrains grandissent sans limite et tu peux regarder depuis le ciel. Cultive du riz dans les champs du village, creuse des minerais dans la mine et protège-toi, car l'ennemi vise le général : toi.",
               "Entre dans la mine de la montagne et creuse avec ta pioche, de plus en plus profond sous terre. Plus tu descends, plus la roche est dure et plus il y a d'or. Apporte toi-même les minéraux creusés au marché à la surface pour les vendre. Au fond, à 100 m, dort un diamant géant.",
               "Bats les bateaux pirates avec le canon de l'île. Fais glisser pour viser, puis relâche pour tirer ! Coule tous les bateaux avant qu'ils atteignent l'île.",
-              "Frotte les pierres rugueuses pour les polir jusqu'à ce qu'elles brillent. Il y a 10 minéraux dans l'ordre de dureté de Mohs, du talc, le plus tendre, au diamant, le plus dur. Plus la pierre est dure, plus il faut la frotter."
+              "Frotte les pierres rugueuses pour les polir jusqu'à ce qu'elles brillent. Il y a 10 minéraux dans l'ordre de dureté de Mohs, du talc, le plus tendre, au diamant, le plus dur. Plus la pierre est dure, plus il faut la frotter.",
+              "Avant l'arrivée de la saison des pluies, ramasse du bois et rends les piliers plus hauts un par un pour construire ta maison. Chaque année, l'eau monte davantage. Pourras-tu protéger ta famille pour que la maison ne coule pas ?"
             ],
             aria: [
               "Dessin du Sakurajima et des cendres qui tombent",
@@ -1452,7 +1556,8 @@
               "Dessin d'un château Sengoku et d'un enfant samouraï",
               "Dessin d'une grande montagne enneigée, de l'entrée d'une mine et d'or sous terre",
               "Dessin d'un bateau pirate et du canon de l'île",
-              "Dessin d'un diamant brillant et de minéraux"
+              "Dessin d'un diamant brillant et de minéraux",
+              "Dessin d'une maison sur pilotis et d'une famille sous la pluie"
             ]
           },
           pt: {
@@ -1460,7 +1565,7 @@
             langLabel: "Idioma",
             hint: "Escolha um idioma uma vez e todos os jogos abrirão nesse idioma.",
             title: "Casa dos jogos",
-            lead: ["Escolha o jogo que você quer jogar.", "Aqui há 10 jogos para você."],
+            lead: ["Escolha o jogo que você quer jogar.", "Aqui há 10 jogos e 1 jogo de teste para você."],
             play: "Jogar",
             count: "Vezes jogado: {n}",
             names: [
@@ -1473,7 +1578,8 @@
               "Construtor de castelo Sengoku",
               "Mina super realista",
               "Derrube os navios piratas",
-              "Jogo de polir minerais"
+              "Jogo de polir minerais",
+              "Casa sobre palafitas e chuva (teste)"
             ],
             descs: [
               "As cinzas caem sem parar do Sakurajima. Mova-se para a esquerda e para a direita para desviar e sobreviva o máximo que puder. Fica cada vez mais rápido, então é difícil. O recorde do campeão é de 2010 pontos!",
@@ -1485,7 +1591,8 @@
               "No começo, você tem seu terreno e uma casa no terreno da aldeia. Junte materiais para construir seu castelo e levante quantas casas quiser na aldeia. O ouro serve para muitas coisas. Vença o senhor inimigo e os soldados restantes e a aldeia dele serão seus, e sua terra cresce. Depois da captura, um novo inimigo vem de longe e ataca de novo. Os terrenos crescem sem limite e você pode olhar do céu. Cultive arroz nos campos da aldeia, cave minerais na mina e se proteja, porque o inimigo mira em você, o general.",
               "Entre na mina da montanha e cave com sua picareta, cada vez mais fundo debaixo da terra. Quanto mais fundo, mais dura é a rocha e mais ouro aparece. Leve você mesmo os minerais cavados ao mercado na superfície e venda-os. No fundo, a 100 m, dorme um diamante gigante.",
               "Derrube os navios piratas com o canhão da ilha. Arraste para mirar e solte para atirar! Afunde todos os navios antes que cheguem à ilha.",
-              "Esfregue as pedras ásperas para poli-las até brilharem. São 10 minerais na ordem de dureza de Mohs, do talco, o mais macio, até o diamante, o mais duro. Quanto mais dura a pedra, mais precisa esfregar."
+              "Esfregue as pedras ásperas para poli-las até brilharem. São 10 minerais na ordem de dureza de Mohs, do talco, o mais macio, até o diamante, o mais duro. Quanto mais dura a pedra, mais precisa esfregar.",
+              "Antes da estação chuvosa chegar, junte madeira e deixe os pilares mais altos um a um para construir sua casa. A cada ano a água sobe mais. Você consegue proteger sua família para a casa não afundar?"
             ],
             aria: [
               "Desenho do Sakurajima e das cinzas caindo",
@@ -1497,7 +1604,8 @@
               "Desenho de um castelo Sengoku e uma criança samurai",
               "Desenho de uma grande montanha com neve, a entrada de uma mina e ouro debaixo da terra",
               "Desenho de um navio pirata e do canhão da ilha",
-              "Desenho de um diamante brilhante e minerais"
+              "Desenho de um diamante brilhante e minerais",
+              "Desenho de uma casa sobre palafitas e uma família na chuva"
             ]
           }
         };
@@ -1783,6 +1891,8 @@
             villageGrid[vr * villageCols + vc] = old[vr * oldCols + vc];
           }
           clearTownWeeds();
+          playerPath = []; pathDest = null;
+          ensurePlayerFree();
         }
         /* 町の畑（右下）：種を植えると米が育ち、野生の米は生えなくなる */
         var farmCols = 4, farmRows = 2, farmGrid = [], wildRiceGone = false;
@@ -1829,6 +1939,10 @@
         var inMine = false, mineVeins = [], targetVein = null, mineChop = 0, savedPos = null, minedCount = 0, mineSavedSoldiers = null;
         var raining = false, rainLeft = 0, nextRain = 50, forestTimer = 12;
         var buildDrag = false, lastDragKey = "";
+        /* 大将の歩く道：自分の城の壁や建物を回って歩けるようにする。
+           建物の中に閉じ込められて動けなくなることがないようにする */
+        var playerPath = [], pathDest = null, pathAge = 0;
+        var stuckTimer = 0, stuckX = 0, stuckY = 0, stuckRetries = 0;
         var inBattle = false, battleKind = "river", battleEnemies = [], battleAllies = [], battleSaved = null, battleWon = false, battleTarget = null;
         var targetRes = null, targetEnemy = null;
         var mode = "gather";
@@ -2106,6 +2220,22 @@
           el["res-iron-name"].textContent = t().res.iron;
           renderInv(); buildPalette(); buildWeapons(); buildPlaces(); buildGold(); buildRank(); renderQuests(); defaultHint();
         }
+        /* 建てた直後の軽い更新：全部のパネルを作り直すと、ドラッグで
+           続けて建てるときに画面が止まったように重くなるため、
+           材料の数と建物ボタンの色とミッションだけを更新する。
+           武器・金・ランキングのパネルは、モードを切り替えたときに
+           renderTexts で作り直される */
+        function renderBuildLight() {
+          renderInv();
+          var btns = paletteEl.querySelectorAll(".part-btn");
+          for (var bi = 0; bi < btns.length; bi++) {
+            var part = partById[btns[bi].getAttribute("data-part")];
+            if (!part) continue;
+            btns[bi].classList.toggle("is-active", selected === part.id);
+            btns[bi].classList.toggle("cant", part.id !== "erase" && !canAfford(part));
+          }
+          renderQuests();
+        }
         window.__onHomeLang = function () { renderTexts(); };
 
         function setMode(m) {
@@ -2121,7 +2251,7 @@
           placePanelEl.classList.toggle("show", m === "place");
           goldPanelEl.classList.toggle("show", m === "gold");
           rankPanelEl.classList.toggle("show", m === "rank");
-          defaultHint();
+          renderTexts(); /* 建てたあとの材料や鍛冶屋の状態をパネルに反映する */
         }
         document.getElementById("mode-gather").addEventListener("click", function () { setMode("gather"); });
         document.getElementById("mode-build").addEventListener("click", function () { setMode("build"); });
@@ -2140,6 +2270,8 @@
             grid[(r3 + (ROWS - oldRows)) * COLS + c3] = oldGrid[r3 * oldCols + c3];
           }
           clearTownWeeds();
+          playerPath = []; pathDest = null; /* 敷地の形が変わったので道を作り直す */
+          ensurePlayerFree(); /* 広がった敷地の建物の中に入ってしまわないように */
           return true;
         }
         function expandPlot() {
@@ -2549,7 +2681,8 @@
               RES.forEach(function (r) { inv[r] += cost0[r] || 0; });
               cell.house = false; cell.hp = 0;
               tone(440, 0.09, "triangle", 0.06);
-              renderTexts();
+              playerPath = []; pathDest = null;
+              renderBuildLight();
             }
             return;
           }
@@ -2577,7 +2710,10 @@
           cell.house = true; cell.hp = BUILD_HP.village;
           burst(VX + info.c * villageCellW() + villageCellW() / 2, VY + info.r * villageDepth() + 10, "#ffd94d", 8);
           tone(523, 0.1, "triangle", 0.07);
-          renderTexts();
+          playerPath = []; pathDest = null;
+          /* 大将のいる場所に家を建てても、家の前に出て歩ける */
+          ensurePlayerFree(VX + info.c * villageCellW() + villageCellW() / 2, VY + (info.r + 1) * villageDepth() + 18);
+          renderBuildLight();
           return true;
         }
         function farmCellAt(x, y) {
@@ -2588,7 +2724,7 @@
         function plantFarm(info) {
           var cell = farmGrid[info.idx];
           if (selected === "erase") {
-            if (cell.planted) { cell.planted = false; cell.grow = 0; inv.rice += 1; renderTexts(); }
+            if (cell.planted) { cell.planted = false; cell.grow = 0; inv.rice += 1; renderBuildLight(); }
             return true;
           }
           if (cell.planted) {
@@ -2616,10 +2752,12 @@
           burst(farmX() + info.c * farmCellW() + farmCellW() / 2, VY + info.r * farmDepth() + 14, "#7dd87d", 8);
           tone(659, 0.1, "triangle", 0.07);
           showBanner(t().planted, 3600);
-          renderTexts();
+          renderBuildLight();
           return true;
         }
-        function place(cellInfo) {
+        /* 注意：場所を表す変数 place と名前がぶつかると、建てる処理が
+           呼べなくなって城が作れなくなるので、名前を分けている */
+        function placePart(cellInfo) {
           if (selected === "village") { setHint(t().villageOnly); tone(196, 0.14, "square", 0.04); return false; }
           if (selected === "farm") { setHint(t().farmHint); tone(196, 0.14, "square", 0.04); return false; }
           var cell = grid[cellInfo.idx];
@@ -2632,7 +2770,8 @@
                 cell[layers[k]] = null;
                 if (layers[k] === "item") cell.hp = 0;
                 tone(440, 0.09, "triangle", 0.06);
-                renderTexts();
+                playerPath = []; pathDest = null;
+                renderBuildLight();
                 return;
               }
             }
@@ -2657,7 +2796,7 @@
             } else {
               setHint(t().builtNext);
             }
-            if (bestEmpty) return place(bestEmpty);
+            if (bestEmpty) return placePart(bestEmpty);
             return false;
           }
           if (!canAfford(part)) {
@@ -2673,7 +2812,11 @@
           if (part.layer === "item") cell.hp = BUILD_HP[part.id] || 50;
           burst(PX + cellInfo.c * CELLW + CELLW / 2, PY + cellInfo.r * DEPTH + DEPTH / 2 - 18, "#ffd94d", 7);
           tone(523, 0.1, "triangle", 0.07);
-          renderTexts();
+          playerPath = []; pathDest = null; /* 建物が増えたので歩く道を作り直す */
+          /* 大将のいるマスに壁などを建てても、建物の前に出て歩ける。
+             前も建物なら、空いている一番近い場所へ出る */
+          ensurePlayerFree(PX + cellInfo.c * CELLW + CELLW / 2, PY + (cellInfo.r + 1) * DEPTH + 18);
+          renderBuildLight();
           return true;
         }
         /* 建物の絵はマスより上に描かれるので、絵をタップしてもその建物のマスにする */
@@ -2721,6 +2864,7 @@
           if (inMine) return;
           savedPos = { x: player.x, y: player.y };
           inMine = true;
+          clearPath();
           targetRes = null; targetEnemy = null; targetMineral = null; targetVein = null;
           player.x = 400; player.y = 528; player.tx = 400; player.ty = 528; player.moving = false;
           if (!mineVeins.length) for (var vi = 0; vi < 14; vi++) mineVeins.push(makeVein());
@@ -2742,8 +2886,10 @@
           if (!inMine) return;
           inMine = false;
           targetVein = null;
+          clearPath();
           if (savedPos) { player.x = savedPos.x; player.y = savedPos.y; }
           player.moving = false;
+          ensurePlayerFree();
           /* 手伝っていた兵士は、入る前の場所にもどる */
           soldiers.forEach(function (sd, si) {
             var sv = mineSavedSoldiers && mineSavedSoldiers[si];
@@ -2794,6 +2940,7 @@
           var kinds = ["river", "river", "plain", "mountain", "forest", "sea"];
           battleKind = kinds[Math.floor(Math.random() * kinds.length)];
           inBattle = true;
+          clearPath();
           battleWon = false;
           battleTarget = null;
           targetRes = null; targetEnemy = null; targetMineral = null; targetCastle = false;
@@ -2864,6 +3011,8 @@
             });
           }
           player.moving = false;
+          clearPath();
+          ensurePlayerFree();
           renderTexts();
         }
         function hurtBattleEnemy(e, dmg) {
@@ -2901,7 +3050,7 @@
           var vi2 = villageCellAt(p.x, p.y);
           if (vi2) return placeVillage(vi2);
           var ci = buildCellAt(p);
-          if (ci) return place(ci);
+          if (ci) return placePart(ci);
           return false;
         }
         canvas.addEventListener("pointerdown", function (ev) {
@@ -2916,6 +3065,7 @@
               if (d < bfoeD) { bfoeD = d; bfoe = e; }
             });
             battleTarget = bfoe;
+            clearPath();
             player.tx = bfoe ? bfoe.x : p.x;
             player.ty = bfoe ? bfoe.y : Math.max(268, Math.min(562, p.y));
             player.moving = !bfoe;
@@ -2929,6 +3079,7 @@
               if (d < veinD) { veinD = d; vein = v; }
             });
             targetVein = vein;
+            clearPath();
             player.tx = vein ? vein.x : p.x;
             player.ty = vein ? Math.min(556, vein.y + 64) : Math.max(360, Math.min(556, p.y));
             player.moving = true;
@@ -2946,7 +3097,7 @@
           if (farmTap && !farmGrid[farmTap.idx].planted) { plantFarm(farmTap); return; }
           if (p.x > 620 && p.y < 255) {
             if (captured) { setHint(t().villageYours); return; }
-            targetRes = null; player.moving = false;
+            targetRes = null; player.moving = false; clearPath();
             if (!invading) {
               invading = true;
               showBanner(t().lordCome, 3800); setHint(t().lordCome);
@@ -2969,7 +3120,7 @@
             if (d < foeD) { foeD = d; foe = e; }
           });
           if (foe) {
-            targetEnemy = foe; targetRes = null; player.moving = false;
+            targetEnemy = foe; targetRes = null; player.moving = false; clearPath();
             return;
           }
           var best = null, bestD = 54;
@@ -2986,16 +3137,15 @@
           targetEnemy = null; targetCastle = false;
           if (minBest) {
             targetMineral = minBest; targetRes = null;
-            player.tx = minBest.x; player.ty = minBest.y + 10;
+            walkTo(minBest.x, minBest.y + 10);
           } else if (best) {
             targetMineral = null;
             targetRes = best;
-            player.tx = best.x; player.ty = best.y + 8;
+            walkTo(best.x, best.y + 8);
           } else {
             targetRes = null; targetMineral = null;
-            player.tx = p.x; player.ty = Math.max(HORIZON + 26, p.y);
+            walkTo(p.x, Math.max(HORIZON + 26, p.y));
           }
-          player.moving = true;
         });
         window.addEventListener("pointerup", function () { buildDrag = false; });
         canvas.addEventListener("pointermove", function (ev) {
@@ -3021,14 +3171,14 @@
               var d = Math.hypot(e.x - player.x, e.y - player.y);
               if (d < foeD) { foeD = d; foe = e; }
             });
-            if (foe) { targetEnemy = foe; targetRes = null; player.moving = false; return; }
+            if (foe) { targetEnemy = foe; targetRes = null; player.moving = false; clearPath(); return; }
             var best = null, bestD = 95;
             resources.forEach(function (r) {
               if (!r.alive || (r.kind === "gold" && place !== "mine")) return;
               var d = Math.hypot(r.x - player.x, r.y - player.y);
               if (d < bestD) { bestD = d; best = r; }
             });
-            if (best) { targetRes = best; player.tx = best.x; player.ty = best.y + 8; player.moving = true; }
+            if (best) { targetRes = best; walkTo(best.x, best.y + 8); }
           }
         });
         window.addEventListener("keyup", function (ev) { keys[ev.key.toLowerCase()] = false; });
@@ -3045,7 +3195,7 @@
             confetti.push({ x: Math.random() * W, y: -20 - Math.random() * 180, vy: 90 + Math.random() * 130, vx: (Math.random() - 0.5) * 50, rot: Math.random() * 6.28, color: colors[k % colors.length] });
           }
         }
-        function blocked(x, y) {
+        function blockedAt(x, y) {
           var vi3 = villageCellAt(x, y - 4);
           if (vi3 && villageGrid[vi3.idx].house) return true;
           var ci = cellAt(x, y - 4);
@@ -3054,8 +3204,171 @@
           return !!(item && BLOCKING[item]);
         }
         function moveBy(mx, my) {
-          if (!blocked(player.x + mx, player.y)) player.x += mx;
-          if (!blocked(player.x, player.y + my)) player.y += my;
+          /* もし建物の中にいても、そこから出る動きは止めない。
+             前は、自分のいるマスに壁を建てると一歩も動けなくなっていた */
+          var trapped = blockedAt(player.x, player.y);
+          if (trapped || !blockedAt(player.x + mx, player.y)) player.x += mx;
+          if (trapped || !blockedAt(player.x, player.y + my)) player.y += my;
+        }
+        /* 建物のない一番近い場所を探す（前＝下の方を先に探す） */
+        function freeSpotNear(x, y) {
+          x = Math.max(28, Math.min(W - 28, x));
+          y = Math.max(HORIZON + 28, Math.min(H - 16, y));
+          if (!blockedAt(x, y)) return { x: x, y: y };
+          for (var rad = 14; rad <= 300; rad += 14) {
+            for (var ai = 0; ai < 16; ai++) {
+              var ang = Math.PI / 2 + ai * Math.PI / 8; /* 下から順に回る */
+              var nx = Math.max(28, Math.min(W - 28, x + Math.cos(ang) * rad));
+              var ny = Math.max(HORIZON + 28, Math.min(H - 16, y + Math.sin(ang) * rad * 0.72));
+              if (!blockedAt(nx, ny)) return { x: nx, y: ny };
+            }
+          }
+          return { x: 400, y: Math.min(H - 20, PY + ROWS * DEPTH + 64) };
+        }
+        /* 大将が建物の中にいたら、空いている場所へ出す */
+        function ensurePlayerFree(preferX, preferY) {
+          if (!player || !blockedAt(player.x, player.y)) return false;
+          var spot = freeSpotNear(
+            preferX != null ? preferX : player.x,
+            preferY != null ? preferY : player.y + 20);
+          player.x = spot.x; player.y = spot.y;
+          playerPath = []; pathDest = null;
+          return true;
+        }
+        function lineClear(x1, y1, x2, y2) {
+          var d = Math.hypot(x2 - x1, y2 - y1);
+          var steps = Math.max(1, Math.ceil(d / 8));
+          for (var si = 1; si <= steps; si++) {
+            if (blockedAt(x1 + (x2 - x1) * si / steps, y1 + (y2 - y1) * si / steps)) return false;
+          }
+          return true;
+        }
+        /* 自分の城の壁や村の家を回って、行きたい場所までの道を探す。
+           大手門のマスは通れるので、門から城の中にも入れる。
+           壁に囲まれて行けない場所は、一番近くの空いている場所まで歩く */
+        function findPath(tx, ty) {
+          tx = Math.max(26, Math.min(W - 26, tx));
+          ty = Math.max(HORIZON + 26, Math.min(H - 14, ty));
+          if (lineClear(player.x, player.y, tx, ty)) return [{ x: tx, y: ty }];
+          var step = 20, x0 = 20, y0 = 260;
+          var cols = Math.floor((W - 40) / step) + 1;
+          var rows = Math.floor((580 - y0) / step) + 1;
+          function nodeX(c) { return x0 + c * step; }
+          function nodeY(r) { return y0 + r * step; }
+          function nearestNode(x, y) {
+            var bc = Math.max(0, Math.min(cols - 1, Math.round((x - x0) / step)));
+            var br = Math.max(0, Math.min(rows - 1, Math.round((y - y0) / step)));
+            if (!blockedAt(nodeX(bc), nodeY(br))) return br * cols + bc;
+            for (var rad = 1; rad < Math.max(cols, rows); rad++) {
+              var best = -1, bestD = 1e9;
+              for (var r = Math.max(0, br - rad); r <= Math.min(rows - 1, br + rad); r++)
+                for (var c = Math.max(0, bc - rad); c <= Math.min(cols - 1, bc + rad); c++) {
+                  if (blockedAt(nodeX(c), nodeY(r))) continue;
+                  var dd = Math.hypot(nodeX(c) - x, nodeY(r) - y);
+                  if (dd < bestD) { bestD = dd; best = r * cols + c; }
+                }
+              if (best >= 0) return best;
+            }
+            return br * cols + bc;
+          }
+          var start = nearestNode(player.x, player.y);
+          var goal = nearestNode(tx, ty);
+          var prev = new Array(cols * rows).fill(-2);
+          var queue = [start];
+          prev[start] = -1;
+          var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+          for (var qi = 0; qi < queue.length; qi++) {
+            var cur = queue[qi];
+            if (cur === goal) break;
+            var cc = cur % cols, cr = Math.floor(cur / cols);
+            for (var di = 0; di < dirs.length; di++) {
+              var nc = cc + dirs[di][0], nr = cr + dirs[di][1];
+              if (nc < 0 || nc >= cols || nr < 0 || nr >= rows) continue;
+              var ni = nr * cols + nc;
+              if (prev[ni] !== -2 || blockedAt(nodeX(nc), nodeY(nr))) continue;
+              /* ななめに壁の角をすり抜けない */
+              if (dirs[di][0] && dirs[di][1] &&
+                  (blockedAt(nodeX(cc + dirs[di][0]), nodeY(cr)) ||
+                   blockedAt(nodeX(cc), nodeY(cr + dirs[di][1])))) continue;
+              prev[ni] = cur;
+              queue.push(ni);
+            }
+          }
+          var end = goal;
+          if (prev[end] === -2) {
+            /* 行けないときは、たどり着ける中で一番近い場所まで */
+            var bestD2 = 1e9;
+            for (var vi = 0; vi < prev.length; vi++) {
+              if (prev[vi] === -2) continue;
+              var vd = Math.hypot(nodeX(vi % cols) - tx, nodeY(Math.floor(vi / cols)) - ty);
+              if (vd < bestD2) { bestD2 = vd; end = vi; }
+            }
+          }
+          var pts = [];
+          for (var at = end; at !== -1 && at != null; at = prev[at]) {
+            pts.push({ x: nodeX(at % cols), y: nodeY(Math.floor(at / cols)) });
+            if (at === start) break;
+          }
+          pts.reverse();
+          if (!blockedAt(tx, ty) && end === goal) pts.push({ x: tx, y: ty });
+          /* まっすぐ行ける区間はまとめて、なめらかに歩く */
+          var smooth = [], from = { x: player.x, y: player.y }, pi = 0;
+          while (pi < pts.length) {
+            var far = pi;
+            for (var pj = pts.length - 1; pj > pi; pj--) {
+              if (lineClear(from.x, from.y, pts[pj].x, pts[pj].y)) { far = pj; break; }
+            }
+            smooth.push(pts[far]);
+            from = pts[far];
+            pi = far + 1;
+          }
+          return smooth;
+        }
+        function walkTo(tx, ty) {
+          ensurePlayerFree();
+          player.tx = tx; player.ty = ty; player.moving = true;
+          pathDest = { x: tx, y: ty };
+          playerPath = findPath(tx, ty);
+          pathAge = 0; stuckTimer = 0; stuckRetries = 0;
+          stuckX = player.x; stuckY = player.y;
+        }
+        function clearPath() { playerPath = []; pathDest = null; }
+        /* 道に沿って歩く。終わったら true。
+           壁に引っかかって進まないときは、道を作り直して回り込む */
+        function followPath(dt, speed) {
+          pathAge += dt;
+          while (playerPath.length &&
+                 Math.hypot(playerPath[0].x - player.x, playerPath[0].y - player.y) < 8) {
+            playerPath.shift();
+          }
+          if (!playerPath.length) return true;
+          var wp = playerPath[0];
+          var wx = wp.x - player.x, wy = wp.y - player.y;
+          var dist = Math.hypot(wx, wy);
+          if (dist > 1) {
+            moveBy(wx / dist * speed * dt, wy / dist * speed * dt * 0.82);
+            player.walkPhase += dt * 11;
+            if (Math.abs(wx) > 4) player.face = wx > 0 ? 1 : -1;
+          }
+          stuckTimer += dt;
+          if (stuckTimer >= 0.7) {
+            var moved = Math.hypot(player.x - stuckX, player.y - stuckY);
+            stuckTimer = 0; stuckX = player.x; stuckY = player.y;
+            if (moved < 3 && pathDest) {
+              stuckRetries++;
+              ensurePlayerFree();
+              if (stuckRetries >= 3) {
+                var spot = freeSpotNear(player.x, player.y + 26);
+                player.x = spot.x; player.y = spot.y;
+                stuckRetries = 0;
+              }
+              playerPath = findPath(pathDest.x, pathDest.y);
+              pathAge = 0;
+            } else {
+              stuckRetries = 0;
+            }
+          }
+          return playerPath.length === 0;
         }
         function moveActor(a, tx, ty, speed, dt) {
           var mx = tx - a.x, my = ty - a.y;
@@ -3608,28 +3921,34 @@
           player.swing = Math.max(0, player.swing - dt * 3.2);
           if (dx || dy) {
             targetRes = null; targetEnemy = null; targetCastle = false; targetMineral = null; player.moving = false;
+            clearPath();
             var len = Math.hypot(dx, dy);
             moveBy(dx / len * speed * dt, dy / len * speed * dt * 0.72);
             player.walkPhase += dt * 11;
             if (dx) player.face = dx > 0 ? 1 : -1;
            } else if (targetCastle && !captured) {
             var lordT = enemies.filter(function (e) { return e.isLord && !e.dead; })[0];
-            if (lordT) { targetEnemy = lordT; targetCastle = false; }
+            if (lordT) { targetEnemy = lordT; targetCastle = false; clearPath(); }
             else {
               var cd2 = Math.hypot(688 - player.x, 300 - player.y);
               if (cd2 > 40) {
-                moveBy((688 - player.x) / cd2 * speed * dt, (300 - player.y) / cd2 * speed * dt * 0.8);
-                player.walkPhase += dt * 11;
-                player.face = 688 >= player.x ? 1 : -1;
+                /* 自分の城を回って相手の城へ向かう */
+                if (!pathDest || Math.hypot(pathDest.x - 688, pathDest.y - 300) > 4 ||
+                    (!playerPath.length && pathAge > 0.8)) {
+                  walkTo(688, 300); player.moving = false;
+                }
+                followPath(dt, speed);
               }
             }
           } else if (targetEnemy && !targetEnemy.dead) {
             var ed = Math.hypot(targetEnemy.x - player.x, targetEnemy.y - player.y);
             if (ed > weapon().range) {
-              var mx = targetEnemy.x - player.x, my = targetEnemy.y - player.y;
-              moveBy(mx / ed * speed * dt, my / ed * speed * dt * 0.8);
-              player.walkPhase += dt * 11;
-              player.face = mx >= 0 ? 1 : -1;
+              /* 敵のところへも、自分の壁を回って行く */
+              if (!pathDest || Math.hypot(pathDest.x - targetEnemy.x, pathDest.y - targetEnemy.y) > 44 ||
+                  (!playerPath.length && pathAge > 0.8)) {
+                walkTo(targetEnemy.x, targetEnemy.y); player.moving = false;
+              }
+              followPath(dt, speed);
             } else {
               player.face = targetEnemy.x >= player.x ? 1 : -1;
               if (player.atkCd <= 0) {
@@ -3645,13 +3964,16 @@
               }
             }
           } else if (player.moving) {
-            var wx = player.tx - player.x, wy = player.ty - player.y;
-            var dist = Math.hypot(wx, wy);
-            if (dist < 6) { player.moving = false; }
-            else {
-              moveBy(wx / dist * speed * dt, wy / dist * speed * dt * 0.8);
-              player.walkPhase += dt * 11;
-              if (Math.abs(wx) > 4) player.face = wx > 0 ? 1 : -1;
+            if (!pathDest || Math.hypot(pathDest.x - player.tx, pathDest.y - player.ty) > 2) {
+              walkTo(player.tx, player.ty);
+            }
+            if (followPath(dt, speed)) {
+              /* 着いたか、壁に囲まれてこれ以上近づけない場所まで来た。
+                 壁の前で歩き続けて止まったように見えないようにする */
+              player.moving = false;
+              clearPath();
+              if (targetRes && Math.hypot(targetRes.x - player.x, targetRes.y + 4 - player.y) >= 56) targetRes = null;
+              if (targetMineral && Math.hypot(targetMineral.x - player.x, targetMineral.y + 6 - player.y) >= 42) targetMineral = null;
             }
           }
           player.x = Math.max(24, Math.min(W - 24, player.x));
@@ -5662,11 +5984,17 @@
         }
         function loop(ts) {
           if (!open_) return;
+          /* 次の画面を先に予約する。万一1回描くのに失敗しても、
+             ゲーム全体が止まったままにならない */
+          rafId = requestAnimationFrame(loop);
           var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
           lastTs = ts;
-          if (!document.hidden) update(dt); /* 遊んでいない時は攻撃してこない */
-          draw(ts / 1000);
-          rafId = requestAnimationFrame(loop);
+          try {
+            if (!document.hidden) update(dt); /* 遊んでいない時は攻撃してこない */
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.globalAlpha = 1;
+            draw(ts / 1000);
+          } catch (e) { /* 次の画面で描き直す */ }
         }
 
         function countPlay() {
@@ -5712,6 +6040,555 @@
         card.addEventListener("click", openGame);
         document.getElementById("house-close").addEventListener("click", closeGame);
         renderTexts();
+        draw(0);
+      })();
+    </script>
+    <script>
+      /* ===== 雨と高床の家ゲーム（おためし） =====
+         雨の季節が来る前に、木を集めて柱を1本ずつ高くして家を作る。
+         毎年、水はどんどん増える。家が沈まないように家族を守ろう。
+         とても良かったらゲームホームの正式なゲームにするための試作。 */
+      (function () {
+        var T = {
+          ja: { title:"雨と高床の家ゲーム（おためし）", badge:"おためし", close:"とじる", wood:"木", year:"{n}年目", points:"{n}点",
+            roof:"屋根をつける（木×4）", roofDone:"屋根がついたよ！", bigger:"家を大きくする（木×5）", biggerDone:"家が大きくなったよ！",
+            rainNow:"雨をふらせる", restart:"もう1回", needWood:"木がたりないよ。木をタップして集めよう。",
+            hintBuild:"雨が来る前に備えよう！ 柱をタップすると木1本で柱が高くなるよ。左右の木をタップすると木が集まるよ。赤い点線まで水が来るかもしれないよ。一番短い柱より水が高くなると家が沈んじゃうよ。雨のあと水が引いている間にも、柱をさらに高くできるよ。",
+            hintRain:"雨だ！ 水が増えてくるよ。家族を守って！",
+            forecast:"ここまで水が来るかも", safe:"家族は無事だった！ 次の年はもっと水が増えるよ。",
+            sunk:"家が沈んじゃった… 家族は屋根の上に逃げたよ。柱をもっと高くしよう。",
+            wet:"屋根がないので家族がびしょびしょだよ。屋根をつけよう。",
+            over:"ゲームオーバー。{n}年目まで家族を守ったよ。もう1回やってみよう！",
+            timeLeft:"雨まであと{n}秒", pillarMax:"柱はこれ以上高くならないよ" },
+          en: { title:"Rainy Stilt House (Trial)", badge:"Trial", close:"Close", wood:"Wood", year:"Year {n}", points:"{n} pts",
+            roof:"Add a roof (wood ×4)", roofDone:"You added a roof!", bigger:"Make the house bigger (wood ×5)", biggerDone:"The house got bigger!",
+            rainNow:"Let it rain", restart:"Play again", needWood:"Not enough wood. Tap the trees to gather some.",
+            hintBuild:"Get ready before the rain! Tap a pillar to make it taller with one log. Tap the trees on the sides to gather wood. The water may rise to the red dashed line. If it gets higher than your shortest pillar, the house will sink. While the water goes down after the rain, you can make the pillars even taller.",
+            hintRain:"It's raining! The water is rising. Protect your family!",
+            forecast:"Water may rise to here", safe:"Your family is safe! Next year the water will rise even more.",
+            sunk:"The house sank… Your family escaped to the roof. Make the pillars taller.",
+            wet:"No roof, so your family got soaked. Add a roof.",
+            over:"Game over. You protected your family until year {n}. Try again!",
+            timeLeft:"Rain in {n} sec", pillarMax:"This pillar can't get any taller" },
+          zh: { title:"雨季高脚屋游戏（试玩）", badge:"试玩", close:"关闭", wood:"木头", year:"第{n}年", points:"{n}分",
+            roof:"加屋顶（木头×4）", roofDone:"屋顶加好了！", bigger:"把房子变大（木头×5）", biggerDone:"房子变大了！",
+            rainNow:"让雨下起来", restart:"再来一次", needWood:"木头不够哦，点击树来收集吧。",
+            hintBuild:"在雨来之前做好准备！点击柱子，用一根木头把柱子加高。点击两边的树可以收集木头。水可能会涨到红色虚线那里。如果水比最短的柱子还高，房子就会沉下去。雨后水退下去的时候，也可以把柱子再加高。",
+            hintRain:"下雨了！水在上涨，保护家人吧！",
+            forecast:"水可能会涨到这里", safe:"家人平安无事！明年水会涨得更多。",
+            sunk:"房子沉下去了…家人逃到了屋顶上。把柱子再加高吧。",
+            wet:"没有屋顶，家人都淋湿了。加个屋顶吧。",
+            over:"游戏结束。你保护家人到了第{n}年。再试一次吧！",
+            timeLeft:"还有{n}秒下雨", pillarMax:"这根柱子不能再高了" },
+          ko: { title:"비와 고상 가옥 게임 (체험판)", badge:"체험판", close:"닫기", wood:"나무", year:"{n}년째", points:"{n}점",
+            roof:"지붕 달기 (나무 ×4)", roofDone:"지붕을 달았어!", bigger:"집 크게 하기 (나무 ×5)", biggerDone:"집이 커졌어!",
+            rainNow:"비 내리기", restart:"한 번 더", needWood:"나무가 모자라. 나무를 탭해서 모아 봐.",
+            hintBuild:"비가 오기 전에 준비하자! 기둥을 탭하면 나무 한 개로 기둥이 높아져. 양쪽 나무를 탭하면 나무를 모을 수 있어. 빨간 점선까지 물이 차오를지도 몰라. 가장 짧은 기둥보다 물이 높아지면 집이 가라앉아. 비가 그친 뒤 물이 빠지는 동안에도 기둥을 더 높게 할 수 있어.",
+            hintRain:"비다! 물이 차오르고 있어. 가족을 지켜 줘!",
+            forecast:"여기까지 물이 차오를지도 몰라", safe:"가족은 무사했어! 내년에는 물이 더 많이 차올라.",
+            sunk:"집이 가라앉았어… 가족은 지붕 위로 피했어. 기둥을 더 높게 하자.",
+            wet:"지붕이 없어서 가족이 흠뻑 젖었어. 지붕을 달자.",
+            over:"게임 오버. {n}년째까지 가족을 지켰어. 한 번 더 해 보자!",
+            timeLeft:"비까지 {n}초", pillarMax:"이 기둥은 더 높아지지 않아" },
+          es: { title:"Casa sobre pilotes y lluvia (prueba)", badge:"Prueba", close:"Cerrar", wood:"Madera", year:"Año {n}", points:"{n} pts",
+            roof:"Poner un tejado (madera ×4)", roofDone:"¡Ya tienes tejado!", bigger:"Hacer la casa más grande (madera ×5)", biggerDone:"¡La casa creció!",
+            rainNow:"Que llueva", restart:"Jugar otra vez", needWood:"No hay madera suficiente. Toca los árboles para recoger.",
+            hintBuild:"¡Prepárate antes de la lluvia! Toca un pilar para hacerlo más alto con un tronco. Toca los árboles de los lados para recoger madera. El agua puede subir hasta la línea roja. Si sube más que tu pilar más corto, la casa se hundirá. Mientras el agua baja después de la lluvia, puedes hacer los pilares aún más altos.",
+            hintRain:"¡Está lloviendo! El agua sube. ¡Protege a tu familia!",
+            forecast:"El agua puede llegar hasta aquí", safe:"¡Tu familia está a salvo! El año que viene el agua subirá más.",
+            sunk:"La casa se hundió… Tu familia escapó al tejado. Haz los pilares más altos.",
+            wet:"Sin tejado, tu familia se empapó. Pon un tejado.",
+            over:"Fin del juego. Protegiste a tu familia hasta el año {n}. ¡Inténtalo otra vez!",
+            timeLeft:"Lluvia en {n} s", pillarMax:"Este pilar no puede ser más alto" },
+          fr: { title:"Maison sur pilotis et pluie (essai)", badge:"Essai", close:"Fermer", wood:"Bois", year:"Année {n}", points:"{n} pts",
+            roof:"Mettre un toit (bois ×4)", roofDone:"Tu as mis un toit !", bigger:"Agrandir la maison (bois ×5)", biggerDone:"La maison a grandi !",
+            rainNow:"Faire pleuvoir", restart:"Rejouer", needWood:"Pas assez de bois. Touche les arbres pour en ramasser.",
+            hintBuild:"Prépare-toi avant la pluie ! Touche un pilier pour le rendre plus haut avec un rondin. Touche les arbres sur les côtés pour ramasser du bois. L'eau peut monter jusqu'à la ligne rouge. Si elle dépasse ton pilier le plus court, la maison coulera. Pendant que l'eau redescend après la pluie, tu peux rendre les piliers encore plus hauts.",
+            hintRain:"Il pleut ! L'eau monte. Protège ta famille !",
+            forecast:"L'eau peut monter jusqu'ici", safe:"Ta famille est en sécurité ! L'an prochain, l'eau montera encore plus.",
+            sunk:"La maison a coulé… Ta famille s'est réfugiée sur le toit. Rends les piliers plus hauts.",
+            wet:"Sans toit, ta famille est trempée. Mets un toit.",
+            over:"Partie terminée. Tu as protégé ta famille jusqu'à l'année {n}. Réessaie !",
+            timeLeft:"Pluie dans {n} s", pillarMax:"Ce pilier ne peut pas être plus haut" },
+          pt: { title:"Casa sobre palafitas e chuva (teste)", badge:"Teste", close:"Fechar", wood:"Madeira", year:"Ano {n}", points:"{n} pts",
+            roof:"Colocar um telhado (madeira ×4)", roofDone:"Você colocou um telhado!", bigger:"Deixar a casa maior (madeira ×5)", biggerDone:"A casa ficou maior!",
+            rainNow:"Fazer chover", restart:"Jogar de novo", needWood:"Madeira insuficiente. Toque nas árvores para juntar.",
+            hintBuild:"Prepare-se antes da chuva! Toque em um pilar para deixá-lo mais alto com um tronco. Toque nas árvores dos lados para juntar madeira. A água pode subir até a linha vermelha. Se passar do seu pilar mais curto, a casa vai afundar. Enquanto a água desce depois da chuva, você pode deixar os pilares ainda mais altos.",
+            hintRain:"Está chovendo! A água está subindo. Proteja sua família!",
+            forecast:"A água pode subir até aqui", safe:"Sua família está segura! No ano que vem a água subirá ainda mais.",
+            sunk:"A casa afundou… Sua família fugiu para o telhado. Deixe os pilares mais altos.",
+            wet:"Sem telhado, sua família ficou encharcada. Coloque um telhado.",
+            over:"Fim de jogo. Você protegeu sua família até o ano {n}. Tente de novo!",
+            timeLeft:"Chuva em {n} s", pillarMax:"Este pilar não pode ficar mais alto" }
+        };
+        function lang() { return T[window.__homeLang] ? window.__homeLang : "ja"; }
+        function t() { return T[lang()]; }
+
+        var overlay = document.getElementById("rain-game");
+        var canvas = document.getElementById("rain-canvas");
+        var card = document.getElementById("rain-card");
+        if (!overlay || !canvas || !card) return;
+        var ctx = canvas.getContext("2d");
+        var W = 800, H = 600, GROUND = 520, SEG = 34;
+        var COLS_X = [250, 350, 450, 550];
+        var stageEl = document.getElementById("rain-stage");
+        var wrapEl = document.getElementById("rain-wrap");
+        var el = {};
+        ["rain-title","rain-close-text","rain-year","rain-wood-name","rain-wood","rain-hearts","rain-score","rain-banner","rain-hint","rain-roof-btn","rain-bigger-btn","rain-next-btn","rain-restart-btn","rain-trial-badge"].forEach(function (id) { el[id] = document.getElementById(id); });
+
+        var open_ = false, rafId = null, lastTs = 0, savedScrollY = 0;
+        var year, wood, hearts, score, heights, hasRoof, bigger;
+        var phase, phaseLeft, buildTotal, forecast, actual, water; /* water: 段の数 */
+        var sinkOff, evaluated, chopCd, treeShake, particles, bannerTimer;
+        var audioCtx = null;
+        function tone(freq, dur, type, vol, delay) {
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            var start = audioCtx.currentTime + (delay || 0);
+            o.type = type || "sine"; o.frequency.value = freq;
+            g.gain.setValueAtTime(vol || 0.07, start);
+            g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(start); o.stop(start + dur);
+          } catch (e) { /* 音が出なくても遊べる */ }
+        }
+        function minH() { return Math.min.apply(null, heights); }
+        function newForecast() {
+          forecast = Math.min(10.2, 2.1 + year * 0.75 + Math.random() * 0.8);
+          actual = Math.max(1.2, forecast + (Math.random() - 0.5) * 0.5);
+        }
+        function reset() {
+          year = 1; wood = 10; hearts = 3; score = 0;
+          heights = [2, 2, 2, 2]; hasRoof = false; bigger = 0;
+          water = 0.35; sinkOff = 0; particles = []; treeShake = [0, 0]; chopCd = 0;
+          startBuild();
+        }
+        function startBuild() {
+          phase = "build";
+          /* 雨のあとは水がゆっくり引いていく。その間も柱を高くできる。
+             水が引いたら、また雨が来て水がバンバン増える */
+          buildTotal = Math.max(20, 37 - year * 2) + (year > 1 ? 7 : 0);
+          phaseLeft = buildTotal;
+          evaluated = false;
+          newForecast();
+          renderTexts();
+          setHint(t().hintBuild);
+        }
+        function startRain() {
+          if (phase !== "build") return;
+          phase = "rain"; phaseLeft = 9; evaluated = false;
+          setHint(t().hintRain);
+          tone(196, 0.3, "sine", 0.1); tone(147, 0.35, "sine", 0.09, 0.25);
+          renderTexts();
+        }
+        function setHint(msg) { el["rain-hint"].textContent = msg; }
+        function showBanner(text, ms) {
+          el["rain-banner"].textContent = text;
+          el["rain-banner"].classList.add("show");
+          clearTimeout(bannerTimer);
+          bannerTimer = setTimeout(function () { el["rain-banner"].classList.remove("show"); }, ms || 3600);
+        }
+        function renderTexts() {
+          el["rain-title"].textContent = t().title;
+          overlay.setAttribute("aria-label", t().title);
+          canvas.setAttribute("aria-label", t().title);
+          el["rain-close-text"].textContent = t().close;
+          el["rain-year"].textContent = t().year.replace("{n}", year);
+          el["rain-wood-name"].textContent = t().wood;
+          el["rain-wood"].textContent = wood;
+          el["rain-hearts"].textContent = "♥".repeat(Math.max(0, hearts)) + "♡".repeat(Math.max(0, 3 - hearts));
+          el["rain-score"].textContent = t().points.replace("{n}", score);
+          el["rain-roof-btn"].textContent = hasRoof ? "✓ " + t().roof : t().roof;
+          el["rain-bigger-btn"].textContent = t().bigger + (bigger ? " Lv" + (bigger + 1) : "");
+          el["rain-next-btn"].textContent = t().rainNow;
+          el["rain-restart-btn"].textContent = t().restart;
+          if (el["rain-trial-badge"]) el["rain-trial-badge"].textContent = t().badge;
+        }
+        var prevLangHandler = window.__onHomeLang;
+        window.__onHomeLang = function (l) {
+          if (prevLangHandler) prevLangHandler(l);
+          renderTexts();
+          setHint(phase === "rain" ? t().hintRain : t().hintBuild);
+        };
+        function burst(x, y, color, n) {
+          for (var k = 0; k < n; k++) {
+            particles.push({ x: x, y: y, vx: (Math.random() - 0.5) * 170, vy: -Math.random() * 140 - 20, life: 0.55, color: color, size: 3 + Math.random() * 4 });
+          }
+        }
+        function addPillar(i) {
+          if (phase !== "build") return;
+          if (heights[i] >= 11) { setHint(t().pillarMax); tone(196, 0.12, "square", 0.04); return; }
+          if (wood < 1) { setHint(t().needWood); tone(196, 0.12, "square", 0.04); return; }
+          wood--; heights[i]++;
+          burst(COLS_X[i], GROUND - heights[i] * SEG, "#ffd94d", 7);
+          tone(392 + heights[i] * 30, 0.1, "triangle", 0.07);
+          score += 5;
+          renderTexts();
+        }
+        function chopTree(i) {
+          if (phase !== "build" || chopCd > 0) return;
+          chopCd = 0.32;
+          treeShake[i] = 1;
+          if (wood < 30) wood++;
+          burst(i === 0 ? 92 : 708, 300, "#5da24a", 6);
+          tone(170, 0.07, "square", 0.045);
+          renderTexts();
+        }
+        el["rain-roof-btn"].addEventListener("click", function () {
+          if (phase !== "build" || hasRoof) return;
+          if (wood < 4) { setHint(t().needWood); tone(196, 0.12, "square", 0.04); return; }
+          wood -= 4; hasRoof = true; score += 40;
+          showBanner(t().roofDone, 2800);
+          [523, 659, 784].forEach(function (f, k) { tone(f, 0.15, "triangle", 0.07, k * 0.1); });
+          renderTexts();
+        });
+        el["rain-bigger-btn"].addEventListener("click", function () {
+          if (phase !== "build" || bigger >= 3) return;
+          if (wood < 5) { setHint(t().needWood); tone(196, 0.12, "square", 0.04); return; }
+          wood -= 5; bigger++; score += 30;
+          showBanner(t().biggerDone, 2800);
+          [587, 740, 880].forEach(function (f, k) { tone(f, 0.15, "triangle", 0.07, k * 0.1); });
+          renderTexts();
+        });
+        el["rain-next-btn"].addEventListener("click", startRain);
+        el["rain-restart-btn"].addEventListener("click", function () { reset(); tone(523, 0.12, "triangle", 0.07); });
+        function canvasPos(ev) {
+          var rect = canvas.getBoundingClientRect();
+          return { x: (ev.clientX - rect.left) * W / rect.width, y: (ev.clientY - rect.top) * H / rect.height };
+        }
+        canvas.addEventListener("pointerdown", function (ev) {
+          ev.preventDefault();
+          if (phase !== "build") return;
+          var p = canvasPos(ev);
+          if (p.x < 170 && p.y > 210 && p.y < 540) { chopTree(0); return; }
+          if (p.x > 630 && p.y > 210 && p.y < 540) { chopTree(1); return; }
+          var best = -1, bestD = 62;
+          COLS_X.forEach(function (cx, i) {
+            var d = Math.abs(p.x - cx);
+            if (d < bestD && p.y > GROUND - (heights[i] + 2.6) * SEG && p.y < GROUND + 26) { bestD = d; best = i; }
+          });
+          if (best >= 0) addPillar(best);
+        });
+        window.addEventListener("keydown", function (ev) {
+          if (!open_) return;
+          var k = ev.key.toLowerCase();
+          if (ev.key === "Escape") closeGame();
+          else if (k >= "1" && k <= "4") addPillar(Number(k) - 1);
+          else if (k === "t") chopTree(Math.random() < 0.5 ? 0 : 1);
+        });
+        function evaluate() {
+          evaluated = true;
+          var sunk = actual >= minH() - 0.02;
+          if (sunk) {
+            hearts--;
+            showBanner(t().sunk, 4600); setHint(t().sunk);
+            tone(220, 0.3, "sine", 0.1); tone(165, 0.4, "sine", 0.1, 0.3);
+            burst(400, GROUND - water * SEG, "#7ec8e3", 22);
+          } else {
+            var got = 100 + year * 20 + (hasRoof ? 30 : 0) + bigger * 20;
+            score += got;
+            showBanner(t().safe, 4200); setHint(t().safe);
+            [523, 659, 784, 1047].forEach(function (f, k) { tone(f, 0.18, "triangle", 0.08, k * 0.12); });
+            if (!hasRoof) { score = Math.max(0, score - 40); setHint(t().wet); }
+          }
+          renderTexts();
+        }
+        function update(dt) {
+          chopCd = Math.max(0, chopCd - dt);
+          treeShake = treeShake.map(function (v) { return Math.max(0, v - dt * 3); });
+          particles = particles.filter(function (p) {
+            p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt;
+            return p.life > 0;
+          });
+          if (phase === "build") {
+            phaseLeft -= dt;
+            water += (0.35 - water) * Math.min(1, dt * 0.42); /* 水がゆっくり引いていく。その間にさらに高くしよう */
+            sinkOff += (0 - sinkOff) * Math.min(1, dt * 2);
+            if (phaseLeft <= 0) startRain();
+          } else if (phase === "rain") {
+            phaseLeft -= dt;
+            var f = Math.min(1, (9 - phaseLeft) / 6.5);
+            var eased = f * f * (3 - 2 * f);
+            water = 0.35 + (actual - 0.35) * eased;
+            if (actual >= minH() - 0.02 && f > 0.75) {
+              sinkOff = Math.min(46, sinkOff + dt * 26); /* 家が沈んでいく */
+            }
+            if (phaseLeft <= 2.2 && !evaluated) evaluate();
+            if (phaseLeft <= 0) {
+              if (hearts <= 0) {
+                phase = "over";
+                showBanner(t().over.replace("{n}", year), 7000);
+                setHint(t().over.replace("{n}", year));
+                renderTexts();
+              } else {
+                year++;
+                wood = Math.min(30, wood + 5); /* 次の年の木 */
+                startBuild();
+              }
+            }
+          }
+        }
+        function rr(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+        function drawTree(cx, shake, time) {
+          var sx = shake > 0 ? Math.sin(time * 46 + cx) * 5 * shake : 0;
+          ctx.fillStyle = "#8a6844";
+          rr(cx - 11 + sx * 0.3, 392, 22, GROUND - 392, 8); ctx.fill();
+          [[0, -118, 58], [-38, -78, 42], [38, -80, 44], [0, -52, 48]].forEach(function (c, i) {
+            ctx.fillStyle = ["#3e7a3a", "#4c8c3e", "#5da24a", "#4c8c3e"][i];
+            ctx.beginPath(); ctx.arc(cx + c[0] + sx, 392 + c[1], c[2], 0, 6.29); ctx.fill();
+          });
+          ctx.fillStyle = "#e0483e";
+          [[-24, -92], [18, -112], [30, -64], [-34, -58]].forEach(function (a) {
+            ctx.beginPath(); ctx.arc(cx + a[0] + sx, 392 + a[1], 6, 0, 6.29); ctx.fill();
+          });
+        }
+        function drawPerson(x, y, color, time, worry) {
+          var bob = Math.sin(time * (worry ? 11 : 4) + x) * (worry ? 3 : 1.6);
+          ctx.fillStyle = color;
+          rr(x - 11, y - 34 + bob, 22, 34, 8); ctx.fill();
+          ctx.fillStyle = "#ffcf9e";
+          ctx.beginPath(); ctx.arc(x, y - 46 + bob, 12, 0, 6.29); ctx.fill();
+          ctx.fillStyle = "#3a2a18";
+          ctx.beginPath(); ctx.arc(x, y - 52 + bob, 12, Math.PI, 6.29); ctx.fill();
+          ctx.fillStyle = "#1d2b1f";
+          ctx.beginPath(); ctx.arc(x - 4, y - 45 + bob, 1.8, 0, 6.29); ctx.fill();
+          ctx.beginPath(); ctx.arc(x + 4, y - 45 + bob, 1.8, 0, 6.29); ctx.fill();
+          ctx.strokeStyle = "#1d2b1f"; ctx.lineWidth = 2; ctx.lineCap = "round";
+          ctx.beginPath();
+          if (worry) ctx.arc(x, y - 34 + bob, 5, Math.PI * 1.15, Math.PI * 1.85);
+          else ctx.arc(x, y - 40 + bob, 5, Math.PI * 0.15, Math.PI * 0.85);
+          ctx.stroke();
+        }
+        function draw(time) {
+          ctx.clearRect(0, 0, W, H);
+          var raining = phase === "rain";
+          var sky = ctx.createLinearGradient(0, 0, 0, H);
+          if (raining) { sky.addColorStop(0, "#7d97a8"); sky.addColorStop(1, "#c7d8e2"); }
+          else { sky.addColorStop(0, "#8fd0f5"); sky.addColorStop(1, "#e3f4fd"); }
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+          if (!raining) {
+            ctx.fillStyle = "#ffd94d";
+            ctx.beginPath(); ctx.arc(716, 64, 34, 0, 6.29); ctx.fill();
+          }
+          ctx.fillStyle = raining ? "rgba(90,110,125,0.95)" : "rgba(255,255,255,0.95)";
+          [[130, 62, 58], [330, 44, 70], [540, 58, 62], [700, 42, 52]].forEach(function (c, i) {
+            var cx = c[0] + Math.sin(time * 0.35 + i * 2) * 12;
+            ctx.beginPath();
+            ctx.ellipse(cx, c[1], c[2], 22, 0, 0, 6.29);
+            ctx.ellipse(cx + c[2] * 0.55, c[1] + 8, c[2] * 0.65, 17, 0, 0, 6.29);
+            ctx.fill();
+          });
+          /* 遠くの丘 */
+          ctx.fillStyle = raining ? "#6d8a6a" : "#8fbf7a";
+          ctx.beginPath();
+          ctx.moveTo(0, GROUND); ctx.quadraticCurveTo(150, 400, 320, GROUND);
+          ctx.quadraticCurveTo(520, 390, 800, GROUND); ctx.closePath(); ctx.fill();
+          drawTree(92, treeShake[0], time);
+          drawTree(708, treeShake[1], time);
+          /* 地面 */
+          ctx.fillStyle = "#7a5a38"; ctx.fillRect(0, GROUND, W, H - GROUND);
+          ctx.fillStyle = "#5da24a"; ctx.fillRect(0, GROUND, W, 14);
+          /* 柱：木を1本ずつ積む */
+          COLS_X.forEach(function (cx, i) {
+            for (var sIdx = 0; sIdx < heights[i]; sIdx++) {
+              var y = GROUND - (sIdx + 1) * SEG + sinkOff * 0.25;
+              ctx.fillStyle = sIdx % 2 ? "#9a6a38" : "#8a5a2b";
+              rr(cx - 17, y + 1, 34, SEG - 2, 6); ctx.fill();
+              ctx.strokeStyle = "rgba(80,50,20,0.55)"; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.ellipse(cx, y + SEG / 2, 9, 6, 0, 0, 6.29); ctx.stroke();
+            }
+            /* 一番短い柱に印 */
+            if (phase === "build" && heights[i] === minH()) {
+              ctx.fillStyle = "#e0483e";
+              var my = GROUND - heights[i] * SEG - 16 + Math.sin(time * 5) * 3;
+              ctx.beginPath();
+              ctx.moveTo(cx - 10, my - 12); ctx.lineTo(cx + 10, my - 12); ctx.lineTo(cx, my);
+              ctx.closePath(); ctx.fill();
+            }
+          });
+          /* 柱の間の筋かい */
+          ctx.strokeStyle = "rgba(107,66,30,0.75)"; ctx.lineWidth = 7; ctx.lineCap = "round";
+          for (var bi = 0; bi < 3; bi++) {
+            var topY = GROUND - Math.min(heights[bi], heights[bi + 1]) * SEG + 8;
+            ctx.beginPath();
+            ctx.moveTo(COLS_X[bi], GROUND - 8); ctx.lineTo(COLS_X[bi + 1], topY);
+            ctx.moveTo(COLS_X[bi], topY); ctx.lineTo(COLS_X[bi + 1], GROUND - 8);
+            ctx.stroke();
+          }
+          /* 家：床は一番短い柱の高さ。柱の高さが違うと少し傾く */
+          var floorY = GROUND - minH() * SEG + sinkOff;
+          var tilt = Math.max(-0.045, Math.min(0.045, (heights[0] - heights[3]) * 0.012));
+          var houseW = 380 + bigger * 34, houseH = 118 + bigger * 16;
+          ctx.save();
+          ctx.translate(400, floorY);
+          ctx.rotate(tilt);
+          ctx.fillStyle = "#a9743f";
+          rr(-houseW / 2 - 16, -12, houseW + 32, 16, 6); ctx.fill();
+          ctx.fillStyle = "#f2e3c2";
+          ctx.fillRect(-houseW / 2, -houseH, houseW, houseH - 8);
+          ctx.strokeStyle = "#c9a86a"; ctx.lineWidth = 4;
+          ctx.strokeRect(-houseW / 2, -houseH, houseW, houseH - 8);
+          /* 窓とドア */
+          ctx.fillStyle = "#ffe9a8";
+          rr(-houseW / 2 + 28, -houseH + 26, 72, 58, 6); ctx.fill();
+          rr(houseW / 2 - 100, -houseH + 26, 72, 58, 6); ctx.fill();
+          ctx.strokeStyle = "#8a6844"; ctx.lineWidth = 3;
+          rr(-houseW / 2 + 28, -houseH + 26, 72, 58, 6); ctx.stroke();
+          rr(houseW / 2 - 100, -houseH + 26, 72, 58, 6); ctx.stroke();
+          ctx.fillStyle = "#8a5a2b";
+          rr(-26, -houseH + 34, 52, houseH - 42, 8); ctx.fill();
+          ctx.fillStyle = "#ffd94d";
+          ctx.beginPath(); ctx.arc(14, -houseH + 74, 5, 0, 6.29); ctx.fill();
+          /* 家族 */
+          var worry = raining && actual >= minH() - 0.02;
+          drawPerson(-houseW / 2 + 64, -14, "#3a7bd5", time, worry);
+          drawPerson(-houseW / 2 + 112, -14, "#e06bab", time + 1, worry);
+          drawPerson(houseW / 2 - 112, -14, "#2f9e6e", time + 2, worry);
+          drawPerson(houseW / 2 - 64, -14, "#ff8a3d", time + 3, worry);
+          /* 屋根 */
+          if (hasRoof) {
+            ctx.fillStyle = "#c65a3a";
+            ctx.beginPath();
+            ctx.moveTo(-houseW / 2 - 34, -houseH + 4);
+            ctx.lineTo(0, -houseH - 78 - bigger * 8);
+            ctx.lineTo(houseW / 2 + 34, -houseH + 4);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = "rgba(120,50,30,0.5)"; ctx.lineWidth = 3;
+            for (var ri = -3; ri <= 3; ri++) {
+              ctx.beginPath();
+              ctx.moveTo(ri * houseW / 8, -houseH - 6 - (4 - Math.abs(ri)) * 12);
+              ctx.lineTo(ri * houseW / 7, -houseH + 2);
+              ctx.stroke();
+            }
+          } else {
+            ctx.fillStyle = "#8a6844";
+            ctx.fillRect(-houseW / 2 - 8, -houseH - 10, houseW + 16, 12);
+          }
+          ctx.restore();
+          /* 水の予報ライン */
+          if (phase === "build") {
+            var fy = GROUND - forecast * SEG;
+            ctx.strokeStyle = "#e0483e"; ctx.lineWidth = 3.5;
+            ctx.setLineDash([14, 10]);
+            ctx.beginPath(); ctx.moveTo(24, fy); ctx.lineTo(W - 24, fy); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = "800 19px sans-serif"; ctx.textAlign = "left";
+            ctx.lineWidth = 5; ctx.strokeStyle = "rgba(255,255,255,0.92)";
+            ctx.strokeText(t().forecast, 30, fy - 12);
+            ctx.fillStyle = "#c0392b";
+            ctx.fillText(t().forecast, 30, fy - 12);
+          }
+          /* 水 */
+          var waterY = GROUND - water * SEG + 8;
+          ctx.fillStyle = "rgba(45,140,200,0.78)";
+          ctx.beginPath();
+          ctx.moveTo(0, waterY);
+          for (var wx = 0; wx <= W; wx += 40) {
+            ctx.quadraticCurveTo(wx + 20, waterY - 9 + Math.sin(time * 3 + wx * 0.05) * 4, wx + 40, waterY);
+          }
+          ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "rgba(220,245,255,0.9)"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+          for (var wi = 0; wi < 7; wi++) {
+            var wxx = (wi * 127 + time * 34) % (W + 80) - 40;
+            var wyy = waterY + 22 + (wi % 3) * 18;
+            if (wyy < H - 8) {
+              ctx.beginPath(); ctx.moveTo(wxx, wyy); ctx.lineTo(wxx + 34, wyy); ctx.stroke();
+            }
+          }
+          /* 雨 */
+          if (raining) {
+            ctx.strokeStyle = "rgba(70,130,200,0.6)"; ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (var rd = 0; rd < 110; rd++) {
+              var rx = (rd * 83 + time * 300) % (W + 60) - 30;
+              var ry = (rd * 57 + time * 560) % H;
+              ctx.moveTo(rx, ry); ctx.lineTo(rx - 7, ry + 19);
+            }
+            ctx.stroke();
+          }
+          /* のこり時間バー */
+          if (phase === "build") {
+            var frac = Math.max(0, phaseLeft / buildTotal);
+            ctx.fillStyle = "rgba(255,255,255,0.88)";
+            rr(190, 16, 420, 34, 17); ctx.fill();
+            ctx.fillStyle = frac < 0.25 ? "#e0483e" : "#2f9e6e";
+            if (frac > 0.02) { rr(196, 22, 408 * frac, 22, 11); ctx.fill(); }
+            ctx.font = "800 19px sans-serif"; ctx.textAlign = "center";
+            ctx.fillStyle = "#1d2b1f";
+            ctx.fillText(t().timeLeft.replace("{n}", Math.ceil(phaseLeft)), 400, 40);
+          }
+          particles.forEach(function (p) {
+            ctx.globalAlpha = Math.max(0, p.life * 1.8);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+          });
+          ctx.globalAlpha = 1;
+        }
+        function loop(ts) {
+          if (!open_) return;
+          rafId = requestAnimationFrame(loop);
+          var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+          lastTs = ts;
+          try {
+            if (!document.hidden) update(dt);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.globalAlpha = 1;
+            draw(ts / 1000);
+          } catch (e) { /* 次の画面で描き直す */ }
+        }
+        function fitCanvas() {
+          if (!stageEl || !wrapEl) return;
+          var st = window.getComputedStyle(stageEl);
+          var availW = stageEl.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+          var availH = stageEl.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom);
+          if (availW <= 0 || availH <= 0) return;
+          wrapEl.style.width = Math.floor(Math.min(availW, availH * 4 / 3, 800)) + "px";
+        }
+        if (window.ResizeObserver && stageEl) new ResizeObserver(fitCanvas).observe(stageEl);
+        window.addEventListener("resize", fitCanvas);
+        overlay.addEventListener("touchmove", function (ev) {
+          if (open_ && !(ev.target.closest && ev.target.closest(".house-panel"))) ev.preventDefault();
+        }, { passive: false });
+        function openGame(ev) {
+          if (ev) ev.preventDefault();
+          open_ = true;
+          overlay.classList.add("open");
+          overlay.setAttribute("aria-hidden", "false");
+          savedScrollY = window.scrollY || window.pageYOffset || 0;
+          document.body.style.top = (-savedScrollY) + "px";
+          document.body.classList.add("game-locked");
+          document.documentElement.style.overflow = "hidden";
+          if (phase === "over" || year == null) reset(); else renderTexts();
+          fitCanvas();
+          lastTs = performance.now();
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(loop);
+          document.getElementById("rain-close").focus({ preventScroll: true });
+        }
+        function closeGame() {
+          open_ = false;
+          overlay.classList.remove("open");
+          overlay.setAttribute("aria-hidden", "true");
+          document.body.classList.remove("game-locked");
+          document.body.style.top = "";
+          document.documentElement.style.overflow = "";
+          cancelAnimationFrame(rafId);
+          window.scrollTo(0, savedScrollY);
+          card.focus();
+        }
+        card.addEventListener("click", openGame);
+        document.getElementById("rain-close").addEventListener("click", closeGame);
+        reset();
         draw(0);
       })();
     </script>
