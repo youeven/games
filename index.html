@@ -364,14 +364,16 @@
       .house-btn.is-active { background: var(--house); border-color: var(--house); color: #fff; }
       .house-btn.danger-arm { background: var(--katana); border-color: var(--katana); color: #fff; }
       .house-stage {
-        flex: none;
+        /* ゲーム画面は残りの高さの中で大きさを決める。
+           下のボタン置き場を画面の外へ押し出さないため */
+        flex: 1 1 auto;
         min-height: 0;
         width: 100%;
         max-width: 920px;
         margin: 0 auto;
-        padding: 4px 16px 0;
+        padding: 4px 16px 8px;
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         justify-content: center;
       }
       .house-canvas-wrap {
@@ -413,9 +415,10 @@
         transition: opacity 0.25s ease, transform 0.25s ease;
       }
       .house-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
-      /* ボタン置き場だけは中でスクロールできる（画面全体は動かない） */
+      /* ボタン置き場は高さを確保して、いつも画面の中に出す。
+         中だけスクロールできる（画面全体は動かない） */
       .house-panel {
-        flex: 1 1 auto;
+        flex: 0 1 clamp(190px, 34dvh, 320px);
         min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
@@ -429,11 +432,28 @@
         flex-direction: column;
         gap: 10px;
       }
+      .house-panel button { touch-action: manipulation; }
+      @media (max-width: 620px) {
+        .house-top { padding: 10px 12px 6px; gap: 6px; }
+        .house-title { font-size: 20px; }
+        .house-res { min-height: 34px; padding: 4px 10px; font-size: 14px; }
+        .house-top .house-btn { min-height: 40px; padding: 6px 12px; }
+        .house-stage { padding: 2px 12px 6px; }
+        .house-panel {
+          flex-basis: clamp(200px, 36dvh, 330px);
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+      }
       @media (max-height: 520px) {
-        .house-top { padding-top: 8px; gap: 6px; }
+        .house-top { padding-top: 8px; padding-bottom: 4px; gap: 6px; }
         .house-title { font-size: 18px; }
         .house-res { min-height: 32px; padding: 3px 10px; font-size: 14px; }
-        .house-panel { padding-top: 8px; }
+        .house-top .house-btn { min-height: 38px; padding: 5px 12px; }
+        .house-panel {
+          flex-basis: clamp(140px, 42dvh, 200px);
+          padding-top: 8px;
+        }
       }
       .house-row {
         display: flex;
@@ -1682,10 +1702,15 @@
         var savedViewport = viewportMeta ? viewportMeta.getAttribute("content") : null;
         function fitCanvas() {
           if (!stageEl || !wrapEl) return;
-          var availW = stageEl.clientWidth - 32;
-          var availH = stageEl.clientHeight - 4;
+          var stageStyle = window.getComputedStyle(stageEl);
+          var padX = parseFloat(stageStyle.paddingLeft) + parseFloat(stageStyle.paddingRight);
+          var padY = parseFloat(stageStyle.paddingTop) + parseFloat(stageStyle.paddingBottom);
+          var availW = stageEl.clientWidth - padX;
+          var availH = stageEl.clientHeight - padY;
           if (availW <= 0 || availH <= 0) return;
-          wrapEl.style.width = Math.floor(Math.min(availW, availH * 4 / 3, 800)) + "px"; /* 元の大きさぐらいまで */
+          /* 元の大きさぐらいまで。ただし下のボタン置き場が
+             画面の中に残る高さに収める */
+          wrapEl.style.width = Math.floor(Math.min(availW, availH * 4 / 3, 800)) + "px";
         }
         if (window.ResizeObserver && stageEl) new ResizeObserver(fitCanvas).observe(stageEl);
         window.addEventListener("resize", fitCanvas);
